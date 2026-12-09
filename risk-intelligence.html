@@ -38,14 +38,12 @@ button:disabled{opacity:.5}
 .warn{color:#ffca70}
 .danger{color:#ff777e}
 .muted{color:#8296b2}
-.notice{padding:12px;border-left:3px solid #e4a64a;background:#211b12;color:#e8c78e;font-size:12px;line-height:1.6;border-radius:5px}
 .hidden{display:none}
 a{color:#62baff}
 footer{text-align:center;color:#7187a5;font-size:11px;padding:25px}
 </style>
 </head>
 <body>
-
 <header>
 <div class="brand">MAVRION</div>
 <nav>
@@ -57,29 +55,23 @@ footer{text-align:center;color:#7187a5;font-size:11px;padding:25px}
 <a href="risk-intelligence.html">RISK INTELLIGENCE</a>
 </nav>
 </header>
-
 <main>
 <div class="eyebrow">MAVRION NETWORK / SECURITY</div>
 <h1>Risk Intelligence 2.4</h1>
 <p>Contract verification, proxy information, token distribution and market security analysis. Read-only research tool.</p>
-
 <section class="panel">
 <h2>Token analysis</h2>
-
 <label for="chain">Blockchain</label>
 <select id="chain">
 <option value="1" data-dex="ethereum" data-explorer="https://etherscan.io">Ethereum</option>
 <option value="56" data-dex="bsc" data-explorer="https://bscscan.com">BNB Smart Chain</option>
 <option value="8453" data-dex="base" data-explorer="https://basescan.org">Base</option>
 </select>
-
 <label for="address">Token contract address</label>
 <input id="address" autocomplete="off" spellcheck="false" placeholder="0x...">
-
 <button id="analyze">ANALYZE TOKEN</button>
 <div class="status" id="status">Enter a contract address to begin analysis.</div>
 </section>
-
 <section class="panel hidden" id="results">
 <h2>Risk assessment</h2>
 <div class="score-wrap">
@@ -90,7 +82,6 @@ footer{text-align:center;color:#7187a5;font-size:11px;padding:25px}
 </div>
 </div>
 <p id="scoreNote"></p>
-
 <div class="grid">
 <div class="metric"><span>TOKEN</span><strong id="tokenName">—</strong></div>
 <div class="metric"><span>PRICE USD</span><strong id="price">—</strong></div>
@@ -100,41 +91,32 @@ footer{text-align:center;color:#7187a5;font-size:11px;padding:25px}
 <div class="metric"><span>HOLDERS</span><strong id="holders">—</strong></div>
 </div>
 </section>
-
 <section class="panel hidden" id="securityPanel">
 <h2>Contract security signals</h2>
 <p>Third-party reported security fields. Missing data is not treated as safe.</p>
 <div id="signals"></div>
 </section>
-
 <section class="panel hidden" id="proxyPanel">
 <h2>Proxy and contract verification</h2>
 <div id="proxyInfo"></div>
 </section>
-
 <section class="panel hidden" id="distributionPanel">
 <h2>Token distribution</h2>
 <div id="distributionInfo"></div>
 <p>Holder concentration is displayed only when provider data is available. Exchange, burn and liquidity-pool addresses may affect interpretation.</p>
 </section>
-
 <section class="panel hidden" id="marketPanel">
 <h2>Market information</h2>
 <div id="marketInfo"></div>
 </section>
-
 <section class="panel">
 <h2>Important limitations</h2>
 <p>This tool uses third-party data and does not perform a full independent smart contract audit. Proxy and implementation details are displayed only when returned by the provider. Token holder concentration is not a complete measure of centralization. Liquidity is pool-level data, not guaranteed withdrawable value. Missing information is not proof of safety. Always verify the contract address and conduct independent research.</p>
 </section>
-
 </main>
-
 <footer>MAVRION NETWORK · BEYOND EVERY NETWORK</footer>
-
 <script>
 const $ = id => document.getElementById(id);
-
 const SECURITY_FIELDS = [
 ["is_honeypot","Honeypot",25,"1"],
 ["is_open_source","Open source",10,"0"],
@@ -151,364 +133,191 @@ const SECURITY_FIELDS = [
 ];
 </script>
 
-const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-
-const fmt = value => {
- if(value===null || value===undefined || value==="") return "Not reported";
- const n=Number(value);
- return Number.isFinite(n)
-  ? n.toLocaleString("en-US",{maximumFractionDigits:2})
-  : esc(value);
-};
-
-const short = address => {
- if(!address || address==="0x0000000000000000000000000000000000000000") return "Not reported";
- return esc(address.slice(0,8)+"..."+address.slice(-6));
-};
-
-function validBool(value){
- if(value===null || value===undefined || value==="") return null;
- const v=String(value).toLowerCase();
- if(["1","true","yes"].includes(v)) return true;
- if(["0","false","no"].includes(v)) return false;
- return null;
+<script>
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-function securitySignal(name,value,risky){
- if(value===null || value===undefined || value===""){
-  return {name,status:"Not reported",type:"muted",known:false,risk:0};
- }
- const b=validBool(value);
- if(b===null){
-  return {name,status:"Unrecognized data",type:"warn",known:false,risk:0};
- }
- const danger=String(Number(b))===risky;
- return {
-  name,
-  status:b?"Yes":"No",
-  type:danger?"danger":"safe",
-  known:true,
-  risk:danger?1:0
- };
+function validAddress(a){
+ return /^0x[a-fA-F0-9]{40}$/.test(a);
 }
-
-function taxSignal(name,value){
- if(value===null || value===undefined || value===""){
-  return {name,status:"Not reported",type:"muted",known:false,risk:0};
- }
- const n=Number(value);
- if(!Number.isFinite(n)||n<0){
-  return {name,status:"Unrecognized data",type:"warn",known:false,risk:0};
- }
- const pct=n*100;
- return {
-  name,
-  status:pct.toFixed(2)+"%",
-  type:pct>=20?"danger":pct>5?"warn":"safe",
-  known:true,
-  risk:pct>=20?1:pct>5?0.5:0
- };
+function shortAddress(a){
+ return a ? a.slice(0,6)+"..."+a.slice(-4) : "Not reported";
 }
-
+function explorerLink(base,address){
+ return base+"/address/"+encodeURIComponent(address);
+}
+function formatNumber(v){
+ const n=Number(v);
+ return Number.isFinite(n) ? n.toLocaleString("en-US",{maximumFractionDigits:4}) : "Not reported";
+}
+function setStatus(message){
+ $("status").textContent=message;
+}
+function show(id){
+ $(id).classList.remove("hidden");
+}
+function hide(id){
+ $(id).classList.add("hidden");
+}
 function getSecurityObject(data,address){
  if(!data || typeof data!=="object") return null;
- const result=data.result || data.data || data;
- if(result[address]) return result[address];
- const key=Object.keys(result).find(k=>k.toLowerCase()===address.toLowerCase());
- if(key) return result[key];
- return result.token_name || result.is_honeypot!==undefined ? result : null;
+ const key=Object.keys(data).find(k=>k.toLowerCase()===address.toLowerCase());
+ if(key && data[key] && typeof data[key]==="object") return data[key];
+ if(data.result && typeof data.result==="object"){
+  const nested=Object.keys(data.result).find(k=>k.toLowerCase()===address.toLowerCase());
+  if(nested) return data.result[nested];
+ }
+ return null;
 }
-
 function getBestPair(pairs,address){
  if(!Array.isArray(pairs)) return null;
- return pairs
-  .filter(p=>[
-   p.baseToken?.address,
-   p.quoteToken?.address
-  ].some(a=>a?.toLowerCase()===address.toLowerCase()))
-  .sort((a,b)=>
-   (Number(b.liquidity?.usd)||0)-
-   (Number(a.liquidity?.usd)||0)
-  )[0] || null;
+ const matching=pairs.filter(p=>{
+  const b=p.baseToken?.address?.toLowerCase();
+  const q=p.quoteToken?.address?.toLowerCase();
+  return b===address.toLowerCase() || q===address.toLowerCase();
+ });
+ matching.sort((a,b)=>(Number(b.liquidity?.usd)||0)-(Number(a.liquidity?.usd)||0));
+ return matching[0]||null;
 }
-
-function setText(id,value){
- $(id).textContent =
-  value===null || value===undefined || value===""
-  ? "Not reported" : value;
+function signalResult(value,risky){
+ if(value===undefined || value===null || value==="") return null;
+ return String(value)===risky;
 }
-
-function makeRow(name,value,type="muted"){
- return '<div class="signal"><span>'+
-  esc(name)+'</span><strong class="'+type+'">'+
-  esc(value??"Not reported")+'</strong></div>';
+function renderSignal(label,value,risky){
+ const risk=signalResult(value,risky);
+ if(risk===null) return {html:`<div class="signal"><span>${esc(label)}</span><strong class="muted">Not reported</strong></div>`,risk:null};
+ return {
+  html:`<div class="signal"><span>${esc(label)}</span><strong class="${risk?"danger":"safe"}">${risk?"Risk signal":"No risk signal reported"}</strong></div>`,
+  risk:risk
+ };
 }
-
-function renderDistribution(data){
- const holders=Array.isArray(data?.holders)?data.holders:[];
- let html="";
-
- if(holders.length){
-  const top10=holders.slice(0,10).reduce(
-   (sum,h)=>sum+(Number(h.percent)||0),0
-  );
-  const largest=Number(holders[0]?.percent)||0;
-
-  html+=makeRow("Top 10 reported holders",top10.toFixed(2)+"%");
-  html+=makeRow("Largest reported holder",largest.toFixed(2)+"%");
-  html+=makeRow("Holder entries returned",String(holders.length));
- }else{
-  html+=makeRow("Top 10 holder concentration","Not reported");
-  html+=makeRow("Holder distribution","Provider did not return balances");
- }
-
- html+=makeRow("Total holder count",fmt(data?.holder_count));
- $("distributionInfo").innerHTML=html;
+function validOwner(value){
+ return typeof value==="string" && validAddress(value);
 }
-
-function renderProxy(data,explorer,address){
- const proxy=validBool(data?.is_proxy);
- const implementation=
-  data?.implementation_address ||
-  data?.implementation ||
-  data?.implementation_contract;
-
- const owner=data?.owner_address;
- const creator=data?.creator_address;
-
- let html="";
- html+=makeRow("Proxy reported",
-  proxy===null?"Not reported":proxy?"Yes":"No",
-  proxy===true?"warn":"muted");
- html+=makeRow("Implementation address",short(implementation));
- html+=makeRow("Owner address",short(owner));
- html+=makeRow("Creator address",short(creator));
- html+=makeRow("Open source",
-  validBool(data?.is_open_source)===null
-  ?"Not reported":validBool(data.is_open_source)?"Yes":"No");
-
- html+='<p><a href="'+explorer+'/address/'+
-  address+'#code" target="_blank" rel="noopener noreferrer">'+
-  'View contract on block explorer</a></p>';
-
- if(owner && /^0x[a-fA-F0-9]{40}$/.test(owner)){
-  html+='<p><a href="'+explorer+'/address/'+owner+
-   '" target="_blank" rel="noopener noreferrer">View owner address</a></p>';
- }
-
- if(implementation && /^0x[a-fA-F0-9]{40}$/.test(implementation)){
-  html+='<p><a href="'+explorer+'/address/'+implementation+
-   '" target="_blank" rel="noopener noreferrer">View implementation address</a></p>';
- }
-
- $("proxyInfo").innerHTML=html;
-}
-</script>
-
-<script>
 async function analyzeToken(){
- const button=$("analyze");
  const address=$("address").value.trim();
- const chain=$("chain");
- const option=chain.options[chain.selectedIndex];
- const chainId=chain.value;
- const dexChain=option.dataset.dex;
+ const chain=$("chain").value;
+ const option=$("chain").selectedOptions[0];
+ const dex=option.dataset.dex;
  const explorer=option.dataset.explorer;
 
- if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-  $("status").textContent="Enter a valid EVM contract address.";
+ if(!validAddress(address)){
+  setStatus("Please enter a valid EVM contract address (0x + 40 hexadecimal characters).");
   return;
  }
-
- button.disabled=true;
- button.textContent="ANALYZING...";
- $("status").textContent="Connecting to security and market providers...";
-
- $("results").classList.add("hidden");
- $("securityPanel").classList.add("hidden");
- $("proxyPanel").classList.add("hidden");
- $("distributionPanel").classList.add("hidden");
- $("marketPanel").classList.add("hidden");
+ $("analyze").disabled=true;
+ $("analyze").textContent="ANALYZING...";
+ setStatus("Fetching security and market data...");
+ ["results","securityPanel","proxyPanel","distributionPanel","marketPanel"].forEach(hide);
 
  try{
-  const securityUrl=
-   "https://api.gopluslabs.io/api/v1/token_security/"+
-   chainId+"?contract_addresses="+address;
-
-  const marketUrl=
-   "https://api.dexscreener.com/token-pairs/v1/"+
-   dexChain+"/"+address;
-
+  const securityUrl=`https://api.gopluslabs.io/api/v1/token_security/${chain}?contract_addresses=${address}`;
+  const marketUrl=`https://api.dexscreener.com/token-pairs/v1/${dex}/${address}`;
   const responses=await Promise.allSettled([
-   fetch(securityUrl).then(r=>{
-    if(!r.ok) throw new Error("Security provider unavailable");
-    return r.json();
-   }),
-   fetch(marketUrl).then(r=>{
-    if(!r.ok) throw new Error("Market provider unavailable");
-    return r.json();
-   })
+   fetch(securityUrl).then(r=>{if(!r.ok)throw Error("Security provider unavailable");return r.json()}),
+   fetch(marketUrl).then(r=>{if(!r.ok)throw Error("Market provider unavailable");return r.json()})
   ]);
+  const securityData=responses[0].status==="fulfilled"?responses[0].value:null;
+  const pairs=responses[1].status==="fulfilled"?responses[1].value:null;
+  const security=getSecurityObject(securityData,address);
+  const pair=getBestPair(pairs,address);
 
-  const securityResult=
-   responses[0].status==="fulfilled"
-   ?responses[0].value:null;
-
-  const marketResult=
-   responses[1].status==="fulfilled"
-   ?responses[1].value:null;
-
-  const sec=getSecurityObject(securityResult,address);
-  const pair=getBestPair(marketResult,address);
-
-  if(!sec && !pair){
-   throw new Error("No provider returned usable data. Check the address and try again.");
-  }
-
-  const signals=[];
-  let knownCount=0;
-  let totalRisk=0;
-  let totalWeight=0;
-
+  let totalWeight=0,knownWeight=0,riskWeight=0,known=0;
+  let signalHTML="";
   SECURITY_FIELDS.forEach(field=>{
    const [key,label,weight,risky]=field;
-   const signal=securitySignal(label,sec?.[key],risky);
-
-   signals.push(signal);
-
-   if(signal.known){
-    knownCount++;
+   const result=renderSignal(label,security?.[key],risky);
+   signalHTML+=result.html;
+   if(result.risk!==null){
+    known++;
+    knownWeight+=weight;
     totalWeight+=weight;
-    if(signal.risk) totalRisk+=weight;
+    if(result.risk) riskWeight+=weight;
    }
   });
 
-  const buyTax=taxSignal("Buy tax",sec?.buy_tax);
-  const sellTax=taxSignal("Sell tax",sec?.sell_tax);
-
-  [buyTax,sellTax].forEach(tax=>{
-   signals.push(tax);
-   if(tax.known){
-    knownCount++;
-    totalWeight+=5;
-    totalRisk+=tax.risk*5;
+  ["buy_tax","sell_tax"].forEach(key=>{
+   const value=security?.[key];
+   let risk=null;
+   if(value!==undefined && value!==null && value!==""){
+    const n=Number(value);
+    if(Number.isFinite(n)){
+     risk=n>0.05;
+     known++;
+     knownWeight+=5;
+     totalWeight+=5;
+     if(risk) riskWeight+=5;
+    }
    }
+   const label=key==="buy_tax"?"Buy tax":"Sell tax";
+   signalHTML+=`<div class="signal"><span>${label}</span><strong class="${risk===null?"muted":risk?"warn":"safe"}">${risk===null?"Not reported":formatNumber(Number(value)*100)+"%"}</strong></div>`;
   });
 
-  $("signals").innerHTML=signals.map(s=>
-   makeRow(s.name,s.status,s.type)
-  ).join("");
+  const score=knownWeight?Math.round(100-(riskWeight/knownWeight*100)):null;
+  $("score").textContent=score===null?"—":score;
+  const riskLabel=score===null?"Insufficient data":score>=80?"Lower reported risk":score>=50?"Moderate reported risk":"Higher reported risk";
+  $("riskLabel").textContent=riskLabel;
+  $("coverage").textContent=`Data coverage: ${known}/14 fields (${Math.round(known/14*100)}%)`;
+  $("scoreNote").textContent=score===null?"No usable security fields were returned.":`Score is calculated only from ${known} reported fields. It is not an audit or guarantee of safety.`;
+  $("signals").innerHTML=signalHTML;
+  show("results");
+  show("securityPanel");
 
-  $("securityPanel").classList.remove("hidden");
+  $("tokenName").textContent=pair?.baseToken?.address?.toLowerCase()===address.toLowerCase()
+   ?pair.baseToken.name||pair.baseToken.symbol||"Unknown"
+   :pair?.quoteToken?.address?.toLowerCase()===address.toLowerCase()
+    ?pair.quoteToken.name||pair.quoteToken.symbol||"Unknown":"Not reported";
 
-  let score="—";
-  let riskText="Insufficient data";
-  let riskType="warn";
+  const isBase=pair?.baseToken?.address?.toLowerCase()===address.toLowerCase();
+  $("price").textContent=isBase&&pair?.priceUsd?"$"+formatNumber(pair.priceUsd):"Not reported";
+  $("liquidity").textContent=pair?.liquidity?.usd?"$"+formatNumber(pair.liquidity.usd):"Not reported";
+  $("volume").textContent=pair?.volume?.h24?"$"+formatNumber(pair.volume.h24):"Not reported";
+  const buys=Number(pair?.txns?.h24?.buys);
+  const sells=Number(pair?.txns?.h24?.sells);
+  $("transactions").textContent=Number.isFinite(buys+sells)?(buys+sells).toLocaleString("en-US"):"Not reported";
+  $("holders").textContent=security?.holder_count??"Not reported";
 
-  if(totalWeight>0){
-   score=Math.round(100-(totalRisk/totalWeight*100));
+  let proxyHTML="";
+  const owner=security?.owner_address;
+  const creator=security?.creator_address;
+  const implementation=security?.implementation_address;
+  proxyHTML+=`<div class="signal"><span>Proxy contract</span><strong>${security?.is_proxy==="1"?"Reported as proxy":security?.is_proxy==="0"?"Not reported as proxy":"Not reported"}</strong></div>`;
+  proxyHTML+=`<div class="signal"><span>Contract source</span><strong>${security?.is_open_source==="1"?"Reported open source":security?.is_open_source==="0"?"Not verified":"Not reported"}</strong></div>`;
+  proxyHTML+=`<div class="signal"><span>Owner address</span><strong>${validOwner(owner)?`<a target="_blank" rel="noopener" href="${explorerLink(explorer,owner)}">${esc(shortAddress(owner))}</a>`:"Not reported"}</strong></div>`;
+  proxyHTML+=`<div class="signal"><span>Creator address</span><strong>${validOwner(creator)?`<a target="_blank" rel="noopener" href="${explorerLink(explorer,creator)}">${esc(shortAddress(creator))}</a>`:"Not reported"}</strong></div>`;
+  proxyHTML+=`<div class="signal"><span>Implementation address</span><strong>${validOwner(implementation)?`<a target="_blank" rel="noopener" href="${explorerLink(explorer,implementation)}">${esc(shortAddress(implementation))}</a>`:"Not reported"}</strong></div>`;
+  proxyHTML+=`<div class="signal"><span>Contract explorer</span><strong><a target="_blank" rel="noopener" href="${explorerLink(explorer,address)}">Open contract</a></strong></div>`;
+  $("proxyInfo").innerHTML=proxyHTML;
+  show("proxyPanel");
 
-   if(score>=80){
-    riskText="Lower reported risk";
-    riskType="safe";
-   }else if(score>=60){
-    riskText="Moderate reported risk";
-    riskType="warn";
-   }else{
-    riskText="Elevated reported risk";
-    riskType="danger";
-   }
-  }
+  $("distributionInfo").innerHTML=
+   `<div class="signal"><span>Reported holder count</span><strong>${esc(security?.holder_count??"Not reported")}</strong></div>
+    <div class="signal"><span>Top holder concentration</span><strong class="muted">Not reported</strong></div>
+    <div class="signal"><span>Holder distribution source</span><strong class="muted">No verified holder breakdown available</strong></div>`;
+  show("distributionPanel");
 
-  $("score").textContent=score;
-  $("riskLabel").textContent=riskText;
-  $("riskLabel").className="tag "+riskType;
-  $("coverage").textContent=
-   "Data coverage: "+knownCount+"/14 fields ("+
-   Math.round(knownCount/14*100)+"%)";
+  $("marketInfo").innerHTML=pair?
+   `<div class="signal"><span>Trading pair</span><strong>${esc(pair.baseToken?.symbol||"?")} / ${esc(pair.quoteToken?.symbol||"?")}</strong></div>
+    <div class="signal"><span>DEX</span><strong>${esc(pair.dexId||"Not reported")}</strong></div>
+    <div class="signal"><span>Pair link</span><strong><a target="_blank" rel="noopener" href="${esc(pair.url||"#")}">Open market pair</a></strong></div>`:
+   `<div class="signal"><span>Market pair</span><strong class="muted">No pair data returned</strong></div>`;
+  show("marketPanel");
 
-  $("scoreNote").textContent=
-   "Score reflects only reported provider fields. Missing information is not treated as safe. This is an automated screening, not an audit.";
-
-  const tokenAddress=address.toLowerCase();
-  let tokenName=sec?.token_name || "Unknown token";
-
-  if(pair){
-   if(pair.baseToken?.address?.toLowerCase()===tokenAddress){
-    tokenName=pair.baseToken.name || pair.baseToken.symbol || tokenName;
-   }else if(pair.quoteToken?.address?.toLowerCase()===tokenAddress){
-    tokenName=pair.quoteToken.name || pair.quoteToken.symbol || tokenName;
-   }
-  }
-
-  setText("tokenName",tokenName);
-  setText("holders",fmt(sec?.holder_count));
-
-  if(pair){
-   setText("price",pair.priceUsd?"$"+fmt(pair.priceUsd):"Not reported");
-   setText("liquidity",pair.liquidity?.usd!==undefined
-    ?"$"+fmt(pair.liquidity.usd):"Not reported");
-   setText("volume",pair.volume?.h24!==undefined
-    ?"$"+fmt(pair.volume.h24):"Not reported");
-
-   const buys=Number(pair.txns?.h24?.buys)||0;
-   const sells=Number(pair.txns?.h24?.sells)||0;
-   setText("transactions",fmt(buys+sells));
-
-   $("marketInfo").innerHTML=
-    makeRow("DEX",pair.dexId || "Not reported")+
-    makeRow("Trading pair",
-     (pair.baseToken?.symbol||"?")+"/"+
-     (pair.quoteToken?.symbol||"?"))+
-    makeRow("Liquidity status",
-     Number(pair.liquidity?.usd)>0?"Pool data available":"No reported liquidity")+
-    (pair.url
-     ?'<p><a href="'+esc(pair.url)+
-      '" target="_blank" rel="noopener noreferrer">View market pair</a></p>'
-     :"");
-
+  if(!security && !pair){
+   setStatus("No provider data was returned. Check the contract address or try again later.");
   }else{
-   ["price","liquidity","volume","transactions"].forEach(id=>
-    setText(id,"Not reported")
-   );
-   $("marketInfo").innerHTML=
-    makeRow("Market data","No matching trading pair returned");
+   setStatus("Analysis completed. Provider data may be incomplete; review all Not reported fields.");
   }
-
-  $("marketPanel").classList.remove("hidden");
-
-  renderProxy(sec,explorer,address);
-  $("proxyPanel").classList.remove("hidden");
-
-  renderDistribution(sec);
-  $("distributionPanel").classList.remove("hidden");
-
-  $("results").classList.remove("hidden");
-
-  const securityStatus=responses[0].status==="fulfilled"
-   ?"Security provider responded"
-   :"Security provider unavailable";
-
-  const marketStatus=responses[1].status==="fulfilled"
-   ?"Market provider responded"
-   :"Market provider unavailable";
-
-  $("status").textContent=
-   securityStatus+" · "+marketStatus+" · Analysis completed.";
-
  }catch(error){
-  $("status").textContent=
-   "Analysis error: "+error.message;
+  setStatus("Analysis failed: "+error.message+". Please try again later.");
  }finally{
-  button.disabled=false;
-  button.textContent="ANALYZE TOKEN";
+  $("analyze").disabled=false;
+  $("analyze").textContent="ANALYZE TOKEN";
  }
 }
-
 $("analyze").addEventListener("click",analyzeToken);
-
 $("address").addEventListener("keydown",event=>{
  if(event.key==="Enter") analyzeToken();
 });
