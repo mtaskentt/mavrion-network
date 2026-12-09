@@ -6,9 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>MAVRION NETWORK | Beyond Every Network</title>
-
-<meta name="description" content="MAVRION NETWORK is a technology initiative exploring blockchain infrastructure, digital connectivity and decentralized innovation.">
-
+<meta name="description" content="MAVRION NETWORK explores blockchain infrastructure, Web3 services and decentralized innovation.">
 <meta name="theme-color" content="#050914">
 
 <style>
@@ -35,7 +33,7 @@ top:0;
 z-index:100;
 background:rgba(5,9,20,.97);
 border-bottom:1px solid #172b49;
-padding:16px 7%;
+padding:16px 6%;
 display:flex;
 justify-content:space-between;
 align-items:center;
@@ -55,14 +53,14 @@ color:#31aaff;
 
 nav{
 display:flex;
-gap:18px;
+gap:14px;
 flex-wrap:wrap;
 }
 
 nav a{
 color:#cbd8ed;
 text-decoration:none;
-font-size:12px;
+font-size:11px;
 letter-spacing:1px;
 transition:.3s;
 }
@@ -79,8 +77,7 @@ flex-direction:column;
 justify-content:center;
 align-items:center;
 text-align:center;
-background:
-radial-gradient(ellipse at center,#10264a 0%,#050914 72%);
+background:radial-gradient(ellipse at center,#10264a 0%,#050914 72%);
 }
 
 .hero img{
@@ -95,7 +92,8 @@ letter-spacing:3px;
 line-height:1.2;
 }
 
-.hero h1 span{
+.hero h1 span,
+.section-title span{
 color:#39aaff;
 }
 
@@ -133,10 +131,6 @@ margin-bottom:28px;
 letter-spacing:1px;
 }
 
-.section-title span{
-color:#39aaff;
-}
-
 .intro{
 max-width:850px;
 margin:auto;
@@ -145,14 +139,14 @@ color:#bdcbe0;
 }
 
 .feature-list{
-max-width:600px;
-margin:25px auto 0;
+max-width:700px;
+margin:30px auto 0;
 display:grid;
 gap:13px;
 }
 
 .feature{
-padding:15px;
+padding:17px;
 border:1px solid #1a3457;
 border-radius:5px;
 background:#0a1426;
@@ -160,13 +154,115 @@ color:#dce9fa;
 text-align:center;
 }
 
+#studio{
+background:linear-gradient(180deg,#050914,#09172b,#050914);
+}
+
+.service-grid{
+max-width:1050px;
+margin:35px auto 0;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+
+.service-card{
+background:#0a1426;
+border:1px solid #1b426c;
+border-radius:8px;
+padding:28px 20px;
+text-align:center;
+transition:.3s;
+}
+
+.service-card:hover{
+transform:translateY(-5px);
+border-color:#39aaff;
+}
+
+.service-card h3{
+color:#43b7ff;
+margin-bottom:12px;
+font-size:19px;
+}
+
+.service-card p{
+color:#bdcbe0;
+font-size:14px;
+}
+
+.service-number{
+font-size:28px;
+font-weight:bold;
+color:#39aaff;
+margin-bottom:12px;
+}
+
+.studio-note{
+max-width:750px;
+margin:30px auto 0;
+text-align:center;
+color:#8fa6c5;
+font-size:13px;
+}
+
 #ecosystem{
 background:#080f1d;
 }
 
+.token-card{
+max-width:750px;
+margin:30px auto 0;
+padding:30px 22px;
+background:#0a1426;
+border:1px solid #245486;
+border-radius:8px;
+text-align:center;
+}
+
+.token-card h3{
+font-size:27px;
+letter-spacing:3px;
+color:#43b7ff;
+margin-bottom:12px;
+}
+
+.status{
+display:inline-block;
+padding:5px 13px;
+margin:10px 0 18px;
+border:1px solid #3877a8;
+border-radius:20px;
+color:#8dcfff;
+font-size:12px;
+letter-spacing:1px;
+}
+
+.token-card p{
+color:#bdcbe0;
+}
+
+.token-details{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-top:22px;
+}
+
+.token-detail{
+background:#101f35;
+padding:14px;
+border-radius:5px;
+color:#dce9fa;
+font-size:13px;
+}
+
+#future{
+background:radial-gradient(ellipse at center,#10264a 0%,#050914 75%);
+}
+
 #contact{
-background:
-radial-gradient(ellipse at center,#10264a 0%,#050914 75%);
+background:#080f1d;
 text-align:center;
 }
 
@@ -215,6 +311,13 @@ font-weight:bold;
 letter-spacing:2px;
 }
 
+@media(max-width:800px){
+.service-grid{
+grid-template-columns:1fr;
+max-width:500px;
+}
+}
+
 @media(max-width:600px){
 header{
 justify-content:center;
@@ -227,7 +330,7 @@ gap:12px;
 }
 
 nav a{
-font-size:11px;
+font-size:10px;
 }
 
 section{
@@ -240,6 +343,10 @@ font-size:27px;
 
 .hero{
 min-height:75vh;
+}
+
+.token-details{
+grid-template-columns:1fr;
 }
 }
 </style>
@@ -254,7 +361,9 @@ min-height:75vh;
 <a href="#home">HOME</a>
 <a href="#vision">VISION</a>
 <a href="#technology">TECHNOLOGY</a>
+<a href="#studio">STUDIO</a>
 <a href="#ecosystem">ECOSYSTEM</a>
+<a href="#token">TOKEN</a>
 <a href="#future">FUTURE</a>
 <a href="#contact">CONTACT</a>
 </nav>
@@ -264,15 +373,12 @@ min-height:75vh;
 
 <section class="hero" id="home">
 
-<img
-src="file_00000000e04481f4a962823da07d392e.webp"
-alt="MAVRION NETWORK official logo">
+<img src="file_00000000e04481f4a962823da07d392e.webp" alt="MAVRION NETWORK Logo">
 
 <h1>BEYOND EVERY <span>NETWORK</span></h1>
 
 <p>
-Exploring a more connected digital future through blockchain,
-decentralized technologies and next-generation infrastructure.
+Building connections between blockchain infrastructure, decentralized technology and the digital future.
 </p>
 
 <a class="btn" href="#vision">DISCOVER MAVRION</a>
@@ -284,10 +390,7 @@ decentralized technologies and next-generation infrastructure.
 <h2 class="section-title">OUR <span>VISION</span></h2>
 
 <p class="intro">
-MAVRION NETWORK is a technology initiative focused on exploring
-the future of digital connectivity. Our vision is to help bring
-blockchain networks, digital infrastructure and decentralized
-innovation closer together.
+MAVRION NETWORK is an independent technology initiative focused on exploring the future of digital connectivity. Our vision is to bring blockchain networks, digital infrastructure and decentralized innovation closer together.
 </p>
 
 </section>
@@ -297,8 +400,7 @@ innovation closer together.
 <h2 class="section-title">TECHNOLOGY <span>FOCUS</span></h2>
 
 <p class="intro">
-Our areas of exploration include emerging technologies
-that may shape the next generation of digital infrastructure.
+We explore emerging technologies that may shape the next generation of digital infrastructure.
 </p>
 
 <div class="feature-list">
@@ -317,16 +419,99 @@ that may shape the next generation of digital infrastructure.
 
 </section>
 
+<section id="studio">
+
+<h2 class="section-title">MAVRION <span>WEB3 STUDIO</span></h2>
+
+<p class="intro">
+We help emerging digital projects build a stronger online presence through modern design, professional presentation and digital interfaces.
+</p>
+
+<div class="service-grid">
+
+<div class="service-card">
+<div class="service-number">01</div>
+<h3>WEB3 WEBSITES</h3>
+<p>Modern, responsive and professional websites for blockchain and technology projects.</p>
+</div>
+
+<div class="service-card">
+<div class="service-number">02</div>
+<h3>PROJECT PRESENTATIONS</h3>
+<p>Professional project introductions, digital presentations and brand materials.</p>
+</div>
+
+<div class="service-card">
+<div class="service-number">03</div>
+<h3>DASHBOARD DESIGN</h3>
+<p>Clean and modern interface concepts for digital products and Web3 platforms.</p>
+</div>
+
+</div>
+
+<p class="studio-note">
+Have a project in mind? Contact our team to discuss a potential collaboration.
+</p>
+
+<div style="text-align:center">
+<a class="btn" href="mailto:mavrionnetwork@gmail.com?subject=MAVRION%20Studio%20Inquiry">DISCUSS A PROJECT</a>
+</div>
+
+</section>
+
 <section id="ecosystem">
 
 <h2 class="section-title">THE <span>ECOSYSTEM</span></h2>
 
 <p class="intro">
-We believe the next generation of digital technology will be
-built through connection, collaboration and continuous
-innovation. MAVRION aims to explore opportunities across
-emerging digital ecosystems.
+We believe the next generation of digital technology will be built through connection, collaboration and continuous innovation. MAVRION aims to explore opportunities across emerging digital ecosystems.
 </p>
+
+</section>
+
+<section id="token">
+
+<h2 class="section-title">THE MAVRION <span>TOKEN</span></h2>
+
+<p class="intro">
+We are exploring the foundations of a potential MAVRION digital asset and its future role within our ecosystem.
+</p>
+
+<div class="token-card">
+
+<h3>MAVRION</h3>
+
+<div class="status">RESEARCH & DEVELOPMENT</div>
+
+<p>
+The MAVRION token concept is currently under research. Its network, utility, tokenomics and distribution model have not yet been finalized.
+</p>
+
+<div class="token-details">
+
+<div class="token-detail">
+<strong>PROJECT</strong><br>
+MAVRION
+</div>
+
+<div class="token-detail">
+<strong>SYMBOL</strong><br>
+MAVR (Proposed)
+</div>
+
+<div class="token-detail">
+<strong>NETWORK</strong><br>
+Under Evaluation
+</div>
+
+<div class="token-detail">
+<strong>STATUS</strong><br>
+Planning Stage
+</div>
+
+</div>
+
+</div>
 
 </section>
 
@@ -335,9 +520,7 @@ emerging digital ecosystems.
 <h2 class="section-title">THE <span>FUTURE</span></h2>
 
 <p class="intro">
-MAVRION NETWORK is at the beginning of its journey.
-Our focus is on research, development and building
-a clear foundation for future digital innovation.
+MAVRION NETWORK is at the beginning of its journey. Our focus is on research, responsible development, building useful digital products and creating a foundation for future innovation.
 </p>
 
 </section>
@@ -347,16 +530,14 @@ a clear foundation for future digital innovation.
 <h2 class="section-title">CONNECT WITH <span>US</span></h2>
 
 <p class="intro">
-For general inquiries, collaboration proposals
-and project-related communication, contact MAVRION NETWORK.
+For general inquiries, collaboration proposals and project-related communication, contact MAVRION NETWORK.
 </p>
 
 <div class="contact-card">
 
 <p>OFFICIAL CONTACT EMAIL</p>
 
-<a class="email-link"
-href="mailto:mavrionnetwork@gmail.com">
+<a class="email-link" href="mailto:mavrionnetwork@gmail.com">
 mavrionnetwork@gmail.com
 </a>
 
