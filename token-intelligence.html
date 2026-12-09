@@ -7,7 +7,6 @@
 <title>MAVRION | Token Intelligence</title>
 <meta name="theme-color" content="#050914">
 <meta name="description" content="MAVRION digital asset research and market intelligence platform.">
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#050914;color:#f4f7ff;line-height:1.6}
@@ -77,60 +76,50 @@ main{padding-top:25px}
 }
 </style>
 </head>
-
 <body>
 <header>
-  <div class="brand">MAVRION <span>NETWORK</span></div>
-  <a href="dashboard.html">← COMMAND CENTER</a>
+<div class="brand">MAVRION <span>NETWORK</span></div>
+<a href="dashboard.html">← COMMAND CENTER</a>
 </header>
 
 <main>
-  <div class="topline">
-    <div>
-      <h1>TOKEN <span>INTELLIGENCE</span></h1>
-      <p class="sub">Digital asset research, market data and risk indicators.</p>
-    </div>
-    <button id="refreshBtn" type="button">↻ REFRESH DATA</button>
-  </div>
+<div class="topline">
+<div>
+<h1>TOKEN <span>INTELLIGENCE</span></h1>
+<p class="sub">Digital asset research, market data and risk indicators.</p>
+</div>
+<button id="refreshBtn" type="button">↻ REFRESH DATA</button>
+</div>
 
-  <section class="searchbox">
-    <h2 style="margin:0">TOKEN RESEARCH</h2>
-    <p class="sub">Search cryptocurrencies by name or symbol.</p>
-    <form id="searchForm" class="searchrow">
-      <input id="searchInput" type="search" placeholder="Example: SUI, Bitcoin, Ethereum..." autocomplete="off" required>
-      <button id="searchBtn" type="submit">SEARCH</button>
-    </form>
-    <p class="searchhint">Select a result to open its MAVRION research profile.</p>
-    <div id="searchResults" class="results"></div>
-    <p id="searchStatus" class="status" role="status" aria-live="polite"></p>
-  </section>
+<section class="searchbox">
+<h2 style="margin:0">TOKEN RESEARCH</h2>
+<p class="sub">Search cryptocurrencies by name or symbol.</p>
+<form id="searchForm" class="searchrow">
+<input id="searchInput" type="search" placeholder="Example: SUI, Bitcoin, Ethereum..." autocomplete="off" required>
+<button id="searchBtn" type="submit">SEARCH</button>
+</form>
+<p class="searchhint">Select a result to open its MAVRION research profile.</p>
+<div id="searchResults" class="results"></div>
+<p id="searchStatus" class="status" role="status" aria-live="polite"></p>
+</section>
 
-  <section id="detailSection" class="panel hidden">
-    <div id="detailContent"></div>
-  </section>
+<section id="detailSection" class="panel hidden">
+<div id="detailContent"></div>
+</section>
 
-  <div class="stats">
-    <div class="stat">
-      <small>GLOBAL CRYPTO MARKET CAP</small>
-      <strong id="globalCap">Loading...</strong>
-    </div>
-    <div class="stat">
-      <small>24H GLOBAL VOLUME</small>
-      <strong id="globalVolume">Loading...</strong>
-    </div>
-    <div class="stat">
-      <small>BITCOIN DOMINANCE</small>
-      <strong id="btcDominance">Loading...</strong>
-    </div>
-  </div>
+<div class="stats">
+<div class="stat"><small>GLOBAL CRYPTO MARKET CAP</small><strong id="globalCap">Loading...</strong></div>
+<div class="stat"><small>24H GLOBAL VOLUME</small><strong id="globalVolume">Loading...</strong></div>
+<div class="stat"><small>BITCOIN DOMINANCE</small><strong id="btcDominance">Loading...</strong></div>
+</div>
 
-  <h2>WATCHLIST</h2>
-  <div class="grid" id="coinGrid"></div>
-  <p class="status" id="status" role="status" aria-live="polite">Connecting to market data provider...</p>
+<h2>WATCHLIST</h2>
+<div class="grid" id="coinGrid"></div>
+<p class="status" id="status" role="status" aria-live="polite">Connecting to market data provider...</p>
 
-  <div class="note">
-    Data provider: CoinPaprika. Data is supplied for research and educational purposes. Market data may be delayed or incomplete. Risk indicators are automated informational estimates, not security audits or investment advice. Commercial redistribution requires appropriate data licensing.
-  </div>
+<div class="note">
+Data provider: CoinPaprika. Data is supplied for research and educational purposes. Market data may be delayed or incomplete. Risk indicators are automated informational estimates, not security audits or investment advice. Commercial redistribution requires appropriate data licensing.
+</div>
 </main>
 
 <footer>MAVRION NETWORK · BEYOND EVERY NETWORK</footer>
@@ -173,11 +162,6 @@ notation:"compact",maximumFractionDigits:2
 }).format(Number(value));
 }
 
-function number(value){
-if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
-return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(value));
-}
-
 function date(value){
 if(!value)return "Not available";
 const parsed=new Date(value);
@@ -201,21 +185,15 @@ signal:controller.signal
 });
 
 if(!response.ok)throw new Error("HTTP "+response.status);
-
 return await response.json();
 
 }catch(error){
-lastError=error.name==="AbortError"
-?new Error("Request timed out")
-:error;
-
+lastError=error.name==="AbortError"?new Error("Request timed out"):error;
 if(attempt===1)await new Promise(resolve=>setTimeout(resolve,900));
-
 }finally{
 clearTimeout(timer);
 }
 }
-
 throw lastError||new Error("Connection failed");
 }
 
@@ -228,25 +206,24 @@ return `<span class="${cls}">${n>0?"+":""}${n.toFixed(2)}%</span>`;
 
 function coinCard(asset,data){
 const q=data?.quotes?.USD||{};
-
 return `
 <article class="coin">
-  <div class="coinhead">
-    <div>
-      <div class="symbol">${escapeHTML(asset.symbol)}</div>
-      <h3>${escapeHTML(asset.name)}</h3>
-    </div>
-    <span class="muted">USD</span>
-  </div>
-  <div class="price">${money(q.price)}</div>
-  <div class="change">${changeHTML(q.percent_change_24h)} <span class="muted">24H</span></div>
-  <div class="metrics">
-    <div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
-    <div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
-    <div><span>CIRCULATING SUPPLY</span><b>${compact(data.circulating_supply)}</b></div>
-    <div><span>MAX SUPPLY</span><b>${compact(data.max_supply)}</b></div>
-  </div>
-  <button type="button" style="margin-top:15px;width:100%" data-coin="${escapeHTML(asset.id)}">OPEN RESEARCH</button>
+<div class="coinhead">
+<div>
+<div class="symbol">${escapeHTML(asset.symbol)}</div>
+<h3>${escapeHTML(asset.name)}</h3>
+</div>
+<span class="muted">USD</span>
+</div>
+<div class="price">${money(q.price)}</div>
+<div class="change">${changeHTML(q.percent_change_24h)} <span class="muted">24H</span></div>
+<div class="metrics">
+<div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
+<div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
+<div><span>CIRCULATING SUPPLY</span><b>${compact(data.circulating_supply)}</b></div>
+<div><span>MAX SUPPLY</span><b>${compact(data.max_supply)}</b></div>
+</div>
+<button type="button" style="margin-top:15px;width:100%" data-coin="${escapeHTML(asset.id)}">OPEN RESEARCH</button>
 </article>`;
 }
 
@@ -311,14 +288,13 @@ btn.disabled=false;
 }
 
 async function searchCoins(query){
-const url=`${API}/search/?q=${encodeURIComponent(query)}&c=currencies&limit=12`;
-return getJSON(url);
+return getJSON(`${API}/search/?q=${encodeURIComponent(query)}&c=currencies&limit=12`);
 }
 
 async function handleSearch(event){
 event.preventDefault();
-
 const query=$("searchInput").value.trim();
+
 if(query.length<2){
 $("searchStatus").textContent="Enter at least two characters.";
 return;
@@ -343,7 +319,7 @@ $("searchResults").innerHTML=results.map(item=>`
 <strong>${escapeHTML(item.name)}</strong>
 <small>${escapeHTML(item.symbol)} · ${escapeHTML(item.type||"Asset")}</small>
 </span>
-<span class="muted">${item.rank? "Rank #"+escapeHTML(item.rank):"Unranked"} →</span>
+<span class="muted">${item.rank?"Rank #"+escapeHTML(item.rank):"Unranked"} →</span>
 </button>`).join("");
 
 $("searchStatus").textContent=`${results.length} matching results found.`;
@@ -367,7 +343,6 @@ if(parsed.protocol!=="https:")continue;
 items.push(`<a href="${escapeHTML(parsed.href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label.replace(/_/g," "))}</a>`);
 }catch(e){}
 }
-
 return items.slice(0,8).join("");
 }
 
@@ -378,8 +353,7 @@ const total=Number(ticker?.total_supply);
 const max=Number(ticker?.max_supply);
 const marketCap=Number(q.market_cap);
 const volume=Number(q.volume_24h);
-
-let items=[];
+const items=[];
 
 if(Number.isFinite(circulating)&&circulating>0&&Number.isFinite(max)&&max>0){
 const ratio=circulating/max*100;
@@ -434,15 +408,15 @@ description:ticker?.rank
 });
 
 items.push({
-title:"Project activity",
-value:profile?.is_active===true?"Active in provider database":profile?.is_active===false?"Inactive in provider database":"Not confirmed",
-description:"This is the data provider's listing status, not an independent assessment of development activity or project safety."
+title:"Project profile",
+value:profile?.open_source===true?"Open source":profile?.open_source===false?"Not open source":"Not confirmed",
+description:"This field comes from the provider's project profile. It is not an independent security assessment."
 });
 
 return items;
 }
 
-async function openResearch(id,name){
+async function openResearch(id){
 const section=$("detailSection");
 section.classList.remove("hidden");
 $("detailContent").innerHTML='<p class="status">Loading token research profile...</p>';
@@ -453,9 +427,7 @@ const [ticker,profile]=await Promise.all([
 getJSON(`${API}/tickers/${encodeURIComponent(id)}?quotes=USD`),
 getJSON(`${API}/coins/${encodeURIComponent(id)}`)
 ]);
-
 renderResearch(ticker,profile);
-
 }catch(error){
 $("detailContent").innerHTML=`
 <h2>Research unavailable</h2>
@@ -469,13 +441,15 @@ const q=ticker?.quotes?.USD||{};
 const risks=riskAnalysis(ticker,profile);
 const tags=Array.isArray(profile.tags)?profile.tags.slice(0,12):[];
 const description=profile.description||"No project description is available from the provider.";
-const links=safeLinks(profile.links);
+
 const changes=[
 ["1 HOUR",q.percent_change_1h],
 ["24 HOURS",q.percent_change_24h],
 ["7 DAYS",q.percent_change_7d],
 ["30 DAYS",q.percent_change_30d]
 ];
+
+const links=safeLinks(profile.links);
 
 $("detailContent").innerHTML=`
 <div class="detailhead">
@@ -537,7 +511,6 @@ ${links?`<h2>PROJECT LINKS</h2><div class="detailactions">${links}</div>`:""}
 <p class="status">Provider update: ${escapeHTML(ticker.last_updated||"Timestamp unavailable")}</p>
 <p class="note">MAVRION automated research uses provider-supplied data. These indicators do not constitute an independent audit, smart-contract security check, financial recommendation or guarantee of safety. Missing data is not interpreted as proof of risk or safety.</p>
 `;
-
 }
 
 $("searchForm").addEventListener("submit",handleSearch);
