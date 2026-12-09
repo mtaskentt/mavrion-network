@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b12">
+<title>MAVRION NETWORK | Web3 Toolkit</title>
+<meta name="description" content="MAVRION Web3 Toolkit — a lightweight multi-chain network monitor and wallet reader.">
+<style>
+:root{--bg:#070b12;--panel:#0d1420;--panel2:#101b2a;--line:#1d2c40;--text:#edf4ff;--muted:#8fa3bd;--blue:#36a8ff;--cyan:#72d9ff;--green:#49d6a2;--red:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#102b48 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #4caef2;border-radius:12px;display:grid;place-items:center;color:#9be1ff;font-weight:900;font-size:23px;box-shadow:0 0 24px #1689df33}.brandname{font-weight:800;letter-spacing:.16em}.tag{font-size:10px;letter-spacing:.25em;color:var(--muted)}
+.pill{border:1px solid #24435f;border-radius:999px;padding:7px 12px;color:#9edcff;font-size:12px;letter-spacing:.08em}
+.hero{padding:54px 0 32px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.25em;font-weight:700}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.04em;margin:12px 0}.hero h1 span{color:#66caff}.hero p{color:var(--muted);max-width:680px;font-size:16px;margin:0}
+.grid{display:grid;grid-template-columns:1.35fr .9fr;gap:18px}.card{background:linear-gradient(145deg,#101a29,#0a111b);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 40px #0003}.card h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}.networks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.network{border:1px solid var(--line);background:#0b1420;border-radius:12px;padding:14px;min-width:0}.nettop{display:flex;justify-content:space-between;gap:8px;align-items:center}.netname{font-weight:700}.status{font-size:11px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#64748b;margin-right:6px}.dot.ok{background:var(--green);box-shadow:0 0 10px #49d6a277}.dot.bad{background:var(--red)}.block{font-size:21px;font-weight:750;margin-top:13px;letter-spacing:-.03em}.small{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{appearance:none;border:1px solid #28618d;background:#12314c;color:#eaf7ff;padding:11px 15px;border-radius:10px;font-weight:700;cursor:pointer}.btn:hover{background:#17466d}.btn.secondary{background:#101b29;border-color:var(--line);color:#c4d5e8}.btn:disabled{opacity:.55;cursor:wait}
+.walletbox{border:1px solid var(--line);border-radius:13px;padding:15px;background:#09121d;margin-top:14px}.walletlabel{font-size:11px;color:var(--muted);letter-spacing:.12em}.walletaddr{font:12px ui-monospace,monospace;overflow-wrap:anywhere;margin:8px 0;color:#bde6ff}.balance{font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:8px}.field{width:100%;background:#08111c;border:1px solid #263b52;border-radius:10px;color:var(--text);padding:12px;margin-top:8px;font:13px ui-monospace,monospace}.note{color:var(--muted);font-size:12px;margin-top:12px}.footer{border-top:1px solid var(--line);margin-top:24px;padding-top:18px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{min-height:20px;color:var(--cyan);font-size:12px;margin-top:10px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding-top:38px}.networks{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.networks{grid-template-columns:1fr}.wrap{padding-left:14px;padding-right:14px}.card{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="mark">M</div><div><div class="brandname">MAVRION</div><div class="tag">BEYOND EVERY NETWORK</div></div></div>
+  <div class="pill">WEB3 TOOLKIT · MVP 01</div>
+</header>
+<section class="hero">
+  <div class="eyebrow">MULTI-CHAIN INTELLIGENCE</div>
+  <h1>One view.<br><span>Multiple networks.</span></h1>
+  <p>A lightweight Web3 dashboard to monitor public EVM network endpoints and read a connected wallet's native balance. No account, API key or backend required.</p>
+</section>
+<main class="grid">
+  <section class="card">
+    <h2>Network monitor</h2>
+    <p class="sub">Live block-height checks using public RPC endpoints.</p>
+    <div class="networks" id="networks">
+      <div class="network"><div class="status">Loading networks…</div></div>
+    </div>
+    <div class="actions"><button class="btn" id="refresh">Refresh network data</button></div>
+    <div class="toast" id="networkMsg" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <h2>Wallet reader</h2>
+    <p class="sub">Connect an injected EVM wallet to read its address and native balance on the currently selected network.</p>
+    <button class="btn" id="connect">Connect wallet</button>
+    <div class="walletbox">
+      <div class="walletlabel">CONNECTED ADDRESS</div>
+      <div class="walletaddr" id="address">Not connected</div>
+      <div class="walletlabel">NATIVE BALANCE</div>
+      <div class="balance" id="balance">—</div>
+      <div class="small" id="walletNetwork">Connect a wallet to begin.</div>
+    </div>
+    <div class="note">This tool only requests wallet connection and reads public account data. It never asks for a seed phrase, private key or transaction approval.</div>
+    <div class="toast" id="walletMsg" aria-live="polite"></div>
+  </section>
+</main>
+<section class="card" style="margin-top:18px">
+  <h2>Check any EVM address</h2>
+  <p class="sub">Paste a public wallet address to read its native balance on a selected network. This does not connect to or control the wallet.</p>
+  <select id="chainSelect" class="field" aria-label="Select network">
+    <option value="ethereum">Ethereum</option><option value="bnb">BNB Smart Chain</option><option value="polygon">Polygon</option><option value="base">Base</option><option value="arbitrum">Arbitrum One</option>
+  </select>
+  <input id="lookupAddress" class="field" placeholder="0x…" autocomplete="off" spellcheck="false">
+  <div class="actions"><button class="btn" id="lookup">Read public balance</button></div>
+  <div class="toast" id="lookupMsg" aria-live="polite"></div>
+</section>
+<footer class="footer"><span>© <span id="year"></span> MAVRION NETWORK</span><span>Independent Web3 tools · Public blockchain data</span></footer>
+</div>
+<script>
+const CHAINS = {
+ ethereum:{name:"Ethereum",symbol:"ETH",chainId:1,rpc:"https://ethereum-rpc.publicnode.com"},
+ bnb:{name:"BNB Smart Chain",symbol:"BNB",chainId:56,rpc:"https://bsc-rpc.publicnode.com"},
+ polygon:{name:"Polygon",symbol:"POL",chainId:137,rpc:"https://polygon-bor-rpc.publicnode.com"},
+ base:{name:"Base",symbol:"ETH",chainId:8453,rpc:"https://mainnet.base.org"},
+ arbitrum:{name:"Arbitrum One",symbol:"ETH",chainId:42161,rpc:"https://arb1.arbitrum.io/rpc"}
+};
+const $=id=>document.getElementById(id);
+async function rpc(chain,method,params=[]){
+ const response=await fetch(CHAINS[chain].rpc,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+ if(!response.ok) throw new Error("RPC request failed ("+response.status+")");
+ const data=await response.json(); if(data.error) throw new Error(data.error.message||"RPC error"); return data.result;
+}
+function shortNumber(n){return Number(n).toLocaleString("en-US");}
+async function loadNetworks(){
+ $("networkMsg").textContent="Checking public network endpoints…";
+ $("refresh").disabled=true;
+ const entries=Object.entries(CHAINS);
+ $("networks").innerHTML=entries.map(([key,c])=>`<div class="network"><div class="nettop"><span class="netname">${c.name}</span><span class="status" id="status-${key}"><i class="dot"></i>Checking</span></div><div class="block" id="block-${key}">—</div><div class="small">Latest block height</div></div>`).join("");
+ await Promise.all(entries.map(async([key,c])=>{
+   try{const block=await rpc(key,"eth_blockNumber");$("block-"+key).textContent=shortNumber(parseInt(block,16));$("status-"+key).innerHTML='<i class="dot ok"></i>Online';}
+   catch(e){$("block-"+key).textContent="Unavailable";$("status-"+key).innerHTML='<i class="dot bad"></i>RPC unavailable';}
+ }));
+ $("networkMsg").textContent="Check complete. Public RPC availability can vary.";
+ $("refresh").disabled=false;
+}
+function formatUnits(hex){const wei=BigInt(hex);const whole=wei/1000000000000000000n;const fraction=(wei%1000000000000000000n).toString().padStart(18,"0").slice(0,6).replace(/0+$/,"");return whole.toString()+(fraction?"."+fraction:"");}
+async function showWallet(){
+ if(!window.ethereum){$("walletMsg").textContent="No injected EVM wallet found. Open this page in a wallet's DApp browser or install a compatible wallet.";return;}
+ try{
+  const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+  if(!accounts.length) throw new Error("No account selected.");
+  const chainHex=await window.ethereum.request({method:"eth_chainId"});
+  const chainId=parseInt(chainHex,16); const chain=Object.entries(CHAINS).find(([,c])=>c.chainId===chainId);
+  $("address").textContent=accounts[0];
+  if(!chain){$("balance").textContent="Unsupported network";$("walletNetwork").textContent="Switch to Ethereum, BNB Smart Chain, Polygon, Base or Arbitrum.";return;}
+  const bal=await window.ethereum.request({method:"eth_getBalance",params:[accounts[0],"latest"]});
+  $("balance").textContent=formatUnits(bal)+" "+chain[1].symbol;
+  $("walletNetwork").textContent="Network: "+chain[1].name;
+  $("walletMsg").textContent="Balance read successfully. No transaction was sent.";
+ }catch(e){$("walletMsg").textContent=e.message||"Wallet connection failed.";}
+}
+async function lookup(){
+ const address=$("lookupAddress").value.trim(), chain=$("chainSelect").value;
+ if(!/^0x[a-fA-F0-9]{40}$/.test(address)){$("lookupMsg").textContent="Enter a valid 0x EVM address.";return;}
+ $("lookup").disabled=true;$("lookupMsg").textContent="Reading public blockchain data…";
+ try{const hex=await rpc(chain,"eth_getBalance",[address,"latest"]);$("lookupMsg").textContent=CHAINS[chain].name+": "+formatUnits(hex)+" "+CHAINS[chain].symbol;}
+ catch(e){$("lookupMsg").textContent="Could not read balance: "+e.message;}
+ $("lookup").disabled=false;
+}
+$("refresh").addEventListener("click",loadNetworks);
+$("connect").addEventListener("click",showWallet);
+$("lookup").addEventListener("click",lookup);
+$("year").textContent=new Date().getFullYear();
+loadNetworks();
+</script>
+</body>
+</html>
