@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -31,8 +32,9 @@ h2{font-size:19px;margin:28px 0 14px}
 .change{font-size:13px;font-weight:bold}
 .up{color:#42d392}.down{color:#ff7777}.neutral{color:#9fb2ce}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #1b2d49}
-.metrics div{min-width:0}.metrics span{display:block;color:#8fa6c5;font-size:11px}.metrics b{font-size:13px;overflow-wrap:anywhere}
-.status{color:#9fb2ce;font-size:13px;margin-top:18px;min-height:20px}
+.metrics div{min-width:0}.metrics span{display:block;color:#8fa6c5;font-size:11px}
+.metrics b{font-size:13px;overflow-wrap:anywhere}
+.status{color:#9fb2ce;font-size:13px;margin-top:18px;min-height:20px;overflow-wrap:anywhere}
 .note{margin-top:26px;padding:15px 17px;background:#101b2e;border-left:3px solid #39aaff;border-radius:4px;color:#aebed4;font-size:12px}
 footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px;font-size:12px}
 @media(max-width:700px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}main{padding-top:25px}}
@@ -43,6 +45,7 @@ footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px
   <div class="brand">MAVRION <span>NETWORK</span></div>
   <a href="dashboard.html">← COMMAND CENTER</a>
 </header>
+
 <main>
   <div class="topline">
     <div>
@@ -59,91 +62,212 @@ footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px
   </div>
 
   <h2>WATCHLIST</h2>
-  <div class="grid" id="coinGrid">
-    <div class="coin">Loading market data…</div>
-  </div>
-  <p class="status" id="status" role="status">Connecting to market data provider…</p>
+  <div class="grid" id="coinGrid"></div>
+  <p class="status" id="status" role="status" aria-live="polite">Connecting to market data provider…</p>
 
   <div class="note">
-    Data provider: CoinPaprika. This free API access is for personal exploration only and is subject to provider limits and terms. Before using this data in a commercial or customer-facing MAVRION service, obtain the appropriate commercial licence. Market data may be delayed and is not investment advice.
+    Data provider: CoinPaprika. Free API access is for personal use and subject to provider limits and terms. Commercial use requires the appropriate licence. Market data may be delayed and is not investment advice.
   </div>
 </main>
+
 <footer>MAVRION NETWORK · BEYOND EVERY NETWORK</footer>
+
 <script>
+"use strict";
+
 const API = "https://api.coinpaprika.com/v1";
+
 const assets = [
-  {id:"btc-bitcoin", name:"Bitcoin", symbol:"BTC"},
-  {id:"eth-ethereum", name:"Ethereum", symbol:"ETH"},
-  {id:"sui-sui", name:"Sui", symbol:"SUI"},
-  {id:"trx-tron", name:"TRON", symbol:"TRX"},
-  {id:"ada-cardano", name:"Cardano", symbol:"ADA"},
-  {id:"sei-sei", name:"Sei", symbol:"SEI"},
-  {id:"ena-ethena", name:"Ethena", symbol:"ENA"}
+  {id:"btc-bitcoin",name:"Bitcoin",symbol:"BTC"},
+  {id:"eth-ethereum",name:"Ethereum",symbol:"ETH"},
+  {id:"sui-sui",name:"Sui",symbol:"SUI"},
+  {id:"trx-tron",name:"TRON",symbol:"TRX"},
+  {id:"ada-cardano",name:"Cardano",symbol:"ADA"},
+  {id:"sei-sei",name:"Sei",symbol:"SEI"},
+  {id:"ena-ethena",name:"Ethena",symbol:"ENA"}
 ];
+
 const $ = id => document.getElementById(id);
+
 const money = n => {
-  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
-  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(n)<1?6:2}).format(Number(n));
+  if(n===null || n===undefined || !Number.isFinite(Number(n))) return "—";
+  return new Intl.NumberFormat("en-US",{
+    style:"currency",
+    currency:"USD",
+    maximumFractionDigits:Number(n)<1?6:2
+  }).format(Number(n));
 };
+
 const compact = n => {
-  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
-  return new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(n));
+  if(n===null || n===undefined || !Number.isFinite(Number(n))) return "—";
+  return new Intl.NumberFormat("en-US",{
+    notation:"compact",
+    maximumFractionDigits:2
+  }).format(Number(n));
 };
-const number = n => {
-  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
-  return new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(n));
-};
-function coinCard(asset, data){
-  const q = data && data.quotes && data.quotes.USD ? data.quotes.USD : {};
-  const change = Number(q.percent_change_24h);
-  const changeClass = Number.isFinite(change) ? (change > 0 ? "up" : change < 0 ? "down" : "neutral") : "neutral";
-  const changeText = Number.isFinite(change) ? `${change > 0 ? "+" : ""}${change.toFixed(2)}% (24h)` : "24h change unavailable";
-  return `<article class="coin">
-    <div class="coinhead"><div><div class="symbol">${asset.symbol}</div><h3>${asset.name}</h3></div><span class="muted">USD</span></div>
+
+async function getJSON(url){
+  let lastError;
+
+  for(let attempt=1;attempt<=2;attempt++){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+
+    try{
+      const response=await fetch(url,{
+        method:"GET",
+        mode:"cors",
+        cache:"no-store",
+        headers:{Accept:"application/json"},
+        signal:controller.signal
+      });
+
+      if(!response.ok){
+        throw new Error("HTTP "+response.status);
+      }
+
+      return await response.json();
+
+    }catch(error){
+      lastError=error.name==="AbortError"
+        ? new Error("Request timed out after 12 seconds")
+        : error;
+
+      if(attempt===1){
+        await new Promise(resolve=>setTimeout(resolve,1000));
+      }
+
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+
+  throw lastError || new Error("Unknown connection error");
+}
+
+function coinCard(asset,data){
+  const q=data?.quotes?.USD || {};
+  const change=Number(q.percent_change_24h);
+
+  const changeClass=Number.isFinite(change)
+    ? change>0?"up":change<0?"down":"neutral"
+    : "neutral";
+
+  const changeText=Number.isFinite(change)
+    ? `${change>0?"+":""}${change.toFixed(2)}% (24h)`
+    : "24h change unavailable";
+
+  return `
+  <article class="coin">
+    <div class="coinhead">
+      <div>
+        <div class="symbol">${asset.symbol}</div>
+        <h3>${asset.name}</h3>
+      </div>
+      <span class="muted">USD</span>
+    </div>
+
     <div class="price">${money(q.price)}</div>
     <div class="change ${changeClass}">${changeText}</div>
+
     <div class="metrics">
       <div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
       <div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
-      <div><span>CIRCULATING SUPPLY</span><b>${number(data.circulating_supply)}</b></div>
-      <div><span>MAX SUPPLY</span><b>${number(data.max_supply)}</b></div>
+      <div><span>CIRCULATING SUPPLY</span><b>${compact(data.circulating_supply)}</b></div>
+      <div><span>MAX SUPPLY</span><b>${compact(data.max_supply)}</b></div>
     </div>
   </article>`;
 }
-async function getJSON(url){
-  const response = await fetch(url,{headers:{Accept:"application/json"}});
-  if(!response.ok) throw new Error(`Provider response ${response.status}`);
-  return response.json();
+
+function errorCard(asset,error){
+  const message=String(error.message || error)
+    .replace(/[&<>"']/g,char=>({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[char]));
+
+  return `
+  <article class="coin">
+    <div class="symbol">${asset.symbol}</div>
+    <h3>${asset.name}</h3>
+    <p class="status">Data error: ${message}</p>
+  </article>`;
 }
+
 async function loadData(){
-  const btn = $("refreshBtn");
-  btn.disabled = true;
-  $("status").textContent = "Refreshing market data…";
+  const btn=$("refreshBtn");
+  btn.disabled=true;
+
+  let success=0;
+  let failed=0;
+
+  $("status").textContent="Connecting to CoinPaprika…";
+
+  $("coinGrid").innerHTML=assets.map(asset=>`
+    <article class="coin">
+      <div class="symbol">${asset.symbol}</div>
+      <h3>${asset.name}</h3>
+      <p class="status">Loading…</p>
+    </article>
+  `).join("");
+
   try{
-    const global = await getJSON(`${API}/global`);
-    $("globalCap").textContent = money(global.market_cap_usd);
-    $("globalVolume").textContent = money(global.volume_24h_usd);
-    $("btcDominance").textContent = Number.isFinite(Number(global.bitcoin_dominance_percentage)) ? `${Number(global.bitcoin_dominance_percentage).toFixed(2)}%` : "—";
-    const results = await Promise.allSettled(assets.map(a => getJSON(`${API}/tickers/${a.id}?quotes=USD`)));
-    let success = 0;
-    $("coinGrid").innerHTML = results.map((result,index) => {
-      if(result.status === "fulfilled"){
-        success++;
-        return coinCard(assets[index],result.value);
-      }
-      return `<article class="coin"><div class="symbol">${assets[index].symbol}</div><h3>${assets[index].name}</h3><p class="status">Data temporarily unavailable. Try refreshing.</p></article>`;
-    }).join("");
-    const stamp = new Date().toLocaleTimeString();
-    $("status").textContent = `${success}/${assets.length} assets loaded · Last updated ${stamp} · Source: CoinPaprika`;
+    const global=await getJSON(`${API}/global`);
+
+    $("globalCap").textContent=money(global.market_cap_usd);
+    $("globalVolume").textContent=money(global.volume_24h_usd);
+
+    $("btcDominance").textContent=
+      Number.isFinite(Number(global.bitcoin_dominance_percentage))
+      ? Number(global.bitcoin_dominance_percentage).toFixed(2)+"%"
+      : "—";
+
   }catch(error){
-    $("status").textContent = "Could not load market data. Check your connection and try again. " + error.message;
-    $("coinGrid").innerHTML = '<div class="coin">Market data is temporarily unavailable. Please try again.</div>';
-  }finally{
-    btn.disabled = false;
+    $("globalCap").textContent="Unavailable";
+    $("globalVolume").textContent="Unavailable";
+    $("btcDominance").textContent="Unavailable";
+
+    $("status").textContent="Global data error: "+error.message;
   }
+
+  const cards=[];
+
+  for(const asset of assets){
+    try{
+      const data=await getJSON(
+        `${API}/tickers/${encodeURIComponent(asset.id)}?quotes=USD`
+      );
+
+      cards.push(coinCard(asset,data));
+      success++;
+
+    }catch(error){
+      cards.push(errorCard(asset,error));
+      failed++;
+    }
+
+    $("coinGrid").innerHTML=cards.join("");
+
+    $("status").textContent=
+      `Loading prices: ${success} successful, ${failed} failed (${cards.length}/${assets.length})`;
+  }
+
+  $("status").textContent=
+    `Finished: ${success}/${assets.length} assets loaded. `+
+    `${failed} failed. Last checked: ${new Date().toLocaleString()}`;
+
+  btn.disabled=false;
 }
+
 $("refreshBtn").addEventListener("click",loadData);
-loadData();
+
+loadData().catch(error=>{
+  $("status").textContent="Unexpected error: "+error.message;
+  $("refreshBtn").disabled=false;
+});
 </script>
 </body>
 </html>
