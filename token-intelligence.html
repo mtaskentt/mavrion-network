@@ -7,66 +7,269 @@
 <title>MAVRION | Token Intelligence</title>
 <meta name="theme-color" content="#050914">
 <meta name="description" content="MAVRION digital asset research and market intelligence platform.">
+
 <style>
+:root{
+--bg:#050914;
+--surface:#0a1426;
+--surface2:#101e33;
+--border:#1b426c;
+--blue:#39aaff;
+--text:#f4f7ff;
+--muted:#8fa6c5;
+--green:#42d392;
+--red:#ff7777;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#050914;color:#f4f7ff;line-height:1.6}
-header{padding:18px 6%;border-bottom:1px solid #172b49;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#070d1b}
+body{
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+line-height:1.6;
+}
+header{
+padding:18px 6%;
+border-bottom:1px solid #172b49;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+flex-wrap:wrap;
+background:#070d1b;
+}
 .brand{font-weight:bold;letter-spacing:2px}
-.brand span,h1 span{color:#39aaff}
+.brand span,h1 span{color:var(--blue)}
 a{color:#43b7ff;text-decoration:none}
 main{max-width:1200px;margin:auto;padding:32px 6% 70px}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.topline{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:16px;
+flex-wrap:wrap;
+}
 h1{font-size:clamp(27px,5vw,42px);letter-spacing:1px}
 h2{font-size:19px;margin:28px 0 14px}
 h3{font-size:19px}
 .sub{color:#9fb2ce;margin-top:7px;font-size:14px}
-button{background:#147fc0;border:1px solid #39aaff;color:white;padding:11px 17px;border-radius:5px;font-weight:bold;cursor:pointer}
+button{
+background:#147fc0;
+border:1px solid var(--blue);
+color:white;
+padding:11px 17px;
+border-radius:5px;
+font-weight:bold;
+cursor:pointer;
+}
 button:hover{background:#1997df}
 button:disabled{opacity:.55;cursor:wait}
-input{width:100%;background:#071326;border:1px solid #28517a;color:white;border-radius:6px;padding:14px;font-size:15px;outline:none}
-input:focus{border-color:#39aaff}
-.searchbox{margin-top:25px;background:#0a1426;border:1px solid #1b426c;border-radius:9px;padding:18px}
+input{
+width:100%;
+background:#071326;
+border:1px solid #28517a;
+color:white;
+border-radius:6px;
+padding:14px;
+font-size:15px;
+outline:none;
+}
+input:focus{border-color:var(--blue)}
+.searchbox{
+margin-top:25px;
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:9px;
+padding:18px;
+}
 .searchrow{display:flex;gap:10px;margin-top:12px}
 .searchrow input{flex:1;min-width:0}
 .searchhint{color:#8298b7;font-size:12px;margin-top:9px}
 .results{display:grid;gap:8px;margin-top:12px}
-.result{background:#101e33;border:1px solid #294667;border-radius:6px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%}
-.result:hover{border-color:#39aaff}
-.result small{display:block;color:#8fa6c5}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
-.stat,.coin,.panel{background:#0a1426;border:1px solid #1b426c;border-radius:8px;padding:18px}
-.stat small,.muted{color:#8fa6c5;font-size:12px;letter-spacing:.5px}
-.stat strong{display:block;font-size:clamp(18px,3vw,25px);margin-top:7px;overflow-wrap:anywhere}
+.result{
+background:var(--surface2);
+border:1px solid #294667;
+border-radius:6px;
+padding:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+text-align:left;
+width:100%;
+}
+.result:hover{border-color:var(--blue)}
+.result small{display:block;color:var(--muted)}
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:14px;
+margin:24px 0;
+}
+.stat,.coin,.panel{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:8px;
+padding:18px;
+}
+.stat small,.muted{
+color:var(--muted);
+font-size:12px;
+letter-spacing:.5px;
+}
+.stat strong{
+display:block;
+font-size:clamp(18px,3vw,25px);
+margin-top:7px;
+overflow-wrap:anywhere;
+}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.coinhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.symbol{font-size:12px;color:#43b7ff;font-weight:bold;letter-spacing:1px}
+.coinhead{
+display:flex;
+justify-content:space-between;
+gap:12px;
+align-items:flex-start;
+}
+.symbol{
+font-size:12px;
+color:#43b7ff;
+font-weight:bold;
+letter-spacing:1px;
+}
 .coin h3{margin-top:2px}
-.price{font-size:23px;font-weight:bold;margin:16px 0 4px;overflow-wrap:anywhere}
+.price{
+font-size:23px;
+font-weight:bold;
+margin:16px 0 4px;
+overflow-wrap:anywhere;
+transition:color .25s ease;
+}
 .change{font-size:13px;font-weight:bold}
-.up{color:#42d392}
-.down{color:#ff7777}
+.up{color:var(--green)}
+.down{color:var(--red)}
 .neutral{color:#9fb2ce}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #1b2d49}
+.metrics{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:16px;
+padding-top:14px;
+border-top:1px solid #1b2d49;
+}
 .metrics div{min-width:0}
-.metrics span{display:block;color:#8fa6c5;font-size:11px}
+.metrics span{
+display:block;
+color:var(--muted);
+font-size:11px;
+}
 .metrics b{font-size:13px;overflow-wrap:anywhere}
-.status{color:#9fb2ce;font-size:13px;margin-top:15px;min-height:20px;overflow-wrap:anywhere}
+.status{
+color:#9fb2ce;
+font-size:13px;
+margin-top:15px;
+min-height:20px;
+overflow-wrap:anywhere;
+}
 .panel{margin-top:22px}
-.detailhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.detailprice{font-size:clamp(25px,5vw,36px);font-weight:bold;margin-top:8px}
+.detailhead{
+display:flex;
+justify-content:space-between;
+gap:12px;
+align-items:flex-start;
+flex-wrap:wrap;
+}
+.detailprice{
+font-size:clamp(25px,5vw,36px);
+font-weight:bold;
+margin-top:8px;
+}
 .taglist{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.tag{font-size:11px;padding:5px 9px;background:#132b47;border:1px solid #28517a;border-radius:20px;color:#a9d9ff}
-.riskgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
-.risk{padding:13px;background:#101e33;border:1px solid #253e5e;border-radius:7px}
+.tag{
+font-size:11px;
+padding:5px 9px;
+background:#132b47;
+border:1px solid #28517a;
+border-radius:20px;
+color:#a9d9ff;
+}
+.riskgrid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+margin-top:14px;
+}
+.risk{
+padding:13px;
+background:var(--surface2);
+border:1px solid #253e5e;
+border-radius:7px;
+}
 .risk strong{display:block;margin-bottom:4px}
 .risk p{font-size:12px;color:#aabbd1}
 .risk .value{color:#43b7ff;font-size:13px;font-weight:bold}
-.description{font-size:13px;color:#b4c3d8;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.description{
+font-size:13px;
+color:#b4c3d8;
+margin-top:12px;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+}
 .detailactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.detailactions a{padding:8px 12px;border:1px solid #28517a;border-radius:5px;font-size:12px}
-.note{margin-top:26px;padding:15px 17px;background:#101b2e;border-left:3px solid #39aaff;border-radius:4px;color:#aebed4;font-size:12px}
-footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px;font-size:12px}
+.detailactions a{
+padding:8px 12px;
+border:1px solid #28517a;
+border-radius:5px;
+font-size:12px;
+}
+.note{
+margin-top:26px;
+padding:15px 17px;
+background:#101b2e;
+border-left:3px solid var(--blue);
+border-radius:4px;
+color:#aebed4;
+font-size:12px;
+}
+.livebar{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+flex-wrap:wrap;
+margin-top:18px;
+padding:12px 15px;
+background:#0a1426;
+border:1px solid #1b426c;
+border-radius:7px;
+font-size:12px;
+color:#9fb2ce;
+}
+.live-dot{
+display:inline-block;
+width:8px;
+height:8px;
+border-radius:50%;
+background:var(--green);
+margin-right:7px;
+box-shadow:0 0 9px var(--green);
+}
+.flash-up{animation:flashUp .9s ease}
+.flash-down{animation:flashDown .9s ease}
+@keyframes flashUp{
+0%{color:var(--green);text-shadow:0 0 12px var(--green)}
+100%{color:var(--text);text-shadow:none}
+}
+@keyframes flashDown{
+0%{color:var(--red);text-shadow:0 0 12px var(--red)}
+100%{color:var(--text);text-shadow:none}
+}
 .hidden{display:none!important}
+footer{
+text-align:center;
+color:#7488a5;
+border-top:1px solid #172b49;
+padding:24px;
+font-size:12px;
+}
 @media(max-width:700px){
 .stats{grid-template-columns:1fr}
 .grid{grid-template-columns:1fr}
@@ -76,13 +279,16 @@ main{padding-top:25px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="brand">MAVRION <span>NETWORK</span></div>
 <a href="dashboard.html">← COMMAND CENTER</a>
 </header>
 
 <main>
+
 <div class="topline">
 <div>
 <h1>TOKEN <span>INTELLIGENCE</span></h1>
@@ -91,13 +297,23 @@ main{padding-top:25px}
 <button id="refreshBtn" type="button">↻ REFRESH DATA</button>
 </div>
 
+<div class="livebar">
+<div><span class="live-dot"></span><span id="connectionStatus">Initializing market connection...</span></div>
+<div>Auto refresh: 30 minutes</div>
+<div>Last update: <strong id="lastUpdate">Waiting...</strong></div>
+</div>
+
 <section class="searchbox">
 <h2 style="margin:0">TOKEN RESEARCH</h2>
 <p class="sub">Search cryptocurrencies by name or symbol.</p>
+
 <form id="searchForm" class="searchrow">
-<input id="searchInput" type="search" placeholder="Example: SUI, Bitcoin, Ethereum..." autocomplete="off" required>
+<input id="searchInput" type="search"
+placeholder="Example: SUI, Bitcoin, Ethereum..."
+autocomplete="off" required>
 <button id="searchBtn" type="submit">SEARCH</button>
 </form>
+
 <p class="searchhint">Select a result to open its MAVRION research profile.</p>
 <div id="searchResults" class="results"></div>
 <p id="searchStatus" class="status" role="status" aria-live="polite"></p>
@@ -108,18 +324,33 @@ main{padding-top:25px}
 </section>
 
 <div class="stats">
-<div class="stat"><small>GLOBAL CRYPTO MARKET CAP</small><strong id="globalCap">Loading...</strong></div>
-<div class="stat"><small>24H GLOBAL VOLUME</small><strong id="globalVolume">Loading...</strong></div>
-<div class="stat"><small>BITCOIN DOMINANCE</small><strong id="btcDominance">Loading...</strong></div>
+<div class="stat">
+<small>GLOBAL CRYPTO MARKET CAP</small>
+<strong id="globalCap">Loading...</strong>
+</div>
+<div class="stat">
+<small>24H GLOBAL VOLUME</small>
+<strong id="globalVolume">Loading...</strong>
+</div>
+<div class="stat">
+<small>BITCOIN DOMINANCE</small>
+<strong id="btcDominance">Loading...</strong>
+</div>
 </div>
 
 <h2>WATCHLIST</h2>
 <div class="grid" id="coinGrid"></div>
-<p class="status" id="status" role="status" aria-live="polite">Connecting to market data provider...</p>
+<p class="status" id="status" role="status" aria-live="polite">
+Connecting to market data provider...
+</p>
 
 <div class="note">
-Data provider: CoinPaprika. Data is supplied for research and educational purposes. Market data may be delayed or incomplete. Risk indicators are automated informational estimates, not security audits or investment advice. Commercial redistribution requires appropriate data licensing.
+Data provider: CoinPaprika. Data is supplied for research and educational purposes.
+Market data may be delayed or incomplete. Risk indicators are automated informational
+estimates, not security audits or investment advice. Commercial redistribution
+requires appropriate data licensing.
 </div>
+
 </main>
 
 <footer>MAVRION NETWORK · BEYOND EVERY NETWORK</footer>
@@ -128,6 +359,10 @@ Data provider: CoinPaprika. Data is supplied for research and educational purpos
 "use strict";
 
 const API="https://api.coinpaprika.com/v1";
+
+const AUTO_REFRESH_MS=30*60*1000;
+const MANUAL_COOLDOWN_MS=60*1000;
+const CACHE_KEY="mavrion_token_intelligence_cache_v21";
 
 const assets=[
 {id:"btc-bitcoin",name:"Bitcoin",symbol:"BTC"},
@@ -141,6 +376,14 @@ const assets=[
 
 const $=id=>document.getElementById(id);
 
+let marketData={};
+let globalData=null;
+let lastSuccessfulUpdate=null;
+let lastRequestTime=0;
+let requestInProgress=false;
+let selectedResearchId=null;
+let autoRefreshTimer=null;
+
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,char=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -150,7 +393,8 @@ return String(value??"").replace(/[&<>"']/g,char=>({
 function money(value){
 if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
 return new Intl.NumberFormat("en-US",{
-style:"currency",currency:"USD",
+style:"currency",
+currency:"USD",
 maximumFractionDigits:Number(value)<1?8:2
 }).format(Number(value));
 }
@@ -158,54 +402,110 @@ maximumFractionDigits:Number(value)<1?8:2
 function compact(value){
 if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
 return new Intl.NumberFormat("en-US",{
-notation:"compact",maximumFractionDigits:2
+notation:"compact",
+maximumFractionDigits:2
 }).format(Number(value));
 }
 
 function date(value){
 if(!value)return "Not available";
 const parsed=new Date(value);
-return Number.isNaN(parsed.getTime())?"Not available":parsed.toLocaleDateString();
+return Number.isNaN(parsed.getTime())
+?"Not available"
+:parsed.toLocaleDateString();
 }
 
-async function getJSON(url){
-let lastError;
+function timeText(value){
+if(!value)return "Waiting...";
+const parsed=new Date(value);
+if(Number.isNaN(parsed.getTime()))return "Waiting...";
+return parsed.toLocaleString();
+}
 
-for(let attempt=1;attempt<=2;attempt++){
+function loadCache(){
+try{
+const raw=localStorage.getItem(CACHE_KEY);
+if(!raw)return;
+const saved=JSON.parse(raw);
+if(saved&&typeof saved==="object"){
+marketData=saved.marketData||{};
+globalData=saved.globalData||null;
+lastSuccessfulUpdate=saved.lastSuccessfulUpdate||null;
+}
+}catch(error){
+console.warn("MAVRION cache could not be read.",error);
+}
+}
+
+function saveCache(){
+try{
+localStorage.setItem(CACHE_KEY,JSON.stringify({
+marketData,
+globalData,
+lastSuccessfulUpdate
+}));
+}catch(error){
+console.warn("MAVRION cache could not be saved.",error);
+}
+}
+
+async function getJSON(url,timeout=15000){
 const controller=new AbortController();
-const timer=setTimeout(()=>controller.abort(),12000);
+const timer=setTimeout(()=>controller.abort(),timeout);
 
 try{
 const response=await fetch(url,{
 method:"GET",
 mode:"cors",
-cache:"no-store",
 headers:{Accept:"application/json"},
 signal:controller.signal
 });
 
-if(!response.ok)throw new Error("HTTP "+response.status);
+if(!response.ok){
+throw new Error("HTTP "+response.status);
+}
+
 return await response.json();
 
 }catch(error){
-lastError=error.name==="AbortError"?new Error("Request timed out"):error;
-if(attempt===1)await new Promise(resolve=>setTimeout(resolve,900));
+if(error.name==="AbortError"){
+throw new Error("Request timed out");
+}
+throw error;
 }finally{
 clearTimeout(timer);
 }
 }
-throw lastError||new Error("Connection failed");
-}
 
 function changeHTML(value){
 const n=Number(value);
-if(!Number.isFinite(n))return '<span class="neutral">Unavailable</span>';
+if(!Number.isFinite(n)){
+return '<span class="neutral">Unavailable</span>';
+}
 const cls=n>0?"up":n<0?"down":"neutral";
 return `<span class="${cls}">${n>0?"+":""}${n.toFixed(2)}%</span>`;
 }
 
-function coinCard(asset,data){
+function animatePrice(element,oldPrice,newPrice){
+if(!element)return;
+const oldValue=Number(oldPrice);
+const newValue=Number(newPrice);
+
+element.classList.remove("flash-up","flash-down");
+
+if(!Number.isFinite(oldValue)||!Number.isFinite(newValue)||oldValue===newValue){
+return;
+}
+
+void element.offsetWidth;
+element.classList.add(newValue>oldValue?"flash-up":"flash-down");
+}
+
+function coinCard(asset,data,oldData){
 const q=data?.quotes?.USD||{};
+const oldPrice=oldData?.quotes?.USD?.price;
+const priceId="price-"+asset.symbol.toLowerCase();
+
 return `
 <article class="coin">
 <div class="coinhead">
@@ -215,19 +515,34 @@ return `
 </div>
 <span class="muted">USD</span>
 </div>
-<div class="price">${money(q.price)}</div>
-<div class="change">${changeHTML(q.percent_change_24h)} <span class="muted">24H</span></div>
+
+<div class="price" id="${priceId}">${money(q.price)}</div>
+
+<div class="change">
+${changeHTML(q.percent_change_24h)}
+<span class="muted">24H</span>
+</div>
+
 <div class="metrics">
 <div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
 <div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
 <div><span>CIRCULATING SUPPLY</span><b>${compact(data.circulating_supply)}</b></div>
 <div><span>MAX SUPPLY</span><b>${compact(data.max_supply)}</b></div>
 </div>
-<button type="button" style="margin-top:15px;width:100%" data-coin="${escapeHTML(asset.id)}">OPEN RESEARCH</button>
+
+<button type="button" style="margin-top:15px;width:100%"
+data-coin="${escapeHTML(asset.id)}">OPEN RESEARCH</button>
 </article>`;
 }
 
-function errorCard(asset,error){
+function errorCard(asset,error,oldData){
+if(oldData){
+return coinCard(asset,oldData,oldData)+`
+<div class="muted" style="margin-top:8px">
+Refresh failed. Showing last saved data.
+</div>`;
+}
+
 return `
 <article class="coin">
 <div class="symbol">${escapeHTML(asset.symbol)}</div>
@@ -236,63 +551,160 @@ return `
 </article>`;
 }
 
-async function loadGlobal(){
-try{
-const global=await getJSON(`${API}/global`);
-$("globalCap").textContent=money(global.market_cap_usd);
-$("globalVolume").textContent=money(global.volume_24h_usd);
+function renderGlobal(){
+if(!globalData)return;
+$("globalCap").textContent=money(globalData.market_cap_usd);
+$("globalVolume").textContent=money(globalData.volume_24h_usd);
+
 $("btcDominance").textContent=
-Number.isFinite(Number(global.bitcoin_dominance_percentage))
-?Number(global.bitcoin_dominance_percentage).toFixed(2)+"%"
+Number.isFinite(Number(globalData.bitcoin_dominance_percentage))
+?Number(globalData.bitcoin_dominance_percentage).toFixed(2)+"%"
 :"—";
-}catch(error){
-$("globalCap").textContent="Unavailable";
-$("globalVolume").textContent="Unavailable";
-$("btcDominance").textContent="Unavailable";
-}
 }
 
-async function loadData(){
-const btn=$("refreshBtn");
-btn.disabled=true;
-let success=0,failed=0;
-const cards=[];
-
-$("status").textContent="Connecting to CoinPaprika...";
-$("coinGrid").innerHTML=assets.map(asset=>`
+function renderWatchlist(){
+$("coinGrid").innerHTML=assets.map(asset=>{
+const data=marketData[asset.id];
+return data?coinCard(asset,data,null):`
 <article class="coin">
 <div class="symbol">${escapeHTML(asset.symbol)}</div>
 <h3>${escapeHTML(asset.name)}</h3>
-<p class="status">Loading...</p>
-</article>`).join("");
+<p class="status">Waiting for market data...</p>
+</article>`;
+}).join("");
+}
 
-await loadGlobal();
+function updateLastUpdate(){
+$("lastUpdate").textContent=timeText(lastSuccessfulUpdate);
+}
 
-for(const asset of assets){
+async function loadGlobal(){
 try{
-const data=await getJSON(`${API}/tickers/${encodeURIComponent(asset.id)}?quotes=USD`);
-cards.push(coinCard(asset,data));
-success++;
+const data=await getJSON(`${API}/global`);
+globalData=data;
+renderGlobal();
+return true;
 }catch(error){
-cards.push(errorCard(asset,error));
+console.warn("Global market request failed:",error);
+return false;
+}
+}
+
+async function loadData(options={}){
+const manual=options.manual===true;
+
+if(requestInProgress)return;
+
+const now=Date.now();
+
+if(manual&&now-lastRequestTime<MANUAL_COOLDOWN_MS){
+const remaining=Math.ceil((MANUAL_COOLDOWN_MS-(now-lastRequestTime))/1000);
+$("status").textContent=
+`Please wait ${remaining} seconds before refreshing again.`;
+return;
+}
+
+requestInProgress=true;
+lastRequestTime=now;
+
+const btn=$("refreshBtn");
+btn.disabled=true;
+$("connectionStatus").textContent="Updating market data...";
+
+if(!Object.keys(marketData).length){
+$("status").textContent="Connecting to CoinPaprika...";
+renderWatchlist();
+}
+
+let success=0;
+let failed=0;
+
+const oldMarketData={...marketData};
+
+try{
+const results=await Promise.allSettled([
+getJSON(`${API}/global`),
+...assets.map(asset=>
+getJSON(`${API}/tickers/${encodeURIComponent(asset.id)}?quotes=USD`)
+)
+]);
+
+if(results[0].status==="fulfilled"){
+globalData=results[0].value;
+renderGlobal();
+}else{
 failed++;
 }
-$("coinGrid").innerHTML=cards.join("");
-$("status").textContent=`Loading watchlist: ${success} successful, ${failed} failed (${success+failed}/${assets.length})`;
+
+const updated={...marketData};
+
+for(let i=0;i<assets.length;i++){
+const asset=assets[i];
+const result=results[i+1];
+
+if(result.status==="fulfilled"){
+updated[asset.id]=result.value;
+success++;
+}else{
+failed++;
+console.warn("Asset refresh failed:",asset.symbol,result.reason);
+}
 }
 
-$("status").textContent=
-`Finished: ${success}/${assets.length} assets loaded. Last checked: ${new Date().toLocaleString()}`;
+marketData=updated;
 
+if(success>0){
+lastSuccessfulUpdate=new Date().toISOString();
+saveCache();
+updateLastUpdate();
+}
+
+renderWatchlist();
+
+for(const asset of assets){
+const oldPrice=oldMarketData[asset.id]?.quotes?.USD?.price;
+const newPrice=marketData[asset.id]?.quotes?.USD?.price;
+animatePrice(
+$("price-"+asset.symbol.toLowerCase()),
+oldPrice,
+newPrice
+);
+}
+
+if(success===assets.length){
+$("connectionStatus").textContent="Market connection active";
+$("status").textContent=
+`All ${success} watchlist assets updated successfully.`;
+}else if(success>0){
+$("connectionStatus").textContent="Partially updated · saved data protected";
+$("status").textContent=
+`${success} assets updated. ${failed} requests failed. Previous successful data has been preserved.`;
+}else{
+$("connectionStatus").textContent="Connection problem · showing saved data";
+$("status").textContent=
+"Market refresh failed. Previously saved prices are being displayed where available.";
+}
+
+}catch(error){
+console.error("Market update error:",error);
+$("connectionStatus").textContent="Connection problem · saved data protected";
+$("status").textContent=
+"Unable to refresh market data. Previously saved information has been preserved.";
+}finally{
+requestInProgress=false;
 btn.disabled=false;
+}
 }
 
 async function searchCoins(query){
-return getJSON(`${API}/search/?q=${encodeURIComponent(query)}&c=currencies&limit=12`);
+return getJSON(
+`${API}/search/?q=${encodeURIComponent(query)}&c=currencies&limit=12`
+);
 }
 
 async function handleSearch(event){
 event.preventDefault();
+
 const query=$("searchInput").value.trim();
 
 if(query.length<2){
@@ -306,7 +718,8 @@ $("searchStatus").textContent="Searching market database...";
 
 try{
 const data=await searchCoins(query);
-const results=(data.currencies||[]).filter(item=>item.is_active!==false);
+const results=(data.currencies||[])
+.filter(item=>item.is_active!==false);
 
 if(!results.length){
 $("searchStatus").textContent="No matching active assets found.";
@@ -314,18 +727,24 @@ return;
 }
 
 $("searchResults").innerHTML=results.map(item=>`
-<button type="button" class="result" data-coin="${escapeHTML(item.id)}">
+<button type="button" class="result"
+data-coin="${escapeHTML(item.id)}">
 <span>
 <strong>${escapeHTML(item.name)}</strong>
 <small>${escapeHTML(item.symbol)} · ${escapeHTML(item.type||"Asset")}</small>
 </span>
-<span class="muted">${item.rank?"Rank #"+escapeHTML(item.rank):"Unranked"} →</span>
-</button>`).join("");
+<span class="muted">
+${item.rank?"Rank #"+escapeHTML(item.rank):"Unranked"} →
+</span>
+</button>
+`).join("");
 
-$("searchStatus").textContent=`${results.length} matching results found.`;
+$("searchStatus").textContent=
+`${results.length} matching results found.`;
 
 }catch(error){
-$("searchStatus").textContent="Search error: "+error.message;
+$("searchStatus").textContent=
+"Search error: "+error.message;
 }finally{
 $("searchBtn").disabled=false;
 }
@@ -333,16 +752,24 @@ $("searchBtn").disabled=false;
 
 function safeLinks(links){
 if(!links||typeof links!=="object")return "";
+
 const items=[];
 
 for(const [label,url] of Object.entries(links)){
 if(typeof url!=="string"||!url.trim())continue;
+
 try{
 const parsed=new URL(url);
 if(parsed.protocol!=="https:")continue;
-items.push(`<a href="${escapeHTML(parsed.href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label.replace(/_/g," "))}</a>`);
-}catch(e){}
+
+items.push(`
+<a href="${escapeHTML(parsed.href)}"
+target="_blank" rel="noopener noreferrer">
+${escapeHTML(label.replace(/_/g," "))}
+</a>`);
+}catch(error){}
 }
+
 return items.slice(0,8).join("");
 }
 
@@ -357,6 +784,7 @@ const items=[];
 
 if(Number.isFinite(circulating)&&circulating>0&&Number.isFinite(max)&&max>0){
 const ratio=circulating/max*100;
+
 items.push({
 title:"Circulating / max supply",
 value:ratio.toFixed(1)+"%",
@@ -366,13 +794,17 @@ description:ratio<25
 ?"A portion of maximum supply remains outside circulation. Monitor supply releases."
 :"Most of the stated maximum supply is circulating."
 });
+
 }else if(Number.isFinite(circulating)&&Number.isFinite(total)&&total>0){
+
 items.push({
 title:"Circulating / total supply",
 value:(circulating/total*100).toFixed(1)+"%",
 description:"Maximum supply is not reported. This ratio compares circulating and total supply only."
 });
+
 }else{
+
 items.push({
 title:"Supply transparency",
 value:"Insufficient data",
@@ -382,6 +814,7 @@ description:"Available supply fields are incomplete. No reliable ratio can be ca
 
 if(marketCap>0&&volume>=0){
 const ratio=volume/marketCap*100;
+
 items.push({
 title:"24H volume / market cap",
 value:ratio.toFixed(2)+"%",
@@ -391,7 +824,9 @@ description:ratio<1
 ?"Reported volume is moderate relative to market value."
 :"Reported trading volume is relatively high compared with market value. This does not guarantee liquidity."
 });
+
 }else{
+
 items.push({
 title:"Trading activity",
 value:"Insufficient data",
@@ -409,7 +844,11 @@ description:ticker?.rank
 
 items.push({
 title:"Project profile",
-value:profile?.open_source===true?"Open source":profile?.open_source===false?"Not open source":"Not confirmed",
+value:profile?.open_source===true
+?"Open source"
+:profile?.open_source===false
+?"Not open source"
+:"Not confirmed",
 description:"This field comes from the provider's project profile. It is not an independent security assessment."
 });
 
@@ -417,9 +856,13 @@ return items;
 }
 
 async function openResearch(id){
+selectedResearchId=id;
+
 const section=$("detailSection");
 section.classList.remove("hidden");
-$("detailContent").innerHTML='<p class="status">Loading token research profile...</p>';
+$("detailContent").innerHTML=
+'<p class="status">Loading token research profile...</p>';
+
 section.scrollIntoView({behavior:"smooth",block:"start"});
 
 try{
@@ -427,12 +870,17 @@ const [ticker,profile]=await Promise.all([
 getJSON(`${API}/tickers/${encodeURIComponent(id)}?quotes=USD`),
 getJSON(`${API}/coins/${encodeURIComponent(id)}`)
 ]);
+
 renderResearch(ticker,profile);
+
 }catch(error){
+
 $("detailContent").innerHTML=`
 <h2>Research unavailable</h2>
 <p class="status">${escapeHTML(error.message)}</p>
-<p class="sub">The provider may be temporarily unavailable or this asset may not have a complete profile.</p>`;
+<p class="sub">
+The provider may be temporarily unavailable or this asset may not have a complete profile.
+</p>`;
 }
 }
 
@@ -440,7 +888,8 @@ function renderResearch(ticker,profile){
 const q=ticker?.quotes?.USD||{};
 const risks=riskAnalysis(ticker,profile);
 const tags=Array.isArray(profile.tags)?profile.tags.slice(0,12):[];
-const description=profile.description||"No project description is available from the provider.";
+const description=profile.description||
+"No project description is available from the provider.";
 
 const changes=[
 ["1 HOUR",q.percent_change_1h],
@@ -454,14 +903,23 @@ const links=safeLinks(profile.links);
 $("detailContent").innerHTML=`
 <div class="detailhead">
 <div>
-<div class="symbol">${escapeHTML(ticker.symbol)} · ${escapeHTML(profile.type||"CRYPTO ASSET")}</div>
-<h2 style="margin:3px 0">${escapeHTML(ticker.name)}</h2>
-<p class="muted">${ticker.rank?"Market rank #"+escapeHTML(ticker.rank):"Market rank unavailable"} · ID: ${escapeHTML(ticker.id)}</p>
+<div class="symbol">
+${escapeHTML(ticker.symbol)} · ${escapeHTML(profile.type||"CRYPTO ASSET")}
 </div>
+<h2 style="margin:3px 0">${escapeHTML(ticker.name)}</h2>
+<p class="muted">
+${ticker.rank?"Market rank #"+escapeHTML(ticker.rank):"Market rank unavailable"}
+· ID: ${escapeHTML(ticker.id)}
+</p>
+</div>
+
 <div>
 <div class="muted">CURRENT PRICE</div>
 <div class="detailprice">${money(q.price)}</div>
-<div class="change">${changeHTML(q.percent_change_24h)} <span class="muted">24H</span></div>
+<div class="change">
+${changeHTML(q.percent_change_24h)}
+<span class="muted">24H</span>
+</div>
 </div>
 </div>
 
@@ -476,7 +934,9 @@ $("detailContent").innerHTML=`
 
 <h2>PRICE PERFORMANCE</h2>
 <div class="metrics">
-${changes.map(([label,value])=>`<div><span>${label}</span><b>${changeHTML(value)}</b></div>`).join("")}
+${changes.map(([label,value])=>`
+<div><span>${label}</span><b>${changeHTML(value)}</b></div>
+`).join("")}
 </div>
 
 <h2>SUPPLY & RISK INDICATORS</h2>
@@ -486,7 +946,8 @@ ${risks.map(item=>`
 <strong>${escapeHTML(item.title)}</strong>
 <div class="value">${escapeHTML(item.value)}</div>
 <p>${escapeHTML(item.description)}</p>
-</div>`).join("")}
+</div>
+`).join("")}
 </div>
 
 <h2>PROJECT PROFILE</h2>
@@ -504,14 +965,44 @@ ${risks.map(item=>`
 
 ${tags.length?`
 <h2>PROJECT CATEGORIES</h2>
-<div class="taglist">${tags.map(tag=>`<span class="tag">${escapeHTML(tag.name)}</span>`).join("")}</div>`:""}
+<div class="taglist">
+${tags.map(tag=>`
+<span class="tag">${escapeHTML(tag.name)}</span>
+`).join("")}
+</div>`:""}
 
-${links?`<h2>PROJECT LINKS</h2><div class="detailactions">${links}</div>`:""}
+${links?`
+<h2>PROJECT LINKS</h2>
+<div class="detailactions">${links}</div>`:""}
 
-<p class="status">Provider update: ${escapeHTML(ticker.last_updated||"Timestamp unavailable")}</p>
-<p class="note">MAVRION automated research uses provider-supplied data. These indicators do not constitute an independent audit, smart-contract security check, financial recommendation or guarantee of safety. Missing data is not interpreted as proof of risk or safety.</p>
+<p class="status">
+Provider update: ${escapeHTML(ticker.last_updated||"Timestamp unavailable")}
+</p>
+
+<p class="note">
+MAVRION automated research uses provider-supplied data. These indicators
+do not constitute an independent audit, smart-contract security check,
+financial recommendation or guarantee of safety. Missing data is not
+interpreted as proof of risk or safety.
+</p>
 `;
 }
+
+function startAutoRefresh(){
+if(autoRefreshTimer)clearInterval(autoRefreshTimer);
+
+autoRefreshTimer=setInterval(()=>{
+if(document.visibilityState==="visible"){
+loadData({manual:false});
+}
+},AUTO_REFRESH_MS);
+}
+
+document.addEventListener("visibilitychange",()=>{
+if(document.visibilityState==="visible"){
+updateLastUpdate();
+}
+});
 
 $("searchForm").addEventListener("submit",handleSearch);
 
@@ -527,12 +1018,23 @@ if(!button)return;
 openResearch(button.dataset.coin);
 });
 
-$("refreshBtn").addEventListener("click",loadData);
-
-loadData().catch(error=>{
-$("status").textContent="Unexpected error: "+error.message;
-$("refreshBtn").disabled=false;
+$("refreshBtn").addEventListener("click",()=>{
+loadData({manual:true});
 });
+
+loadCache();
+
+if(Object.keys(marketData).length){
+renderWatchlist();
+renderGlobal();
+updateLastUpdate();
+$("connectionStatus").textContent="Showing saved market data · checking for updates";
+$("status").textContent="Saved market data loaded. Checking for fresh prices...";
+}
+
+loadData({manual:false});
+startAutoRefresh();
+
 </script>
 </body>
 </html>
