@@ -31,7 +31,7 @@ button:disabled{opacity:.5;cursor:wait}
 .card{background:#0b1425;border:1px solid #1d3452;border-radius:13px;padding:18px;min-height:120px}
 .card h3{font-size:12px;color:#9db1ce;margin-bottom:14px;letter-spacing:1px}
 .balance{font-size:22px;font-weight:bold;overflow-wrap:anywhere}
-.small{font-size:11px;color:#748cab;margin-top:9px;line-height:1.5}
+.small{font-size:11px;color:#748cab;margin-top:9px;line-height:1.5;overflow-wrap:anywhere}
 .good{color:#49d6a1}
 .bad{color:#ff8585}
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin-top:22px}
@@ -42,19 +42,23 @@ table{width:100%;border-collapse:collapse;min-width:560px}
 th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #20314b;font-size:12px}
 th{color:#7792b6;font-weight:600}
 td{color:#e0eaff}
-.muted{color:#8298b7}
 .tokenname{font-weight:bold}
 .tokenvalue{color:#51c8a0}
 .empty{padding:25px;text-align:center;color:#8097b8;font-size:13px}
 .hidden{display:none}
 footer{padding:35px 18px;text-align:center;color:#526987;font-size:12px}
 a.back{color:#55b7ff;text-decoration:none}
-@media(max-width:600px){h1{font-size:29px}.panel{padding:16px}header{padding:18px}}
+@media(max-width:600px){
+ h1{font-size:29px}
+ .panel{padding:16px}
+ header{padding:18px}
+}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">MAVR<span>R</span>ION</div>
+<div class="logo">MAVR<span>ION</span></div>
 <nav>
 <a href="index.html">HOME</a>
 <a href="dashboard.html">DASHBOARD</a>
@@ -70,7 +74,7 @@ a.back{color:#55b7ff;text-decoration:none}
 <section class="panel">
 <label for="address">Public wallet address</label>
 <div class="inputrow">
-<input id="address" type="text" placeholder="0x..., SUI veya TRON adresini girin" autocomplete="off">
+<input id="address" type="text" placeholder="0x..., SUI veya TRON adresini girin" autocomplete="off" spellcheck="false">
 <button id="scanBtn" onclick="scanWallet()">ANALYZE WALLET</button>
 </div>
 <p class="note">Yalnızca herkese açık adres girin. Özel anahtar, şifre veya kurtarma kelimesi girmeyin. Bu araç hiçbir işlem imzalamaz ve cüzdanınızdan para çekmez.</p>
@@ -85,7 +89,7 @@ a.back{color:#55b7ff;text-decoration:none}
 </div>
 <div class="card">
 <h3>SUCCESSFUL NETWORKS</h3>
-<div class="balance" id="networkCount">0 / 5</div>
+<div class="balance" id="networkCount">0 / 7</div>
 <div class="small">Network responses received</div>
 </div>
 <div class="card">
@@ -126,13 +130,13 @@ a.back{color:#55b7ff;text-decoration:none}
 </tbody>
 </table>
 </div>
-<p class="note">This version checks selected established token contracts only. It does not yet discover every token, NFT or transaction in a wallet.</p>
+<p class="note">This version checks selected established token contracts only. It does not yet discover every token, NFT or transaction in a wallet. SUI and TRON token portfolios are not yet included.</p>
 </section>
 
 <section class="panel">
 <h2>Data & Methodology</h2>
 <p class="note">
-Native balances are read from public blockchain RPC endpoints. Selected token balances are read directly from token contracts. Market prices are retrieved from DEX Screener where available. Stablecoins may use an indicative $1 fallback when no market quote is available. Portfolio values are estimates, not exchange account balances.
+Native balances are read from public blockchain RPC endpoints. Selected EVM token balances are read directly from token contracts. Market prices are retrieved from DEX Screener where available. Stablecoins may use an indicative $1 fallback when no market quote is available. SUI and TRON native balances are read separately. Portfolio values are estimates, not exchange account balances.
 </p>
 <p class="note" id="lastUpdated">Last update: Not yet scanned</p>
 </section>
@@ -201,15 +205,21 @@ let running=false;
 
 function money(value){
  if(!Number.isFinite(value))return "Unavailable";
- return "$"+value.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ return "$"+value.toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
 }
+
 function amount(value){
  if(!Number.isFinite(value))return "Unavailable";
  return value.toLocaleString("en-US",{maximumFractionDigits:8});
 }
+
 function shortAddress(a){
  return a.length>19?a.slice(0,10)+"..."+a.slice(-7):a;
 }
+
 function setNetwork(index,value,detail,ok){
  const card=results.children[index];
  card.querySelector(".balance").textContent=value;
@@ -217,49 +227,106 @@ function setNetwork(index,value,detail,ok){
  small.textContent=detail;
  small.className="small "+(ok?"good":"bad");
 }
-function resetNetworks(){
- networks.forEach((n,i)=>setNetwork(i,"Checking...","Connecting to public RPC",false));
- setNetwork(5,"Not checked","Waiting for SUI address",false);
- setNetwork(6,"Not checked","Waiting for TRON address",false);
-}
-async function fetchJSON(url,options={}){
- const response=await fetch(url,{
-  ...options,
-  signal:AbortSignal.timeout(18000)
+
+function resetNetworks(type){
+ networks.forEach((net,index)=>{
+  setNetwork(
+   index,
+   type==="evm"?"Checking...":"Not checked",
+   type==="evm"?"Connecting to public RPC":"This address is not EVM",
+   false
+  );
  });
- if(!response.ok)throw new Error("HTTP "+response.status);
- return response.json();
+
+ setNetwork(
+  5,
+  type==="sui"?"Checking...":"Not checked",
+  type==="sui"?"Connecting to Sui GraphQL":"This address is not SUI",
+  false
+ );
+
+ setNetwork(
+  6,
+  type==="tron"?"Checking...":"Not checked",
+  type==="tron"?"Connecting to TRON API":"This address is not TRON",
+  false
+ );
 }
+
+async function fetchJSON(url,options={}){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),18000);
+
+ try{
+  const response=await fetch(url,{
+   ...options,
+   signal:controller.signal
+  });
+
+  if(!response.ok){
+   throw new Error("HTTP "+response.status);
+  }
+
+  return await response.json();
+
+ }finally{
+  clearTimeout(timeout);
+ }
+}
+
 async function rpc(net,method,params){
  const data=await fetchJSON(net.rpc,{
   method:"POST",
   headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})
+  body:JSON.stringify({
+   jsonrpc:"2.0",
+   id:1,
+   method,
+   params
+  })
  });
- if(data.error)throw new Error(data.error.message||"RPC error");
+
+ if(data.error){
+  throw new Error(data.error.message||"RPC error");
+ }
+
+ if(data.result===undefined||data.result===null){
+  throw new Error("Empty RPC response");
+ }
+
  return data.result;
 }
+
 async function nativeBalance(net,address){
  const raw=await rpc(net,"eth_getBalance",[address,"latest"]);
  return Number(BigInt(raw))/1e18;
 }
+
 function balanceCallData(address){
  return "0x70a08231"+"0".repeat(24)+address.slice(2).toLowerCase();
 }
+
 async function tokenBalance(net,address,token){
  const raw=await rpc(net,"eth_call",[
-  {to:token.address,data:balanceCallData(address)},
+  {
+   to:token.address,
+   data:balanceCallData(address)
+  },
   "latest"
  ]);
+
  return Number(BigInt(raw))/Math.pow(10,token.decimals);
 }
+
 async function getPriceMap(net){
  const addresses=net.tokens.map(t=>t.address).join(",");
  const map={};
+
  try{
   const pairs=await fetchJSON(
    "https://api.dexscreener.com/tokens/v1/"+net.dex+"/"+addresses
   );
+
   if(Array.isArray(pairs)){
    for(const token of net.tokens){
     const matches=pairs.filter(p=>
@@ -267,52 +334,87 @@ async function getPriceMap(net){
      p.baseToken.address.toLowerCase()===token.address.toLowerCase()&&
      Number(p.priceUsd)>0
     );
+
     matches.sort((a,b)=>
-     Number((b.liquidity||{}).usd||0)-Number((a.liquidity||{}).usd||0)
+     Number((b.liquidity||{}).usd||0)-
+     Number((a.liquidity||{}).usd||0)
     );
-    if(matches.length)map[token.address.toLowerCase()]={
-     price:Number(matches[0].priceUsd),
-     source:"DEX Screener"
-    };
+
+    if(matches.length){
+     map[token.address.toLowerCase()]={
+      price:Number(matches[0].priceUsd),
+      source:"DEX Screener"
+     };
+    }
    }
   }
- }catch(e){
-  console.warn("Price service unavailable:",net.name,e);
+
+ }catch(error){
+  console.warn("Price service unavailable:",net.name,error);
  }
+
  for(const token of net.tokens){
   const key=token.address.toLowerCase();
+
   if(!map[key]&&token.stable){
-   map[key]={price:1,source:"Indicative stablecoin estimate"};
+   map[key]={
+    price:1,
+    source:"Indicative stablecoin estimate"
+   };
   }
  }
+
  return map;
 }
+
 function getNativePrice(net,priceMap){
  const wrapped=net.tokens.find(t=>t.wrapped);
  if(!wrapped)return null;
  return priceMap[wrapped.address.toLowerCase()]||null;
 }
-async function analyzeEvmNetwork(net,address,index){
+
+async function analyzeEvmNetwork(net,address){
  const priceMap=await getPriceMap(net);
+
  const nativePromise=nativeBalance(net,address);
+
  const tokenPromises=net.tokens.map(async token=>{
   try{
    const bal=await tokenBalance(net,address,token);
-   return {token,balance:bal,error:false};
+
+   return {
+    token,
+    balance:bal,
+    error:false
+   };
+
   }catch(error){
-   return {token,balance:null,error:true};
+   return {
+    token,
+    balance:null,
+    error:true
+   };
   }
  });
+
  const [native,tokenResults]=await Promise.all([
   nativePromise,
   Promise.all(tokenPromises)
  ]);
+
  const nativePrice=getNativePrice(net,priceMap);
- const nativeValue=nativePrice?native*nativePrice.price:null;
+
+ const nativeValue=nativePrice
+  ?native*nativePrice.price
+  :null;
+
  const tokenData=tokenResults.map(item=>{
   const quote=priceMap[item.token.address.toLowerCase()]||null;
+
   const value=item.balance!==null&&quote
-   ?item.balance*quote.price:null;
+   ?item.balance*quote.price
+   :null;
+
   return {
    network:net.name,
    symbol:item.token.symbol,
@@ -324,34 +426,76 @@ async function analyzeEvmNetwork(net,address,index){
    error:item.error
   };
  });
- const successful=tokenResults.filter(t=>!t.error).length;
+
  return {
   native,
   nativePrice:nativePrice?nativePrice.price:null,
   nativeValue,
   tokens:tokenData,
-  successful,
   totalTokens:net.tokens.length
  };
 }
-function renderTokenRows(items){
- tokenRows.innerHTML="";
- let count=0;
- items.forEach(item=>{
-  if(item.balance===null){
-   addTokenRow(item,"Unavailable");
-   return;
+
+/* SUI GRAPHQL MAINNET BALANCE */
+async function scanSui(address){
+ const endpoint="https://graphql.mainnet.sui.io/graphql";
+
+ const query=`
+  query GetSuiBalance($owner: SuiAddress!) {
+   address(address: $owner) {
+    balance(coinType: "0x2::sui::SUI") {
+     totalBalance
+    }
+   }
   }
-  if(item.balance>0)count++;
-  addTokenRow(item,amount(item.balance));
+ `;
+
+ const data=await fetchJSON(endpoint,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json"
+  },
+  body:JSON.stringify({
+   query,
+   variables:{owner:address}
+  })
  });
- if(!items.length){
-  tokenRows.innerHTML='<tr><td colspan="5" class="empty">No token results.</td></tr>';
+
+ if(data.errors&&data.errors.length){
+  throw new Error(data.errors[0].message||"SUI GraphQL error");
  }
- return count;
+
+ const raw=data.data?.address?.balance?.totalBalance;
+
+ if(raw===undefined||raw===null){
+  throw new Error("SUI balance data unavailable");
+ }
+
+ return Number(raw)/1e9;
 }
+
+/* TRON MAINNET BALANCE */
+async function scanTron(address){
+ const data=await fetchJSON(
+  "https://api.trongrid.io/wallet/getaccount",
+  {
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    address,
+    visible:true
+   })
+  }
+ );
+
+ return Number(data.balance||0)/1e6;
+}
+
 function addTokenRow(item,balanceText){
  const tr=document.createElement("tr");
+
  const values=[
   item.network,
   item.symbol,
@@ -359,130 +503,233 @@ function addTokenRow(item,balanceText){
   item.price===null?"Unavailable":money(item.price),
   item.value===null?"Unavailable":money(item.value)
  ];
- values.forEach((value,i)=>{
+
+ values.forEach((value,index)=>{
   const td=document.createElement("td");
   td.textContent=value;
-  if(i===1)td.className="tokenname";
-  if(i===4&&item.value!==null)td.className="tokenvalue";
+
+  if(index===1)td.className="tokenname";
+  if(index===4&&item.value!==null)td.className="tokenvalue";
+
   tr.appendChild(td);
  });
+
  tokenRows.appendChild(tr);
 }
-async function scanSui(address){
- const data=await fetchJSON("https://fullnode.mainnet.sui.io:443",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({
-   jsonrpc:"2.0",id:1,method:"suix_getBalance",
-   params:[address,"0x2::sui::SUI"]
-  })
+
+function renderTokenRows(items){
+ tokenRows.innerHTML="";
+ let count=0;
+
+ items.forEach(item=>{
+  if(item.balance===null){
+   addTokenRow(item,"Unavailable");
+   return;
+  }
+
+  if(item.balance>0)count++;
+
+  addTokenRow(item,amount(item.balance));
  });
- if(data.error)throw new Error(data.error.message);
- return Number(data.result.totalBalance)/1e9;
+
+ if(!items.length){
+  tokenRows.innerHTML=
+   '<tr><td colspan="5" class="empty">No token results for this address type.</td></tr>';
+ }
+
+ return count;
 }
-async function scanTron(address){
- const data=await fetchJSON("https://api.trongrid.io/wallet/getaccount",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({address,visible:true})
- });
- return Number(data.balance||0)/1e6;
-}
+
 async function scanWallet(){
  if(running)return;
+
  const address=document.getElementById("address").value.trim();
+
  const isEvm=/^0x[a-fA-F0-9]{40}$/.test(address);
  const isSui=/^0x[a-fA-F0-9]{64}$/.test(address);
  const isTron=/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address);
+
  if(!isEvm&&!isSui&&!isTron){
   statusBox.textContent="Address format not recognized. Check the address.";
   return;
  }
+
  running=true;
  scanBtn.disabled=true;
  scanBtn.textContent="ANALYZING...";
+
  statusBox.textContent="Analyzing "+shortAddress(address)+"...";
+
  document.getElementById("summarySection").classList.remove("hidden");
  document.getElementById("totalValue").textContent="Calculating...";
  document.getElementById("totalNote").textContent="Reading public blockchain data";
- document.getElementById("networkCount").textContent="0 / 5";
+ document.getElementById("networkCount").textContent="0 / 7";
  document.getElementById("tokenCount").textContent="0";
- tokenRows.innerHTML='<tr><td colspan="5" class="empty">Reading token contracts...</td></tr>';
- resetNetworks();
+
+ tokenRows.innerHTML=
+  '<tr><td colspan="5" class="empty">Reading wallet data...</td></tr>';
+
+ const type=isEvm?"evm":isSui?"sui":"tron";
+ resetNetworks(type);
 
  let totalValue=0;
  let knownValue=true;
+ let unpricedNativeAssets=false;
+
  let successfulNetworks=0;
- let detectedTokens=0;
+ let evmSuccessfulNetworks=0;
+
  const allTokens=[];
 
  try{
+
+  /* EVM SCAN */
   if(isEvm){
+
    const jobs=networks.map(async(net,index)=>{
     try{
-     const result=await analyzeEvmNetwork(net,address,index);
+     const result=await analyzeEvmNetwork(net,address);
+
      successfulNetworks++;
-     const nativePrice=result.nativePrice;
+     evmSuccessfulNetworks++;
+
      setNetwork(
       index,
       amount(result.native)+" "+net.symbol,
-      nativePrice?"Native value: "+money(result.nativeValue):"Native balance received; price unavailable",
+      result.nativePrice
+       ?"Native value: "+money(result.nativeValue)
+       :"Native balance received; price unavailable",
       true
      );
-     if(nativePrice)totalValue+=result.nativeValue;
-     else if(result.native>0)knownValue=false;
+
+     if(result.nativePrice){
+      totalValue+=result.nativeValue;
+     }else if(result.native>0){
+      knownValue=false;
+     }
+
      result.tokens.forEach(token=>{
       allTokens.push(token);
+
       if(token.balance===null)return;
-      if(token.balance>0)detectedTokens++;
-      if(token.value!==null)totalValue+=token.value;
-      else if(token.balance>0)knownValue=false;
+
+      if(token.balance>0){
+       if(token.value!==null){
+        totalValue+=token.value;
+       }else{
+        knownValue=false;
+       }
+      }
      });
+
     }catch(error){
-     setNetwork(index,"Unavailable","RPC connection failed or request timed out",false);
+     setNetwork(
+      index,
+      "Unavailable",
+      "RPC error: "+(error.message||"Request failed"),
+      false
+     );
     }
    });
+
    await Promise.all(jobs);
   }
+
+  /* SUI SCAN */
   if(isSui){
    try{
     const bal=await scanSui(address);
-    setNetwork(5,amount(bal)+" SUI","SUI mainnet response received",true);
-   }catch(e){
-    setNetwork(5,"Unavailable","SUI RPC connection failed",false);
+
+    successfulNetworks++;
+
+    setNetwork(
+     5,
+     amount(bal)+" SUI",
+     "SUI GraphQL mainnet response received",
+     true
+    );
+
+    if(bal>0){
+     unpricedNativeAssets=true;
+    }
+
+   }catch(error){
+    setNetwork(
+     5,
+     "Unavailable",
+     "SUI GraphQL error: "+(error.message||"Request failed"),
+     false
+    );
    }
   }
+
+  /* TRON SCAN */
   if(isTron){
    try{
     const bal=await scanTron(address);
-    setNetwork(6,amount(bal)+" TRX","TRON mainnet response received",true);
-   }catch(e){
-    setNetwork(6,"Unavailable","TRON API connection failed",false);
+
+    successfulNetworks++;
+
+    setNetwork(
+     6,
+     amount(bal)+" TRX",
+     "TRON mainnet response received",
+     true
+    );
+
+    if(bal>0){
+     unpricedNativeAssets=true;
+    }
+
+   }catch(error){
+    setNetwork(
+     6,
+     "Unavailable",
+     "TRON API error: "+(error.message||"Request failed"),
+     false
+    );
    }
   }
+
   const count=renderTokenRows(allTokens);
+
   document.getElementById("totalValue").textContent=
-   knownValue?money(totalValue):"Partial value";
+   knownValue&&!unpricedNativeAssets
+    ?money(totalValue)
+    :"Partial value";
+
   document.getElementById("totalNote").textContent=
-   knownValue?"Estimated value of supported assets":"Some asset prices or balances unavailable";
+   unpricedNativeAssets
+    ?"SUI/TRX detected; native price not included yet"
+    :knownValue
+     ?"Estimated value of supported assets"
+     :"Some asset prices or balances unavailable";
+
   document.getElementById("networkCount").textContent=
-   successfulNetworks+" / 5";
+   successfulNetworks+" / 7";
+
   document.getElementById("tokenCount").textContent=count;
+
   document.getElementById("lastUpdated").textContent=
    "Last update: "+new Date().toLocaleString();
+
   statusBox.textContent=
    "Analysis complete for "+shortAddress(address)+
-   ". EVM networks responding: "+successfulNetworks+"/5. "+
-   "Token contracts checked: "+allTokens.length+".";
-  if(isSui||isTron){
-   statusBox.textContent+=" SUI/TRON token portfolio scanning is not included in this version.";
-  }
+   ". Networks responding: "+successfulNetworks+"/7."+
+   (isEvm
+    ?" EVM networks: "+evmSuccessfulNetworks+"/5. Token contracts checked: "+allTokens.length+"."
+    :" Native balance scan completed. SUI/TRON token portfolio scanning is not included.");
+
  }catch(error){
+
   statusBox.textContent="Analysis error: "+error.message;
+
  }finally{
+
   running=false;
   scanBtn.disabled=false;
   scanBtn.textContent="ANALYZE WALLET";
+
  }
 }
 </script>
