@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAVRION | Token Intelligence</title>
+<meta name="theme-color" content="#050914">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#050914;color:#f4f7ff;line-height:1.6}
+header{padding:18px 6%;border-bottom:1px solid #172b49;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#070d1b}
+.brand{font-weight:bold;letter-spacing:2px}.brand span{color:#39aaff}
+a{color:#43b7ff;text-decoration:none}
+main{max-width:1150px;margin:auto;padding:34px 6% 70px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+h1{font-size:clamp(27px,5vw,42px);letter-spacing:1px}
+h1 span{color:#39aaff}
+.sub{color:#9fb2ce;margin-top:7px;font-size:14px}
+button{background:#147fc0;border:1px solid #39aaff;color:white;padding:11px 17px;border-radius:5px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.stat,.coin{background:#0a1426;border:1px solid #1b426c;border-radius:8px;padding:18px}
+.stat small,.muted{color:#8fa6c5;font-size:12px;letter-spacing:.5px}
+.stat strong{display:block;font-size:clamp(18px,3vw,25px);margin-top:7px;overflow-wrap:anywhere}
+h2{font-size:19px;margin:28px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.coinhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.symbol{font-size:12px;color:#43b7ff;font-weight:bold;letter-spacing:1px}
+.coin h3{font-size:19px;margin-top:2px}
+.price{font-size:23px;font-weight:bold;margin:16px 0 4px;overflow-wrap:anywhere}
+.change{font-size:13px;font-weight:bold}
+.up{color:#42d392}.down{color:#ff7777}.neutral{color:#9fb2ce}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #1b2d49}
+.metrics div{min-width:0}.metrics span{display:block;color:#8fa6c5;font-size:11px}.metrics b{font-size:13px;overflow-wrap:anywhere}
+.status{color:#9fb2ce;font-size:13px;margin-top:18px;min-height:20px}
+.note{margin-top:26px;padding:15px 17px;background:#101b2e;border-left:3px solid #39aaff;border-radius:4px;color:#aebed4;font-size:12px}
+footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px;font-size:12px}
+@media(max-width:700px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}main{padding-top:25px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MAVRION <span>NETWORK</span></div>
+  <a href="dashboard.html">← COMMAND CENTER</a>
+</header>
+<main>
+  <div class="topline">
+    <div>
+      <h1>TOKEN <span>INTELLIGENCE</span></h1>
+      <p class="sub">Market overview and selected digital asset metrics.</p>
+    </div>
+    <button id="refreshBtn" type="button">↻ REFRESH DATA</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><small>GLOBAL CRYPTO MARKET CAP</small><strong id="globalCap">Loading…</strong></div>
+    <div class="stat"><small>24H GLOBAL VOLUME</small><strong id="globalVolume">Loading…</strong></div>
+    <div class="stat"><small>BITCOIN DOMINANCE</small><strong id="btcDominance">Loading…</strong></div>
+  </div>
+
+  <h2>WATCHLIST</h2>
+  <div class="grid" id="coinGrid">
+    <div class="coin">Loading market data…</div>
+  </div>
+  <p class="status" id="status" role="status">Connecting to market data provider…</p>
+
+  <div class="note">
+    Data provider: CoinPaprika. This free API access is for personal exploration only and is subject to provider limits and terms. Before using this data in a commercial or customer-facing MAVRION service, obtain the appropriate commercial licence. Market data may be delayed and is not investment advice.
+  </div>
+</main>
+<footer>MAVRION NETWORK · BEYOND EVERY NETWORK</footer>
+<script>
+const API = "https://api.coinpaprika.com/v1";
+const assets = [
+  {id:"btc-bitcoin", name:"Bitcoin", symbol:"BTC"},
+  {id:"eth-ethereum", name:"Ethereum", symbol:"ETH"},
+  {id:"sui-sui", name:"Sui", symbol:"SUI"},
+  {id:"trx-tron", name:"TRON", symbol:"TRX"},
+  {id:"ada-cardano", name:"Cardano", symbol:"ADA"},
+  {id:"sei-sei", name:"Sei", symbol:"SEI"},
+  {id:"ena-ethena", name:"Ethena", symbol:"ENA"}
+];
+const $ = id => document.getElementById(id);
+const money = n => {
+  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
+  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(n)<1?6:2}).format(Number(n));
+};
+const compact = n => {
+  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
+  return new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(n));
+};
+const number = n => {
+  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "—";
+  return new Intl.NumberFormat("en-US",{notation:"compact",maximumFractionDigits:2}).format(Number(n));
+};
+function coinCard(asset, data){
+  const q = data && data.quotes && data.quotes.USD ? data.quotes.USD : {};
+  const change = Number(q.percent_change_24h);
+  const changeClass = Number.isFinite(change) ? (change > 0 ? "up" : change < 0 ? "down" : "neutral") : "neutral";
+  const changeText = Number.isFinite(change) ? `${change > 0 ? "+" : ""}${change.toFixed(2)}% (24h)` : "24h change unavailable";
+  return `<article class="coin">
+    <div class="coinhead"><div><div class="symbol">${asset.symbol}</div><h3>${asset.name}</h3></div><span class="muted">USD</span></div>
+    <div class="price">${money(q.price)}</div>
+    <div class="change ${changeClass}">${changeText}</div>
+    <div class="metrics">
+      <div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
+      <div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
+      <div><span>CIRCULATING SUPPLY</span><b>${number(data.circulating_supply)}</b></div>
+      <div><span>MAX SUPPLY</span><b>${number(data.max_supply)}</b></div>
+    </div>
+  </article>`;
+}
+async function getJSON(url){
+  const response = await fetch(url,{headers:{Accept:"application/json"}});
+  if(!response.ok) throw new Error(`Provider response ${response.status}`);
+  return response.json();
+}
+async function loadData(){
+  const btn = $("refreshBtn");
+  btn.disabled = true;
+  $("status").textContent = "Refreshing market data…";
+  try{
+    const global = await getJSON(`${API}/global`);
+    $("globalCap").textContent = money(global.market_cap_usd);
+    $("globalVolume").textContent = money(global.volume_24h_usd);
+    $("btcDominance").textContent = Number.isFinite(Number(global.bitcoin_dominance_percentage)) ? `${Number(global.bitcoin_dominance_percentage).toFixed(2)}%` : "—";
+    const results = await Promise.allSettled(assets.map(a => getJSON(`${API}/tickers/${a.id}?quotes=USD`)));
+    let success = 0;
+    $("coinGrid").innerHTML = results.map((result,index) => {
+      if(result.status === "fulfilled"){
+        success++;
+        return coinCard(assets[index],result.value);
+      }
+      return `<article class="coin"><div class="symbol">${assets[index].symbol}</div><h3>${assets[index].name}</h3><p class="status">Data temporarily unavailable. Try refreshing.</p></article>`;
+    }).join("");
+    const stamp = new Date().toLocaleTimeString();
+    $("status").textContent = `${success}/${assets.length} assets loaded · Last updated ${stamp} · Source: CoinPaprika`;
+  }catch(error){
+    $("status").textContent = "Could not load market data. Check your connection and try again. " + error.message;
+    $("coinGrid").innerHTML = '<div class="coin">Market data is temporarily unavailable. Please try again.</div>';
+  }finally{
+    btn.disabled = false;
+  }
+}
+$("refreshBtn").addEventListener("click",loadData);
+loadData();
+</script>
+</body>
+</html>
