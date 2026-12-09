@@ -4,165 +4,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>MAVRION NETWORK | Beyond Every Network</title>
-<meta name="description" content="MAVRION NETWORK - Building technology beyond every network.">
+<meta name="description" content="MAVRION NETWORK - Connecting digital infrastructure, blockchain networks and decentralized technology.">
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
+* {
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
 background:#05080e;
 color:#f1f5fb;
-font-family:Arial, sans-serif;
+font-family:Arial,sans-serif;
 text-align:center;
 }
-header{
-padding:25px 20px;
+
+header {
+padding:22px 15px;
 border-bottom:1px solid #172536;
+background:#070c14;
 }
-.brand{
-font-size:25px;
-font-weight:800;
+
+.logo {
+font-size:27px;
+font-weight:900;
 letter-spacing:5px;
+background:linear-gradient(90deg,#ffffff,#8b9bac,#ffffff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
 }
-.blue{color:#168bff}
-.hero{
-min-height:75vh;
+
+.logo span { color:#168bff; }
+
+nav {
+margin-top:18px;
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:25px;
+}
+
+nav a {
+color:#aab8ca;
+text-decoration:none;
+font-size:13px;
+letter-spacing:1px;
+}
+
+nav a:hover { color:#168bff; }
+
+.hero {
+min-height:78vh;
 display:flex;
 flex-direction:column;
 justify-content:center;
 align-items:center;
-padding:50px 22px;
+padding:70px 22px;
+background:radial-gradient(ellipse at center,#10233b 0%,#05080e 65%);
 }
-h1{
-font-size:clamp(38px,8vw,68px);
+
+.hero h1 {
+font-size:clamp(35px,8vw,70px);
 letter-spacing:5px;
-margin-bottom:18px;
+margin-bottom:20px;
 }
-.tagline{
+
+.tagline {
 color:#168bff;
-letter-spacing:4px;
+letter-spacing:5px;
 font-size:13px;
 margin-bottom:35px;
 }
-.intro{
-max-width:700px;
-color:#aab8ca;
+
+.intro {
+max-width:720px;
+color:#b2c0d0;
 font-size:18px;
-line-height:1.8;
+line-height:1.9;
 }
-.line{
-width:75px;
+
+.line {
+width:80px;
 height:3px;
 background:#168bff;
 margin:35px auto;
 }
-section{
-padding:65px 22px;
+
+.button {
+display:inline-block;
+margin-top:20px;
+padding:15px 30px;
+border:1px solid #168bff;
+border-radius:5px;
+color:#fff;
+text-decoration:none;
+letter-spacing:2px;
+font-size:12px;
+transition:.3s;
+}
+
+.button:hover {
+background:#168bff;
+}
+
+section {
+padding:75px 22px;
 border-top:1px solid #172536;
 }
-h2{
-font-size:28px;
-margin-bottom:20px;
+
+h2 {
+font-size:30px;
+letter-spacing:2px;
+margin-bottom:25px;
 }
-.description{
-max-width:750px;
+
+.description {
+max-width:760px;
 margin:auto;
 color:#aab8ca;
-line-height:1.8;
+line-height:1.9;
+font-size:16px;
 }
-.cards{
+
+.cards {
 display:grid;
 grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:18px;
-max-width:950px;
-margin:35px auto 0;
+gap:20px;
+max-width:1000px;
+margin:40px auto 0;
 }
-.card{
-background:#0c1420;
+
+.card {
+background:linear-gradient(145deg,#101c2b,#09111c);
 border:1px solid #1a3550;
 border-radius:12px;
-padding:28px 20px;
+padding:35px 22px;
+transition:.3s;
 }
-.card h3{
+
+.card:hover {
+border-color:#168bff;
+transform:translateY(-5px);
+}
+
+.card h3 {
 color:#168bff;
-margin-bottom:15px;
+margin-bottom:18px;
+font-size:19px;
 }
-.card p{
+
+.card p {
 color:#aab8ca;
-line-height:1.7;
+line-height:1.8;
+font-size:14px;
 }
-footer{
-padding:35px 15px;
+
+footer {
+padding:40px 15px;
 color:#738398;
 font-size:13px;
 border-top:1px solid #172536;
+letter-spacing:2px;
+}
+
+footer strong {
+color:#dce5ef;
+}
+
+@media(max-width:600px) {
+nav { gap:15px; }
+.hero { min-height:70vh; }
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<header>
-  <img src="file_00000000e04481f4a962823da07d392e.webp"
-       alt="MAVRION NETWORK Logo"
-       style="width:180px;max-width:80%;height:auto;">
-</header>
+<div class="logo">MAVRION <span>NETWORK</span></div>
+<nav>
+<a href="#vision">VISION</a>
+<a href="#technology">TECHNOLOGY</a>
+<a href="#future">FUTURE</a>
+</nav>
 </header>
 
 <main>
+
 <div class="hero">
 <h1>MAVRION NETWORK</h1>
-<div class="tagline">BEYOND EVERY NETWORK</div>
+
+<div class="tagline">
+BEYOND EVERY NETWORK
+</div>
+
 <p class="intro">
-Building the next generation of connected digital infrastructure.
-A technology vision designed to connect networks, assets and decentralized applications.
+Connecting the future of digital infrastructure.
+Exploring the possibilities of blockchain,
+interoperability and decentralized technology.
 </p>
+
 <div class="line"></div>
+
+<a href="#vision" class="button">EXPLORE OUR VISION</a>
 </div>
 
-<section>
-<h2>Our Vision</h2>
+<section id="vision">
+<h2>OUR VISION</h2>
+
 <p class="description">
-We envision a digital ecosystem where blockchain networks,
-real-world assets and decentralized applications can work together
-through accessible and interoperable technology.
+We envision a connected digital ecosystem where
+blockchain networks, real-world assets and
+decentralized applications work together.
+Our vision is to explore technology without boundaries.
 </p>
 </section>
 
-<section>
-<h2>Technology Focus</h2>
+<section id="technology">
+<h2>TECHNOLOGY FOCUS</h2>
+
 <div class="cards">
+
 <div class="card">
-<h3>Interoperability</h3>
-<p>Exploring seamless communication between different blockchain networks.</p>
+<h3>INTEROPERABILITY</h3>
+<p>
+Exploring seamless communication
+between different blockchain networks.
+</p>
 </div>
+
 <div class="card">
-<h3>Real World Assets</h3>
-<p>Building a vision for connecting traditional assets with digital infrastructure.</p>
+<h3>REAL WORLD ASSETS</h3>
+<p>
+Exploring the connection between
+traditional assets and digital infrastructure.
+</p>
 </div>
+
 <div class="card">
-<h3>DeFi Infrastructure</h3>
-<p>Exploring accessible and connected decentralized financial technologies.</p>
+<h3>DEFI INFRASTRUCTURE</h3>
+<p>
+Discovering new possibilities
+within decentralized financial technologies.
+</p>
 </div>
+
 <div class="card">
-<h3>Digital Infrastructure</h3>
-<p>Developing a long-term technology ecosystem beyond isolated networks.</p>
+<h3>DIGITAL INFRASTRUCTURE</h3>
+<p>
+A long-term vision for a connected
+and accessible digital ecosystem.
+</p>
 </div>
+
 </div>
 </section>
 
-<section>
-<h2>Building Beyond Boundaries</h2>
+<section id="future">
+<h2>BUILDING BEYOND BOUNDARIES</h2>
+
 <p class="description">
-MAVRION NETWORK is an evolving technology project.
-Our mission is to explore and develop infrastructure
-for a more connected digital future.
+MAVRION NETWORK is an evolving technology initiative.
+We are focused on exploring, designing and developing
+ideas for a more connected digital future.
 </p>
+
 </section>
+
 </main>
 
 <footer>
-MAVRION NETWORK © 2026<br><br>
+<strong>MAVRION NETWORK</strong>
+<br><br>
 BEYOND EVERY NETWORK
+<br><br>
+© 2026 MAVRION NETWORK. All rights reserved.
 </footer>
 
 </body>
