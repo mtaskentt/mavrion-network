@@ -6,40 +6,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAVRION | Token Intelligence</title>
 <meta name="theme-color" content="#050914">
+<meta name="description" content="MAVRION digital asset research and market intelligence platform.">
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#050914;color:#f4f7ff;line-height:1.6}
 header{padding:18px 6%;border-bottom:1px solid #172b49;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#070d1b}
-.brand{font-weight:bold;letter-spacing:2px}.brand span{color:#39aaff}
+.brand{font-weight:bold;letter-spacing:2px}
+.brand span,h1 span{color:#39aaff}
 a{color:#43b7ff;text-decoration:none}
-main{max-width:1150px;margin:auto;padding:34px 6% 70px}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+main{max-width:1200px;margin:auto;padding:32px 6% 70px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 h1{font-size:clamp(27px,5vw,42px);letter-spacing:1px}
-h1 span{color:#39aaff}
+h2{font-size:19px;margin:28px 0 14px}
+h3{font-size:19px}
 .sub{color:#9fb2ce;margin-top:7px;font-size:14px}
 button{background:#147fc0;border:1px solid #39aaff;color:white;padding:11px 17px;border-radius:5px;font-weight:bold;cursor:pointer}
+button:hover{background:#1997df}
 button:disabled{opacity:.55;cursor:wait}
+input{width:100%;background:#071326;border:1px solid #28517a;color:white;border-radius:6px;padding:14px;font-size:15px;outline:none}
+input:focus{border-color:#39aaff}
+.searchbox{margin-top:25px;background:#0a1426;border:1px solid #1b426c;border-radius:9px;padding:18px}
+.searchrow{display:flex;gap:10px;margin-top:12px}
+.searchrow input{flex:1;min-width:0}
+.searchhint{color:#8298b7;font-size:12px;margin-top:9px}
+.results{display:grid;gap:8px;margin-top:12px}
+.result{background:#101e33;border:1px solid #294667;border-radius:6px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%}
+.result:hover{border-color:#39aaff}
+.result small{display:block;color:#8fa6c5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
-.stat,.coin{background:#0a1426;border:1px solid #1b426c;border-radius:8px;padding:18px}
+.stat,.coin,.panel{background:#0a1426;border:1px solid #1b426c;border-radius:8px;padding:18px}
 .stat small,.muted{color:#8fa6c5;font-size:12px;letter-spacing:.5px}
 .stat strong{display:block;font-size:clamp(18px,3vw,25px);margin-top:7px;overflow-wrap:anywhere}
-h2{font-size:19px;margin:28px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .coinhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .symbol{font-size:12px;color:#43b7ff;font-weight:bold;letter-spacing:1px}
-.coin h3{font-size:19px;margin-top:2px}
+.coin h3{margin-top:2px}
 .price{font-size:23px;font-weight:bold;margin:16px 0 4px;overflow-wrap:anywhere}
 .change{font-size:13px;font-weight:bold}
-.up{color:#42d392}.down{color:#ff7777}.neutral{color:#9fb2ce}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #1b2d49}
-.metrics div{min-width:0}.metrics span{display:block;color:#8fa6c5;font-size:11px}
+.up{color:#42d392}
+.down{color:#ff7777}
+.neutral{color:#9fb2ce}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid #1b2d49}
+.metrics div{min-width:0}
+.metrics span{display:block;color:#8fa6c5;font-size:11px}
 .metrics b{font-size:13px;overflow-wrap:anywhere}
-.status{color:#9fb2ce;font-size:13px;margin-top:18px;min-height:20px;overflow-wrap:anywhere}
+.status{color:#9fb2ce;font-size:13px;margin-top:15px;min-height:20px;overflow-wrap:anywhere}
+.panel{margin-top:22px}
+.detailhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.detailprice{font-size:clamp(25px,5vw,36px);font-weight:bold;margin-top:8px}
+.taglist{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:11px;padding:5px 9px;background:#132b47;border:1px solid #28517a;border-radius:20px;color:#a9d9ff}
+.riskgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.risk{padding:13px;background:#101e33;border:1px solid #253e5e;border-radius:7px}
+.risk strong{display:block;margin-bottom:4px}
+.risk p{font-size:12px;color:#aabbd1}
+.risk .value{color:#43b7ff;font-size:13px;font-weight:bold}
+.description{font-size:13px;color:#b4c3d8;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.detailactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.detailactions a{padding:8px 12px;border:1px solid #28517a;border-radius:5px;font-size:12px}
 .note{margin-top:26px;padding:15px 17px;background:#101b2e;border-left:3px solid #39aaff;border-radius:4px;color:#aebed4;font-size:12px}
 footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px;font-size:12px}
-@media(max-width:700px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}main{padding-top:25px}}
+.hidden{display:none!important}
+@media(max-width:700px){
+.stats{grid-template-columns:1fr}
+.grid{grid-template-columns:1fr}
+.riskgrid{grid-template-columns:1fr}
+main{padding-top:25px}
+.searchrow{flex-direction:column}
+}
 </style>
 </head>
+
 <body>
 <header>
   <div class="brand">MAVRION <span>NETWORK</span></div>
@@ -50,23 +88,48 @@ footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px
   <div class="topline">
     <div>
       <h1>TOKEN <span>INTELLIGENCE</span></h1>
-      <p class="sub">Market overview and selected digital asset metrics.</p>
+      <p class="sub">Digital asset research, market data and risk indicators.</p>
     </div>
     <button id="refreshBtn" type="button">↻ REFRESH DATA</button>
   </div>
 
+  <section class="searchbox">
+    <h2 style="margin:0">TOKEN RESEARCH</h2>
+    <p class="sub">Search cryptocurrencies by name or symbol.</p>
+    <form id="searchForm" class="searchrow">
+      <input id="searchInput" type="search" placeholder="Example: SUI, Bitcoin, Ethereum..." autocomplete="off" required>
+      <button id="searchBtn" type="submit">SEARCH</button>
+    </form>
+    <p class="searchhint">Select a result to open its MAVRION research profile.</p>
+    <div id="searchResults" class="results"></div>
+    <p id="searchStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="detailSection" class="panel hidden">
+    <div id="detailContent"></div>
+  </section>
+
   <div class="stats">
-    <div class="stat"><small>GLOBAL CRYPTO MARKET CAP</small><strong id="globalCap">Loading…</strong></div>
-    <div class="stat"><small>24H GLOBAL VOLUME</small><strong id="globalVolume">Loading…</strong></div>
-    <div class="stat"><small>BITCOIN DOMINANCE</small><strong id="btcDominance">Loading…</strong></div>
+    <div class="stat">
+      <small>GLOBAL CRYPTO MARKET CAP</small>
+      <strong id="globalCap">Loading...</strong>
+    </div>
+    <div class="stat">
+      <small>24H GLOBAL VOLUME</small>
+      <strong id="globalVolume">Loading...</strong>
+    </div>
+    <div class="stat">
+      <small>BITCOIN DOMINANCE</small>
+      <strong id="btcDominance">Loading...</strong>
+    </div>
   </div>
 
   <h2>WATCHLIST</h2>
   <div class="grid" id="coinGrid"></div>
-  <p class="status" id="status" role="status" aria-live="polite">Connecting to market data provider…</p>
+  <p class="status" id="status" role="status" aria-live="polite">Connecting to market data provider...</p>
 
   <div class="note">
-    Data provider: CoinPaprika. Free API access is for personal use and subject to provider limits and terms. Commercial use requires the appropriate licence. Market data may be delayed and is not investment advice.
+    Data provider: CoinPaprika. Data is supplied for research and educational purposes. Market data may be delayed or incomplete. Risk indicators are automated informational estimates, not security audits or investment advice. Commercial redistribution requires appropriate data licensing.
   </div>
 </main>
 
@@ -75,198 +138,427 @@ footer{text-align:center;color:#7488a5;border-top:1px solid #172b49;padding:24px
 <script>
 "use strict";
 
-const API = "https://api.coinpaprika.com/v1";
+const API="https://api.coinpaprika.com/v1";
 
-const assets = [
-  {id:"btc-bitcoin",name:"Bitcoin",symbol:"BTC"},
-  {id:"eth-ethereum",name:"Ethereum",symbol:"ETH"},
-  {id:"sui-sui",name:"Sui",symbol:"SUI"},
-  {id:"trx-tron",name:"TRON",symbol:"TRX"},
-  {id:"ada-cardano",name:"Cardano",symbol:"ADA"},
-  {id:"sei-sei",name:"Sei",symbol:"SEI"},
-  {id:"ena-ethena",name:"Ethena",symbol:"ENA"}
+const assets=[
+{id:"btc-bitcoin",name:"Bitcoin",symbol:"BTC"},
+{id:"eth-ethereum",name:"Ethereum",symbol:"ETH"},
+{id:"sui-sui",name:"Sui",symbol:"SUI"},
+{id:"trx-tron",name:"TRON",symbol:"TRX"},
+{id:"ada-cardano",name:"Cardano",symbol:"ADA"},
+{id:"sei-sei",name:"Sei",symbol:"SEI"},
+{id:"ena-ethena",name:"Ethena",symbol:"ENA"}
 ];
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-const money = n => {
-  if(n===null || n===undefined || !Number.isFinite(Number(n))) return "—";
-  return new Intl.NumberFormat("en-US",{
-    style:"currency",
-    currency:"USD",
-    maximumFractionDigits:Number(n)<1?6:2
-  }).format(Number(n));
-};
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+}
 
-const compact = n => {
-  if(n===null || n===undefined || !Number.isFinite(Number(n))) return "—";
-  return new Intl.NumberFormat("en-US",{
-    notation:"compact",
-    maximumFractionDigits:2
-  }).format(Number(n));
-};
+function money(value){
+if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
+return new Intl.NumberFormat("en-US",{
+style:"currency",currency:"USD",
+maximumFractionDigits:Number(value)<1?8:2
+}).format(Number(value));
+}
+
+function compact(value){
+if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
+return new Intl.NumberFormat("en-US",{
+notation:"compact",maximumFractionDigits:2
+}).format(Number(value));
+}
+
+function number(value){
+if(value===null||value===undefined||!Number.isFinite(Number(value)))return "—";
+return new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(value));
+}
+
+function date(value){
+if(!value)return "Not available";
+const parsed=new Date(value);
+return Number.isNaN(parsed.getTime())?"Not available":parsed.toLocaleDateString();
+}
 
 async function getJSON(url){
-  let lastError;
+let lastError;
 
-  for(let attempt=1;attempt<=2;attempt++){
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),12000);
+for(let attempt=1;attempt<=2;attempt++){
+const controller=new AbortController();
+const timer=setTimeout(()=>controller.abort(),12000);
 
-    try{
-      const response=await fetch(url,{
-        method:"GET",
-        mode:"cors",
-        cache:"no-store",
-        headers:{Accept:"application/json"},
-        signal:controller.signal
-      });
+try{
+const response=await fetch(url,{
+method:"GET",
+mode:"cors",
+cache:"no-store",
+headers:{Accept:"application/json"},
+signal:controller.signal
+});
 
-      if(!response.ok){
-        throw new Error("HTTP "+response.status);
-      }
+if(!response.ok)throw new Error("HTTP "+response.status);
 
-      return await response.json();
+return await response.json();
 
-    }catch(error){
-      lastError=error.name==="AbortError"
-        ? new Error("Request timed out after 12 seconds")
-        : error;
+}catch(error){
+lastError=error.name==="AbortError"
+?new Error("Request timed out")
+:error;
 
-      if(attempt===1){
-        await new Promise(resolve=>setTimeout(resolve,1000));
-      }
+if(attempt===1)await new Promise(resolve=>setTimeout(resolve,900));
 
-    }finally{
-      clearTimeout(timer);
-    }
-  }
+}finally{
+clearTimeout(timer);
+}
+}
 
-  throw lastError || new Error("Unknown connection error");
+throw lastError||new Error("Connection failed");
+}
+
+function changeHTML(value){
+const n=Number(value);
+if(!Number.isFinite(n))return '<span class="neutral">Unavailable</span>';
+const cls=n>0?"up":n<0?"down":"neutral";
+return `<span class="${cls}">${n>0?"+":""}${n.toFixed(2)}%</span>`;
 }
 
 function coinCard(asset,data){
-  const q=data?.quotes?.USD || {};
-  const change=Number(q.percent_change_24h);
+const q=data?.quotes?.USD||{};
 
-  const changeClass=Number.isFinite(change)
-    ? change>0?"up":change<0?"down":"neutral"
-    : "neutral";
-
-  const changeText=Number.isFinite(change)
-    ? `${change>0?"+":""}${change.toFixed(2)}% (24h)`
-    : "24h change unavailable";
-
-  return `
-  <article class="coin">
-    <div class="coinhead">
-      <div>
-        <div class="symbol">${asset.symbol}</div>
-        <h3>${asset.name}</h3>
-      </div>
-      <span class="muted">USD</span>
+return `
+<article class="coin">
+  <div class="coinhead">
+    <div>
+      <div class="symbol">${escapeHTML(asset.symbol)}</div>
+      <h3>${escapeHTML(asset.name)}</h3>
     </div>
-
-    <div class="price">${money(q.price)}</div>
-    <div class="change ${changeClass}">${changeText}</div>
-
-    <div class="metrics">
-      <div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
-      <div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
-      <div><span>CIRCULATING SUPPLY</span><b>${compact(data.circulating_supply)}</b></div>
-      <div><span>MAX SUPPLY</span><b>${compact(data.max_supply)}</b></div>
-    </div>
-  </article>`;
+    <span class="muted">USD</span>
+  </div>
+  <div class="price">${money(q.price)}</div>
+  <div class="change">${changeHTML(q.percent_change_24h)} <span class="muted">24H</span></div>
+  <div class="metrics">
+    <div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
+    <div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
+    <div><span>CIRCULATING SUPPLY</span><b>${compact(data.circulating_supply)}</b></div>
+    <div><span>MAX SUPPLY</span><b>${compact(data.max_supply)}</b></div>
+  </div>
+  <button type="button" style="margin-top:15px;width:100%" data-coin="${escapeHTML(asset.id)}">OPEN RESEARCH</button>
+</article>`;
 }
 
 function errorCard(asset,error){
-  const message=String(error.message || error)
-    .replace(/[&<>"']/g,char=>({
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[char]));
+return `
+<article class="coin">
+<div class="symbol">${escapeHTML(asset.symbol)}</div>
+<h3>${escapeHTML(asset.name)}</h3>
+<p class="status">Data unavailable: ${escapeHTML(error.message||error)}</p>
+</article>`;
+}
 
-  return `
-  <article class="coin">
-    <div class="symbol">${asset.symbol}</div>
-    <h3>${asset.name}</h3>
-    <p class="status">Data error: ${message}</p>
-  </article>`;
+async function loadGlobal(){
+try{
+const global=await getJSON(`${API}/global`);
+$("globalCap").textContent=money(global.market_cap_usd);
+$("globalVolume").textContent=money(global.volume_24h_usd);
+$("btcDominance").textContent=
+Number.isFinite(Number(global.bitcoin_dominance_percentage))
+?Number(global.bitcoin_dominance_percentage).toFixed(2)+"%"
+:"—";
+}catch(error){
+$("globalCap").textContent="Unavailable";
+$("globalVolume").textContent="Unavailable";
+$("btcDominance").textContent="Unavailable";
+}
 }
 
 async function loadData(){
-  const btn=$("refreshBtn");
-  btn.disabled=true;
+const btn=$("refreshBtn");
+btn.disabled=true;
+let success=0,failed=0;
+const cards=[];
 
-  let success=0;
-  let failed=0;
+$("status").textContent="Connecting to CoinPaprika...";
+$("coinGrid").innerHTML=assets.map(asset=>`
+<article class="coin">
+<div class="symbol">${escapeHTML(asset.symbol)}</div>
+<h3>${escapeHTML(asset.name)}</h3>
+<p class="status">Loading...</p>
+</article>`).join("");
 
-  $("status").textContent="Connecting to CoinPaprika…";
+await loadGlobal();
 
-  $("coinGrid").innerHTML=assets.map(asset=>`
-    <article class="coin">
-      <div class="symbol">${asset.symbol}</div>
-      <h3>${asset.name}</h3>
-      <p class="status">Loading…</p>
-    </article>
-  `).join("");
-
-  try{
-    const global=await getJSON(`${API}/global`);
-
-    $("globalCap").textContent=money(global.market_cap_usd);
-    $("globalVolume").textContent=money(global.volume_24h_usd);
-
-    $("btcDominance").textContent=
-      Number.isFinite(Number(global.bitcoin_dominance_percentage))
-      ? Number(global.bitcoin_dominance_percentage).toFixed(2)+"%"
-      : "—";
-
-  }catch(error){
-    $("globalCap").textContent="Unavailable";
-    $("globalVolume").textContent="Unavailable";
-    $("btcDominance").textContent="Unavailable";
-
-    $("status").textContent="Global data error: "+error.message;
-  }
-
-  const cards=[];
-
-  for(const asset of assets){
-    try{
-      const data=await getJSON(
-        `${API}/tickers/${encodeURIComponent(asset.id)}?quotes=USD`
-      );
-
-      cards.push(coinCard(asset,data));
-      success++;
-
-    }catch(error){
-      cards.push(errorCard(asset,error));
-      failed++;
-    }
-
-    $("coinGrid").innerHTML=cards.join("");
-
-    $("status").textContent=
-      `Loading prices: ${success} successful, ${failed} failed (${cards.length}/${assets.length})`;
-  }
-
-  $("status").textContent=
-    `Finished: ${success}/${assets.length} assets loaded. `+
-    `${failed} failed. Last checked: ${new Date().toLocaleString()}`;
-
-  btn.disabled=false;
+for(const asset of assets){
+try{
+const data=await getJSON(`${API}/tickers/${encodeURIComponent(asset.id)}?quotes=USD`);
+cards.push(coinCard(asset,data));
+success++;
+}catch(error){
+cards.push(errorCard(asset,error));
+failed++;
 }
+$("coinGrid").innerHTML=cards.join("");
+$("status").textContent=`Loading watchlist: ${success} successful, ${failed} failed (${success+failed}/${assets.length})`;
+}
+
+$("status").textContent=
+`Finished: ${success}/${assets.length} assets loaded. Last checked: ${new Date().toLocaleString()}`;
+
+btn.disabled=false;
+}
+
+async function searchCoins(query){
+const url=`${API}/search/?q=${encodeURIComponent(query)}&c=currencies&limit=12`;
+return getJSON(url);
+}
+
+async function handleSearch(event){
+event.preventDefault();
+
+const query=$("searchInput").value.trim();
+if(query.length<2){
+$("searchStatus").textContent="Enter at least two characters.";
+return;
+}
+
+$("searchBtn").disabled=true;
+$("searchResults").innerHTML="";
+$("searchStatus").textContent="Searching market database...";
+
+try{
+const data=await searchCoins(query);
+const results=(data.currencies||[]).filter(item=>item.is_active!==false);
+
+if(!results.length){
+$("searchStatus").textContent="No matching active assets found.";
+return;
+}
+
+$("searchResults").innerHTML=results.map(item=>`
+<button type="button" class="result" data-coin="${escapeHTML(item.id)}">
+<span>
+<strong>${escapeHTML(item.name)}</strong>
+<small>${escapeHTML(item.symbol)} · ${escapeHTML(item.type||"Asset")}</small>
+</span>
+<span class="muted">${item.rank? "Rank #"+escapeHTML(item.rank):"Unranked"} →</span>
+</button>`).join("");
+
+$("searchStatus").textContent=`${results.length} matching results found.`;
+
+}catch(error){
+$("searchStatus").textContent="Search error: "+error.message;
+}finally{
+$("searchBtn").disabled=false;
+}
+}
+
+function safeLinks(links){
+if(!links||typeof links!=="object")return "";
+const items=[];
+
+for(const [label,url] of Object.entries(links)){
+if(typeof url!=="string"||!url.trim())continue;
+try{
+const parsed=new URL(url);
+if(parsed.protocol!=="https:")continue;
+items.push(`<a href="${escapeHTML(parsed.href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label.replace(/_/g," "))}</a>`);
+}catch(e){}
+}
+
+return items.slice(0,8).join("");
+}
+
+function riskAnalysis(ticker,profile){
+const q=ticker?.quotes?.USD||{};
+const circulating=Number(ticker?.circulating_supply);
+const total=Number(ticker?.total_supply);
+const max=Number(ticker?.max_supply);
+const marketCap=Number(q.market_cap);
+const volume=Number(q.volume_24h);
+
+let items=[];
+
+if(Number.isFinite(circulating)&&circulating>0&&Number.isFinite(max)&&max>0){
+const ratio=circulating/max*100;
+items.push({
+title:"Circulating / max supply",
+value:ratio.toFixed(1)+"%",
+description:ratio<25
+?"A relatively small share of maximum supply is circulating. Future supply changes deserve attention."
+:ratio<70
+?"A portion of maximum supply remains outside circulation. Monitor supply releases."
+:"Most of the stated maximum supply is circulating."
+});
+}else if(Number.isFinite(circulating)&&Number.isFinite(total)&&total>0){
+items.push({
+title:"Circulating / total supply",
+value:(circulating/total*100).toFixed(1)+"%",
+description:"Maximum supply is not reported. This ratio compares circulating and total supply only."
+});
+}else{
+items.push({
+title:"Supply transparency",
+value:"Insufficient data",
+description:"Available supply fields are incomplete. No reliable ratio can be calculated."
+});
+}
+
+if(marketCap>0&&volume>=0){
+const ratio=volume/marketCap*100;
+items.push({
+title:"24H volume / market cap",
+value:ratio.toFixed(2)+"%",
+description:ratio<1
+?"Reported daily volume is low relative to market value. Liquidity should be investigated further."
+:ratio<5
+?"Reported volume is moderate relative to market value."
+:"Reported trading volume is relatively high compared with market value. This does not guarantee liquidity."
+});
+}else{
+items.push({
+title:"Trading activity",
+value:"Insufficient data",
+description:"Market capitalization or trading volume is unavailable."
+});
+}
+
+items.push({
+title:"Market position",
+value:ticker?.rank?"Rank #"+ticker.rank:"Not ranked",
+description:ticker?.rank
+?"Provider-reported market ranking. Rankings can change as market values move."
+:"The provider does not report a market rank for this asset."
+});
+
+items.push({
+title:"Project activity",
+value:profile?.is_active===true?"Active in provider database":profile?.is_active===false?"Inactive in provider database":"Not confirmed",
+description:"This is the data provider's listing status, not an independent assessment of development activity or project safety."
+});
+
+return items;
+}
+
+async function openResearch(id,name){
+const section=$("detailSection");
+section.classList.remove("hidden");
+$("detailContent").innerHTML='<p class="status">Loading token research profile...</p>';
+section.scrollIntoView({behavior:"smooth",block:"start"});
+
+try{
+const [ticker,profile]=await Promise.all([
+getJSON(`${API}/tickers/${encodeURIComponent(id)}?quotes=USD`),
+getJSON(`${API}/coins/${encodeURIComponent(id)}`)
+]);
+
+renderResearch(ticker,profile);
+
+}catch(error){
+$("detailContent").innerHTML=`
+<h2>Research unavailable</h2>
+<p class="status">${escapeHTML(error.message)}</p>
+<p class="sub">The provider may be temporarily unavailable or this asset may not have a complete profile.</p>`;
+}
+}
+
+function renderResearch(ticker,profile){
+const q=ticker?.quotes?.USD||{};
+const risks=riskAnalysis(ticker,profile);
+const tags=Array.isArray(profile.tags)?profile.tags.slice(0,12):[];
+const description=profile.description||"No project description is available from the provider.";
+const links=safeLinks(profile.links);
+const changes=[
+["1 HOUR",q.percent_change_1h],
+["24 HOURS",q.percent_change_24h],
+["7 DAYS",q.percent_change_7d],
+["30 DAYS",q.percent_change_30d]
+];
+
+$("detailContent").innerHTML=`
+<div class="detailhead">
+<div>
+<div class="symbol">${escapeHTML(ticker.symbol)} · ${escapeHTML(profile.type||"CRYPTO ASSET")}</div>
+<h2 style="margin:3px 0">${escapeHTML(ticker.name)}</h2>
+<p class="muted">${ticker.rank?"Market rank #"+escapeHTML(ticker.rank):"Market rank unavailable"} · ID: ${escapeHTML(ticker.id)}</p>
+</div>
+<div>
+<div class="muted">CURRENT PRICE</div>
+<div class="detailprice">${money(q.price)}</div>
+<div class="change">${changeHTML(q.percent_change_24h)} <span class="muted">24H</span></div>
+</div>
+</div>
+
+<div class="metrics">
+<div><span>MARKET CAP</span><b>${money(q.market_cap)}</b></div>
+<div><span>24H VOLUME</span><b>${money(q.volume_24h)}</b></div>
+<div><span>CIRCULATING SUPPLY</span><b>${compact(ticker.circulating_supply)}</b></div>
+<div><span>TOTAL SUPPLY</span><b>${compact(ticker.total_supply)}</b></div>
+<div><span>MAX SUPPLY</span><b>${compact(ticker.max_supply)}</b></div>
+<div><span>ALL-TIME HIGH</span><b>${money(q.ath_price)}</b></div>
+</div>
+
+<h2>PRICE PERFORMANCE</h2>
+<div class="metrics">
+${changes.map(([label,value])=>`<div><span>${label}</span><b>${changeHTML(value)}</b></div>`).join("")}
+</div>
+
+<h2>SUPPLY & RISK INDICATORS</h2>
+<div class="riskgrid">
+${risks.map(item=>`
+<div class="risk">
+<strong>${escapeHTML(item.title)}</strong>
+<div class="value">${escapeHTML(item.value)}</div>
+<p>${escapeHTML(item.description)}</p>
+</div>`).join("")}
+</div>
+
+<h2>PROJECT PROFILE</h2>
+<div class="metrics">
+<div><span>ASSET TYPE</span><b>${escapeHTML(profile.type||"Not available")}</b></div>
+<div><span>LAUNCH DATE</span><b>${escapeHTML(date(profile.started_at))}</b></div>
+<div><span>PROOF TYPE</span><b>${escapeHTML(profile.proof_type||"Not available")}</b></div>
+<div><span>HASH ALGORITHM</span><b>${escapeHTML(profile.hash_algorithm||"Not available")}</b></div>
+<div><span>OPEN SOURCE</span><b>${profile.open_source===true?"Yes":profile.open_source===false?"No":"Not confirmed"}</b></div>
+<div><span>PROVIDER STATUS</span><b>${profile.is_active===true?"Active":profile.is_active===false?"Inactive":"Unknown"}</b></div>
+</div>
+
+<h2>PROJECT DESCRIPTION</h2>
+<p class="description">${escapeHTML(description)}</p>
+
+${tags.length?`
+<h2>PROJECT CATEGORIES</h2>
+<div class="taglist">${tags.map(tag=>`<span class="tag">${escapeHTML(tag.name)}</span>`).join("")}</div>`:""}
+
+${links?`<h2>PROJECT LINKS</h2><div class="detailactions">${links}</div>`:""}
+
+<p class="status">Provider update: ${escapeHTML(ticker.last_updated||"Timestamp unavailable")}</p>
+<p class="note">MAVRION automated research uses provider-supplied data. These indicators do not constitute an independent audit, smart-contract security check, financial recommendation or guarantee of safety. Missing data is not interpreted as proof of risk or safety.</p>
+`;
+
+}
+
+$("searchForm").addEventListener("submit",handleSearch);
+
+$("searchResults").addEventListener("click",event=>{
+const button=event.target.closest("[data-coin]");
+if(!button)return;
+openResearch(button.dataset.coin);
+});
+
+$("coinGrid").addEventListener("click",event=>{
+const button=event.target.closest("[data-coin]");
+if(!button)return;
+openResearch(button.dataset.coin);
+});
 
 $("refreshBtn").addEventListener("click",loadData);
 
 loadData().catch(error=>{
-  $("status").textContent="Unexpected error: "+error.message;
-  $("refreshBtn").disabled=false;
+$("status").textContent="Unexpected error: "+error.message;
+$("refreshBtn").disabled=false;
 });
 </script>
 </body>
