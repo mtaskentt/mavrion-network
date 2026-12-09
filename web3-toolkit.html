@@ -1,43 +1,108 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAVRION NETWORK | Web3 Toolkit</title>
-<meta name="description" content="MAVRION Network read-only multi-chain dashboard for EVM, SUI and TRON.">
+<meta name="description" content="MAVRION Network multi-chain read-only Web3 toolkit.">
+<meta name="theme-color" content="#05070c">
 <style>
 :root{--bg:#05070c;--panel:#0d1420;--line:#1b2b40;--blue:#28a8ff;--text:#eaf3ff;--muted:#91a5bb;--good:#54d69a;--bad:#ff8585}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102846 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}
-.wrap{max-width:1050px;margin:auto;padding:24px 16px 60px}.brand{display:flex;align-items:center;gap:14px;margin:10px 0 28px}.mark{width:48px;height:48px;border:1px solid #3d9bd5;border-radius:14px;display:grid;place-items:center;color:#d8e9f7;font-size:25px;font-weight:bold;box-shadow:0 0 25px #168bdb33}.brand strong{letter-spacing:4px;font-size:19px}.brand small{display:block;color:var(--blue);letter-spacing:2px;font-size:10px}
-h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:10px 0}h1 span{color:var(--blue)}.intro{color:var(--muted);max-width:680px;margin-bottom:26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}.card{background:linear-gradient(145deg,#101b2b,#090f18);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.card h2{font-size:16px;margin:0 0 10px}.tag{font-size:10px;letter-spacing:1px;color:var(--blue);text-transform:uppercase}.value{font-size:22px;font-weight:700;margin:7px 0;overflow-wrap:anywhere}.muted{color:var(--muted);font-size:12px}.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#65778a}.dot.ok{background:var(--good);box-shadow:0 0 9px var(--good)}.dot.err{background:var(--bad)}
-button,input{font:inherit}button{background:#087bc0;color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}button.secondary{background:#14283d;border:1px solid #29435d}button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}input{width:100%;background:#060b12;color:var(--text);border:1px solid #29415a;border-radius:9px;padding:12px;margin:8px 0}
-.result{font-size:13px;overflow-wrap:anywhere;margin-top:10px;color:#c8d9e9}.section{margin-top:30px}.section h2{font-size:19px}.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0b1725;color:var(--muted);font-size:12px;border-radius:0 8px 8px 0;margin-top:22px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102846 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:24px 16px 60px}
+.brand{display:flex;align-items:center;gap:14px;margin:10px 0 28px}
+.mark{width:48px;height:48px;border:1px solid #3d9bd5;border-radius:14px;display:grid;place-items:center;color:#d8e9f7;font-size:25px;font-weight:bold;box-shadow:0 0 25px #168bdb33}
+.brand strong{letter-spacing:4px;font-size:19px}
+.brand small{display:block;color:var(--blue);letter-spacing:2px;font-size:10px}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:10px 0}
+h1 span{color:var(--blue)}
+.intro{color:var(--muted);max-width:680px;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.card{background:linear-gradient(145deg,#101b2b,#090f18);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}
+.card h2{font-size:16px;margin:0 0 10px}
+.tag{font-size:10px;letter-spacing:1px;color:var(--blue);text-transform:uppercase}
+.value{font-size:22px;font-weight:700;margin:7px 0;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:12px}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:#65778a;display:inline-block;flex-shrink:0}
+.dot.ok{background:var(--good);box-shadow:0 0 9px var(--good)}
+.dot.err{background:var(--bad)}
+button,input{font:inherit}
+button{background:#087bc0;color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:#14283d;border:1px solid #29435d}
+button:disabled{opacity:.5;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input{width:100%;background:#060b12;color:var(--text);border:1px solid #29415a;border-radius:9px;padding:12px;margin:8px 0}
+.result{font-size:13px;overflow-wrap:anywhere;margin-top:10px;color:#c8d9e9}
+.result div{padding:7px 0;border-bottom:1px solid #1b2b40}
+.section{margin-top:30px}
+.section h2{font-size:19px}
+.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0b1725;color:var(--muted);font-size:12px;border-radius:0 8px 8px 0;margin-top:22px}
 footer{color:#60768c;text-align:center;font-size:11px;margin-top:35px;letter-spacing:1px}
+@media(max-width:480px){.wrap{padding:18px 12px 45px}.card{padding:14px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="brand"><div class="mark">M</div><div><strong>MAVRION</strong><small>BEYOND EVERY NETWORK</small></div></header>
+<header class="brand">
+<div class="mark">M</div>
+<div><strong>MAVRION</strong><small>BEYOND EVERY NETWORK</small></div>
+</header>
+
 <main>
 <div class="tag">Multi-chain read-only dashboard</div>
 <h1>Web3 <span>Toolkit</span></h1>
 <p class="intro">Ağ durumlarını görüntüleyin, blok verilerini takip edin ve halka açık cüzdan bakiyelerini sorgulayın. Bu araç işlem imzalamaz ve özel anahtar istemez.</p>
+
 <div class="grid" id="networks">
 <section class="card" id="eth"><div class="tag">Ethereum</div><h2>Ethereum Mainnet</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div></section>
 <section class="card" id="bnb"><div class="tag">BNB Chain</div><h2>BNB Smart Chain</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div></section>
 <section class="card" id="polygon"><div class="tag">Polygon</div><h2>Polygon PoS</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div></section>
 <section class="card" id="base"><div class="tag">Base</div><h2>Base</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div></section>
 <section class="card" id="arbitrum"><div class="tag">Arbitrum</div><h2>Arbitrum One</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div></section>
-<section class="card" id="sui"><div class="tag">SUI Network</div><h2>Sui</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div><div class="muted" id="suiExtra">Checkpoint / epoch</div></section>
+<section class="card" id="sui"><div class="tag">SUI Network</div><h2>Sui</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div><div class="muted" id="suiExtra">Checkpoint bilgisi</div></section>
 <section class="card" id="tron"><div class="tag">TRON Network</div><h2>TRON</h2><div class="value">—</div><div class="status"><i class="dot"></i> Veri bekleniyor</div><div class="muted" id="tronExtra">Son blok</div></section>
 </div>
-<div class="actions"><button id="refresh">Ağ verilerini yenile</button><button class="secondary" id="connect">EVM cüzdanını bağla</button></div>
-<div class="card section"><h2>Halka açık EVM cüzdan bakiyesi</h2><p class="muted">Bir EVM adresi girin. Bu sorgu herkese açık RPC üzerinden salt okunur yapılır.</p><input id="address" placeholder="0x... cüzdan adresi" autocomplete="off"><div class="actions"><button id="lookup">Bakiyeleri sorgula</button></div><div class="result" id="walletResult"></div></div>
-<div class="notice">Güvenlik: Kurtarma kelimelerinizi veya özel anahtarınızı hiçbir yere girmeyin. Cüzdan bağlantısı yalnızca adresi okumak içindir; bu sayfa işlem göndermez. Ağ servisleri geçici olarak yanıt vermeyebilir.</div>
+
+<div class="actions">
+<button id="refresh">Ağ verilerini yenile</button>
+<button class="secondary" id="connect">EVM cüzdanını bağla</button>
+</div>
+
+<div class="card section">
+<h2>EVM cüzdan bakiyesi</h2>
+<p class="muted">Ethereum, BNB, Polygon, Base ve Arbitrum adres bakiyelerini sorgulayın.</p>
+<input id="evmAddress" placeholder="0x... EVM cüzdan adresi" autocomplete="off">
+<div class="actions"><button id="evmLookup">EVM bakiyelerini sorgula</button></div>
+<div class="result" id="evmResult"></div>
+</div>
+
+<div class="card section">
+<h2>SUI cüzdan bakiyesi</h2>
+<p class="muted">SUI ağındaki herkese açık cüzdan adresinizi girin.</p>
+<input id="suiAddress" placeholder="0x... SUI cüzdan adresi" autocomplete="off">
+<div class="actions"><button id="suiLookup">SUI bakiyesini sorgula</button></div>
+<div class="result" id="suiResult"></div>
+</div>
+
+<div class="card section">
+<h2>TRON cüzdan bakiyesi</h2>
+<p class="muted">TRON ağındaki herkese açık cüzdan adresinizi girin.</p>
+<input id="tronAddress" placeholder="T... TRON cüzdan adresi" autocomplete="off">
+<div class="actions"><button id="tronLookup">TRX bakiyesini sorgula</button></div>
+<div class="result" id="tronResult"></div>
+</div>
+
+<div class="notice">
+<strong>Güvenlik:</strong> Kurtarma kelimelerinizi veya özel anahtarınızı hiçbir yere girmeyin. Bu araç yalnızca halka açık ağ verilerini ve cüzdan bakiyelerini okur. İşlem göndermez, transfer yapmaz ve cüzdanınızın kontrolünü almaz. RPC servisleri zaman zaman geçici olarak yanıt vermeyebilir.
+</div>
 </main>
+
 <footer>MAVRION NETWORK · WEB3 TOOLKIT · READ ONLY</footer>
 </div>
+
 <script>
 const chains=[
 {id:'eth',name:'Ethereum',url:'https://ethereum-rpc.publicnode.com',symbol:'ETH'},
@@ -46,15 +111,181 @@ const chains=[
 {id:'base',name:'Base',url:'https://mainnet.base.org',symbol:'ETH'},
 {id:'arbitrum',name:'Arbitrum One',url:'https://arb1.arbitrum.io/rpc',symbol:'ETH'}
 ];
-async function rpc(url,method,params=[]){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.error)throw Error(j.error.message||'RPC error');return j.result}
-function setCard(id,value,status,ok=true,extra=''){const el=document.getElementById(id);el.querySelector('.value').textContent=value;el.querySelector('.status').innerHTML='<i class="dot '+(ok?'ok':'err')+'"></i>'+status;if(extra){const x=document.getElementById(id+'Extra');if(x)x.textContent=extra}}
-async function loadEvm(c){try{const hex=await rpc(c.url,'eth_blockNumber');setCard(c.id,BigInt(hex).toLocaleString('en-US'),'Bağlandı · son blok',true)}catch(e){setCard(c.id,'Bağlantı yok','RPC yanıt vermedi',false)}}
-async function loadSui(){try{const r=await fetch('https://fullnode.mainnet.sui.io/graphql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'{ checkpoint { sequenceNumber epoch } }'})});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();const cp=j.data?.checkpoint;if(!cp)throw Error('Veri alınamadı');setCard('sui',Number(cp.sequenceNumber).toLocaleString('en-US'),'Bağlandı · checkpoint',true,'Epoch: '+cp.epoch)}catch(e){setCard('sui','Bağlantı yok','SUI verisi alınamadı',false)}}
-async function loadTron(){try{const r=await fetch('https://api.trongrid.io/wallet/getnowblock',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();const n=j.block_header?.raw_data?.number;if(n===undefined)throw Error('Veri alınamadı');setCard('tron',Number(n).toLocaleString('en-US'),'Bağlandı · son blok',true)}catch(e){setCard('tron','Bağlantı yok','TRON verisi alınamadı',false)}}
-async function refresh(){document.getElementById('refresh').disabled=true;await Promise.all([...chains.map(loadEvm),loadSui(),loadTron()]);document.getElementById('refresh').disabled=false}
+
+const SUI_RPC='https://fullnode.mainnet.sui.io:443';
+const TRON_API='https://api.trongrid.io';
+
+async function fetchJSON(url,options={},timeout=15000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{...options,signal:controller.signal});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return await response.json();
+ }finally{
+  clearTimeout(timer);
+ }
+}
+
+async function rpc(url,method,params=[]){
+ const data=await fetchJSON(url,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})
+ });
+ if(data.error)throw new Error(data.error.message||'RPC error');
+ return data.result;
+}
+
+function setCard(id,value,status,ok=true,extra=''){
+ const el=document.getElementById(id);
+ el.querySelector('.value').textContent=value;
+ el.querySelector('.status').innerHTML='<i class="dot '+(ok?'ok':'err')+'"></i>'+status;
+ const x=document.getElementById(id+'Extra');
+ if(x&&extra)x.textContent=extra;
+}
+
+function showResult(id,message){
+ document.getElementById(id).textContent=message;
+}
+
+function addResult(id,label,value){
+ const out=document.getElementById(id);
+ const row=document.createElement('div');
+ row.textContent=label+': '+value;
+ out.appendChild(row);
+}
+
+async function loadEvm(chain){
+ try{
+  const hex=await rpc(chain.url,'eth_blockNumber');
+  setCard(chain.id,BigInt(hex).toLocaleString('en-US'),'Bağlandı · son blok',true);
+ }catch(error){
+  setCard(chain.id,'Bağlantı yok','RPC yanıt vermedi',false);
+ }
+}
+
+async function loadSui(){
+ try{
+  const checkpoint=await rpc(SUI_RPC,'suix_getLatestCheckpointSequenceNumber');
+  setCard('sui',Number(checkpoint).toLocaleString('en-US'),'Bağlandı · checkpoint',true,'SUI Mainnet');
+ }catch(error){
+  setCard('sui','Bağlantı yok','SUI verisi alınamadı',false);
+ }
+}
+
+async function loadTron(){
+ try{
+  const data=await fetchJSON(TRON_API+'/wallet/getnowblock',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:'{}'
+  });
+  const number=data.block_header?.raw_data?.number;
+  if(number===undefined)throw new Error('Blok bilgisi yok');
+  setCard('tron',Number(number).toLocaleString('en-US'),'Bağlandı · son blok',true);
+ }catch(error){
+  setCard('tron','Bağlantı yok','TRON verisi alınamadı',false);
+ }
+}
+
+async function refresh(){
+ const button=document.getElementById('refresh');
+ button.disabled=true;
+ button.textContent='Ağlar kontrol ediliyor…';
+ await Promise.all([
+  ...chains.map(loadEvm),
+  loadSui(),
+  loadTron()
+ ]);
+ button.disabled=false;
+ button.textContent='Ağ verilerini yenile';
+}
+
 document.getElementById('refresh').addEventListener('click',refresh);
-document.getElementById('connect').addEventListener('click',async()=>{const out=document.getElementById('walletResult');if(!window.ethereum){out.textContent='Bu tarayıcıda uyumlu EVM cüzdanı bulunamadı. MetaMask veya Trust Wallet tarayıcısını deneyebilirsiniz.';return}try{const a=await window.ethereum.request({method:'eth_requestAccounts'});document.getElementById('address').value=a[0]||'';out.textContent='Bağlı adres: '+(a[0]||'')}catch(e){out.textContent='Cüzdan bağlantısı reddedildi veya başarısız oldu.'}});
-document.getElementById('lookup').addEventListener('click',async()=>{const a=document.getElementById('address').value.trim();const out=document.getElementById('walletResult');if(!/^0x[a-fA-F0-9]{40}$/.test(a)){out.textContent='Lütfen geçerli bir 0x EVM adresi girin.';return}out.textContent='Bakiyeler sorgulanıyor…';const rows=await Promise.all(chains.map(async c=>{try{const h=await rpc(c.url,'eth_getBalance',[a,'latest']);return c.name+': '+(Number(BigInt(h))/1e18).toFixed(6)+' '+c.symbol}catch(e){return c.name+': sorgulanamadı'}}));out.innerHTML=rows.map(x=>'<div>'+x+'</div>').join('')});
+
+document.getElementById('connect').addEventListener('click',async()=>{
+ const out=document.getElementById('evmResult');
+ if(!window.ethereum){
+  showResult('evmResult','Bu tarayıcıda uyumlu EVM cüzdanı bulunamadı. MetaMask veya Trust Wallet tarayıcısını deneyebilirsiniz.');
+  return;
+ }
+ try{
+  const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+  document.getElementById('evmAddress').value=accounts[0]||'';
+  showResult('evmResult','Cüzdan adresi alındı. Bakiyeleri görmek için sorgulama düğmesine basın.');
+ }catch(error){
+  showResult('evmResult','Cüzdan bağlantısı reddedildi veya başarısız oldu.');
+ }
+});
+
+document.getElementById('evmLookup').addEventListener('click',async()=>{
+ const address=document.getElementById('evmAddress').value.trim();
+ const out=document.getElementById('evmResult');
+ out.textContent='';
+ if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+  showResult('evmResult','Geçerli bir 0x EVM adresi girin.');
+  return;
+ }
+ showResult('evmResult','EVM bakiyeleri sorgulanıyor…');
+ const rows=await Promise.all(chains.map(async chain=>{
+  try{
+   const hex=await rpc(chain.url,'eth_getBalance',[address,'latest']);
+   const balance=Number(BigInt(hex))/1e18;
+   return {name:chain.name,value:balance.toFixed(6)+' '+chain.symbol};
+  }catch(error){
+   return {name:chain.name,value:'Sorgulanamadı'};
+  }
+ }));
+ out.textContent='';
+ rows.forEach(row=>addResult('evmResult',row.name,row.value));
+});
+
+document.getElementById('suiLookup').addEventListener('click',async()=>{
+ const address=document.getElementById('suiAddress').value.trim();
+ const out=document.getElementById('suiResult');
+ out.textContent='';
+ if(!/^0x[a-fA-F0-9]{64}$/.test(address)){
+  showResult('suiResult','Geçerli bir SUI adresi girin. Adres 0x ile başlamalı ve 64 hexadecimal karakter içermelidir.');
+  return;
+ }
+ showResult('suiResult','SUI bakiyesi sorgulanıyor…');
+ try{
+  const data=await rpc(SUI_RPC,'suix_getBalance',[address,'0x2::sui::SUI']);
+  const balance=Number(data.totalBalance)/1e9;
+  out.textContent='';
+  addResult('suiResult','SUI bakiyesi',balance.toFixed(9)+' SUI');
+  addResult('suiResult','Coin sayısı',data.coinObjectCount);
+ }catch(error){
+  showResult('suiResult','SUI bakiyesi alınamadı. RPC servisi geçici olarak yanıt vermiyor olabilir.');
+ }
+});
+
+document.getElementById('tronLookup').addEventListener('click',async()=>{
+ const address=document.getElementById('tronAddress').value.trim();
+ const out=document.getElementById('tronResult');
+ out.textContent='';
+ if(!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)){
+  showResult('tronResult','Geçerli bir TRON ana ağ adresi girin. Adres genellikle T ile başlar ve 34 karakterdir.');
+  return;
+ }
+ showResult('tronResult','TRON bakiyesi sorgulanıyor…');
+ try{
+  const data=await fetchJSON(TRON_API+'/wallet/getaccount',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({address:address,visible:true})
+  });
+  if(!data.address)throw new Error('Hesap bulunamadı');
+  const trx=(Number(data.balance||0)/1e6).toFixed(6);
+  out.textContent='';
+  addResult('tronResult','TRX bakiyesi',trx+' TRX');
+  addResult('tronResult','Dondurulmuş kaynak',data.frozen?.length?'Mevcut':'Bilgi yok');
+ }catch(error){
+  showResult('tronResult','TRON bakiyesi alınamadı. Adresi ve ağ servisini kontrol edin.');
+ }
+});
+
 refresh();
 </script>
 </body>
