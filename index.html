@@ -1,6 +1,5 @@
-index.html
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,114 +8,72 @@ index.html
 *{box-sizing:border-box}
 body{
 margin:0;
-background:#05070b;
+background:#050810;
 color:#fff;
 font-family:Arial,sans-serif;
 }
 header{
-padding:25px 8%;
-border-bottom:1px solid #25313e;
-display:flex;
-justify-content:space-between;
-align-items:center;
+text-align:center;
+padding:35px 15px;
+border-bottom:1px solid #18304b;
 }
 .logo{
-font-size:25px;
-font-weight:bold;
-letter-spacing:4px;
-color:#d9e2ec;
+width:340px;
+max-width:90%;
+height:auto;
 }
-.hero{
-min-height:75vh;
-display:flex;
-flex-direction:column;
-justify-content:center;
-align-items:center;
+main{
 text-align:center;
-padding:30px;
-background:radial-gradient(circle,#10243b,#05070b 65%);
+padding:100px 20px;
 }
 h1{
-font-size:clamp(38px,8vw,75px);
-letter-spacing:5px;
-margin:10px;
+font-size:clamp(35px,8vw,65px);
+letter-spacing:4px;
 }
-.blue{color:#38aaff}
-.slogan{
+h1 span{color:#279cff}
+.tagline{
+color:#a7c7e9;
 letter-spacing:5px;
-color:#aabbd0;
-margin:20px;
+font-size:14px;
 }
-p{
-color:#aeb9c8;
+.line{
+width:90px;
+height:3px;
+background:#279cff;
+margin:35px auto;
+}
+.description{
+max-width:650px;
+margin:auto;
+color:#bac9dc;
+font-size:18px;
 line-height:1.8;
-max-width:750px;
-}
-section{
-padding:65px 9%;
-text-align:center;
-}
-h2{color:#54b5ff}
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:18px;
-margin-top:30px;
-}
-.item{
-padding:25px;
-border:1px solid #243c55;
-border-radius:12px;
-background:#0b111b;
 }
 footer{
-padding:30px;
 text-align:center;
-border-top:1px solid #25313e;
-color:#8292a5;
+padding:30px;
+color:#72849b;
+border-top:1px solid #18304b;
 }
 </style>
 </head>
 <body>
 <header>
-<div class="logo">MAVRION</div>
-<div class="blue">NETWORK</div>
+<img class="logo"
+src="file_00000000e04481f4a962823da07d392e.webp"
+alt="MAVRION NETWORK">
 </header>
-<div class="hero">
-<h1>MAVRION <span class="blue">NETWORK</span></h1>
-<div class="slogan">BEYOND EVERY NETWORK</div>
-<p>
-Sınırları aşan bağlantı. Geleceği şekillendiren teknoloji.
-Daha bağlantılı, güvenilir ve erişilebilir bir dijital dünya için.
+<main>
+<h1>MAVRION <span>NETWORK</span></h1>
+<div class="tagline">BEYOND EVERY NETWORK</div>
+<div class="line"></div>
+<p class="description">
+Building the next generation of connected digital infrastructure.
+Connecting networks, technology and opportunities through innovation.
 </p>
-</div>
-<section>
-<h2>VİZYONUMUZ</h2>
-<p>
-Farklı blokzincir ağlarının birlikte çalışabildiği,
-güvenli ve sürdürülebilir bir dijital altyapı geliştirmek.
-</p>
-</section>
-<section>
-<h2>TEKNOLOJİMİZ</h2>
-<div class="grid">
-<div class="item">
-<h3>Çoklu Ağ</h3>
-<p>Blokzincirler arasında bağlantı hedefi.</p>
-</div>
-<div class="item">
-<h3>DeFi</h3>
-<p>Merkeziyetsiz finans altyapısı.</p>
-</div>
-<div class="item">
-<h3>Gerçek Dünya Varlıkları</h3>
-<p>Gerçek varlıkların dijital dünyayla entegrasyonu.</p>
-</div>
-</div>
-</section>
+</main>
 <footer>
-MAVRION NETWORK © 2026
-<p>BEYOND EVERY NETWORK</p>
+© 2026 MAVRION NETWORK. All rights reserved.
 </footer>
 </body>
 </html>
