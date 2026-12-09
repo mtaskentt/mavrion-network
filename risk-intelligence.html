@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAVRION | Risk Intelligence</title>
+<meta name="theme-color" content="#050914">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050914;color:#edf4ff;font-family:Arial,sans-serif}
+header{padding:22px 5%;border-bottom:1px solid #203451}
+.logo{font-size:24px;font-weight:bold;letter-spacing:3px}
+.logo span{color:#38a8ff}
+nav{margin-top:14px}
+nav a{color:#91a9c8;text-decoration:none;font-size:12px;margin-right:16px}
+main{max-width:1050px;margin:38px auto;padding:0 18px}
+.tag{font-size:11px;letter-spacing:3px;color:#38a8ff}
+h1{font-size:34px;margin:12px 0}
+.sub,.muted{color:#91a9c8;line-height:1.7}
+.panel,.metric{background:#0b1425;border:1px solid #203451;border-radius:12px;padding:19px}
+.panel{margin-top:20px}
+label{display:block;color:#91a9c8;font-size:12px;margin:14px 0 7px}
+input,select{width:100%;padding:14px;background:#07101d;color:white;border:1px solid #29415e;border-radius:8px;font-size:14px}
+button{margin-top:16px;background:#168be8;color:white;border:0;border-radius:8px;padding:14px 20px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:15px}
+.metric small{display:block;color:#8198b8;font-size:11px;margin-bottom:10px}
+.metric strong{font-size:18px;overflow-wrap:anywhere}
+.result{display:none;margin-top:22px}
+.status{padding:12px;border-radius:8px;background:#14263b;color:#a9d7ff;font-size:13px;line-height:1.6}
+.flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.flag{padding:12px;background:#101d2d;border:1px solid #203451;border-radius:8px;font-size:13px}
+.good{color:#55e0ae}
+.bad{color:#ff9b9b}
+.unknown{color:#ffc978}
+a.link{color:#60c2ff}
+.note{font-size:12px;color:#8198b8;line-height:1.7;margin-top:18px}
+footer{text-align:center;padding:32px;color:#607895;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">MAVR<span>ION</span></div>
+<nav>
+<a href="index.html">HOME</a>
+<a href="dashboard.html">DASHBOARD</a>
+<a href="token-intelligence.html">TOKEN INTELLIGENCE</a>
+<a href="wallet-tools.html">WALLET TOOLS</a>
+<a href="network-explorer.html">NETWORK EXPLORER</a>
+</nav>
+</header>
+
+<main>
+<div class="tag">MAVRION NETWORK / SECURITY</div>
+<h1>Risk Intelligence</h1>
+<p class="sub">Token contract, liquidity and security signal analysis. Read-only research tool.</p>
+
+<section class="panel">
+<label for="chain">Select blockchain</label>
+<select id="chain">
+<option value="1|ethereum">Ethereum</option>
+<option value="56|bsc">BNB Smart Chain</option>
+<option value="8453|base">Base</option>
+</select>
+
+<label for="address">Token contract address</label>
+<input id="address" placeholder="0x..." autocomplete="off" spellcheck="false">
+
+<button id="analyze" onclick="analyzeToken()">ANALYZE TOKEN</button>
+<div id="message" class="note">Enter an EVM token contract address to begin.</div>
+</section>
+
+<section id="result" class="result">
+<div id="summary" class="status"></div>
+
+<div class="grid">
+<div class="metric"><small>TOKEN</small><strong id="token">—</strong></div>
+<div class="metric"><small>PRICE USD</small><strong id="price">—</strong></div>
+<div class="metric"><small>LIQUIDITY USD</small><strong id="liquidity">—</strong></div>
+<div class="metric"><small>24H VOLUME</small><strong id="volume">—</strong></div>
+<div class="metric"><small>24H TRANSACTIONS</small><strong id="transactions">—</strong></div>
+<div class="metric"><small>HOLDERS</small><strong id="holders">—</strong></div>
+</div>
+
+<section class="panel">
+<h2>Contract security signals</h2>
+<p class="muted">Signals reported by the security data provider.</p>
+<div id="flags" class="flags"></div>
+</section>
+
+<section class="panel">
+<h2>Market information</h2>
+<div id="market" class="note">Waiting for market data...</div>
+</section>
+</section>
+
+<section class="panel">
+<h3>Important limitations</h3>
+<p class="note">
+This tool displays third-party data and does not perform a full independent smart contract audit. Missing data is not proof of safety. A low number of detected risk signals does not guarantee that a token is safe. Always verify the contract address and conduct independent research.
+</p>
+</section>
+</main>
+
+<footer>MAVRION NETWORK · BEYOND EVERY NETWORK</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function money(value){
+if(value===null||value===undefined||!Number.isFinite(Number(value)))return "Unavailable";
+return "$"+Number(value).toLocaleString("en-US",{maximumFractionDigits:4});
+}
+
+function showFlag(name,value,positive,negative){
+const el=document.createElement("div");
+el.className="flag";
+const text=document.createElement("span");
+text.textContent=name+": ";
+const result=document.createElement("strong");
+
+if(value===undefined||value===null||value===""){
+result.textContent="Not reported";
+result.className="unknown";
+}else{
+const v=String(value);
+result.textContent=v==="1"?"YES":v==="0"?"NO":v;
+result.className=v==="1"?(negative?"bad":"good"):"good";
+if(v!=="1"&&v!=="0")result.className="unknown";
+}
+el.append(text,result);
+$("flags").appendChild(el);
+}
+
+async function analyzeToken(){
+const address=$("address").value.trim();
+const [chainId,dexChain]=$("chain").value.split("|");
+
+if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
+$("message").textContent="Please enter a valid 0x EVM contract address.";
+return;
+}
+
+const button=$("analyze");
+button.disabled=true;
+button.textContent="ANALYZING...";
+$("result").style.display="none";
+$("message").textContent="Requesting security and market data...";
+
+const securityURL=
+"https://api.gopluslabs.io/api/v1/token_security/"+
+chainId+"?contract_addresses="+address.toLowerCase();
+
+const marketURL=
+"https://api.dexscreener.com/token-pairs/v1/"+
+dexChain+"/"+address;
+
+try{
+const responses=await Promise.allSettled([
+fetch(securityURL).then(r=>{
+if(!r.ok)throw Error("Security API HTTP "+r.status);
+return r.json();
+}),
+fetch(marketURL).then(r=>{
+if(!r.ok)throw Error("Market API HTTP "+r.status);
+return r.json();
+})
+]);
+
+let security=null;
+let pairs=[];
+
+if(responses[0].status==="fulfilled"){
+const data=responses[0].value;
+security=data.result?.[address.toLowerCase()]||null;
+}
+
+if(responses[1].status==="fulfilled"&&Array.isArray(responses[1].value)){
+pairs=responses[1].value;
+}
+
+if(!security&&!pairs.length){
+throw Error("No data found. Check the network, contract address or API availability.");
+}
+
+pairs.sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0));
+const pair=pairs[0]||null;
+
+$("result").style.display="block";
+$("flags").innerHTML="";
+
+$("token").textContent=pair?
+(pair.baseToken?.name||"Unknown")+" ("+(pair.baseToken?.symbol||"?")+")":
+"Market data unavailable";
+
+$("price").textContent=pair?money(Number(pair.priceUsd)): "Unavailable";
+$("liquidity").textContent=pair?money(pair.liquidity?.usd):"Unavailable";
+$("volume").textContent=pair?money(pair.volume?.h24):"Unavailable";
+
+const tx=pair?.txns?.h24;
+$("transactions").textContent=tx?
+((tx.buys||0)+(tx.sells||0)).toLocaleString("en-US"):
+"Unavailable";
+
+$("holders").textContent=security?.holder_count?
+Number(security.holder_count).toLocaleString("en-US"):
+"Unavailable";
+
+if(security){
+showFlag("Honeypot",security.is_honeypot,false,true);
+showFlag("Open source",security.is_open_source,true,false);
+showFlag("Proxy contract",security.is_proxy,false,true);
+showFlag("Mint function",security.is_mintable,false,true);
+showFlag("Hidden owner",security.hidden_owner,false,true);
+showFlag("Ownership recovery",security.can_take_back_ownership,false,true);
+showFlag("Blacklist function",security.is_blacklisted,false,true);
+showFlag("Trading can be paused",security.transfer_pausable,false,true);
+showFlag("Buy tax",security.buy_tax,false,true);
+showFlag("Sell tax",security.sell_tax,false,true);
+showFlag("Sell restriction",security.cannot_sell_all,false,true);
+}else{
+$("flags").textContent="Security provider did not return a report for this contract.";
+}
+
+if(pair){
+const link=document.createElement("a");
+link.className="link";
+link.href=pair.url;
+link.target="_blank";
+link.rel="noopener";
+link.textContent="Open pair on DEX Screener";
+$("market").replaceChildren(link);
+
+const details=document.createElement("p");
+details.className="note";
+details.textContent=
+"DEX: "+(pair.dexId||"Unknown")+
+" · Pair: "+(pair.pairAddress||"Unavailable")+
+" · 24h price change: "+
+(pair.priceChange?.h24===undefined?"Unavailable":pair.priceChange.h24+"%");
+$("market").appendChild(details);
+}else{
+$("market").textContent="No market pair was returned for this token.";
+}
+
+const sources=[
+security?"Security report received":"Security report unavailable",
+pair?"Market data received":"Market data unavailable"
+];
+$("summary").textContent=sources.join(" · ")+
+". Results are provider-reported signals, not an audit or safety guarantee.";
+
+$("message").textContent="Analysis completed. Check each reported field.";
+}catch(error){
+$("message").textContent=error.message+
+" Browser access or provider limits may also cause this error.";
+}finally{
+button.disabled=false;
+button.textContent="ANALYZE TOKEN";
+}
+}
+</script>
+</body>
+</html>
