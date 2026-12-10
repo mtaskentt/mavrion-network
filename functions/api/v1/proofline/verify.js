@@ -42,6 +42,10 @@ function json(data, status = 200) {
   });
 }
 
+async function cancelResponseBody(response) {
+  try { await response.body?.cancel(); } catch {}
+}
+
 async function readBoundedBody(response, maxBytes) {
   const reader = response.body?.getReader?.();
   if (!reader) {
@@ -58,7 +62,7 @@ async function readBoundedBody(response, maxBytes) {
       if (done) break;
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes) {
-        await reader.cancel();
+        try { await reader.cancel(); } catch {}
         throw new Error("Provider response too large");
       }
       chunks.push(value);
@@ -87,11 +91,15 @@ async function rpc(url, method, params = []) {
       signal: controller.signal,
       redirect: "error"
     });
-    if (!response.ok) throw new Error("Provider HTTP " + response.status);
+    if (!response.ok) {
+      await cancelResponseBody(response);
+      throw new Error("Provider HTTP " + response.status);
+    }
     const contentLength = response.headers.get("content-length");
     if (contentLength !== null) {
       const declaredLength = Number(contentLength);
       if (!Number.isSafeInteger(declaredLength) || declaredLength < 0 || declaredLength > MAX_RESPONSE_BYTES) {
+        await cancelResponseBody(response);
         throw new Error("Invalid or oversized provider response length");
       }
     }
