@@ -177,7 +177,7 @@ pairs.push(...[
 ["OPEN NETWORK EXPLORER","AĞ GEZGİNİNİ AÇ"],
 ["OPEN RISK ANALYSIS","RİSK ANALİZİNİ AÇ"]
 ]);
-\nfunction isTurkishText(value){
+function isTurkishText(value){
  return /[çğıöşüÇĞİÖŞÜ]/.test(value) ||
   /\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\b/i.test(value);
 }
@@ -224,8 +224,7 @@ function attrs(root,lang){
 }
 function apply(lang){if(lang!=='tr')lang='en';document.documentElement.lang=lang;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())translateNode(n,lang);attrs(document,lang);try{localStorage.setItem('mavrion-language',lang)}catch(e){}const sw=document.getElementById('mavrion-language-switch');if(sw)sw.querySelectorAll('button').forEach(b=>{const active=b.dataset.lang===lang;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);});}
 function init(){let saved='en';try{saved=localStorage.getItem('mavrion-language')||'en'}catch(e){}const sw=document.createElement('div');sw.id='mavrion-language-switch';sw.className='mavrion-language-switch';sw.setAttribute('aria-label','Language selector');const en=document.createElement('button');en.type='button';en.dataset.lang='en';en.setAttribute('aria-label','English');en.textContent='EN';const tr=document.createElement('button');tr.type='button';tr.dataset.lang='tr';tr.setAttribute('aria-label','Türkçe');tr.textContent='TR';sw.append(en,tr);sw.addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(b)apply(b.dataset.lang)});document.body.appendChild(sw);apply(saved==='tr'?'tr':'en');const obs=new MutationObserver(records=>{const lang=document.documentElement.lang;for(const r of records){if(r.type==='characterData')translateNode(r.target,lang);for(const a of r.addedNodes){if(a.nodeType===3)translateNode(a,lang);else if(a.nodeType===1){const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())translateNode(n,lang);attrs(a,lang);}}}});obs.observe(document.body,{subtree:true,childList:true,characterData:true});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
+
 
 pairs.push(...[
 ["BEKLENİYOR","WAITING"],
@@ -284,3 +283,6 @@ pairs.push(...[
 ["Veri kapsamı: ","Data coverage: "],
 ["güvenlik puanı değildir","not a security score"]
 ]);
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
