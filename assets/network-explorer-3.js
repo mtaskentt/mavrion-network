@@ -15,10 +15,78 @@ function readScanHistory() {
   }
 }
 
+function deriveLocalIncidents(history) {
+  const byNetwork = new Map();
+  for (const scan of history.slice().reverse()) {
+    const timestamp = Date.parse(scan.checkedAt);
+    if (!Number.isFinite(timestamp)) continue;
+    for (const network of scan.networks) {
+      if (!byNetwork.has(network.name)) byNetwork.set(network.name, []);
+      byNetwork.get(network.name).push({
+        name: network.name,
+        status: network.status,
+        timestamp,
+        responseTimeMs: Number.isFinite(network.responseTimeMs) ? network.responseTimeMs : null,
+        block: network.block === null || network.block === undefined ? null : String(network.block)
+      });
+    }
+  }
+
+  const incidents = [];
+  for (const [name, samples] of byNetwork) {
+    const lastTwo = samples.slice(-2);
+    if (lastTwo.length === 2 && lastTwo.every(sample => sample.status === "UNAVAILABLE")) {
+      incidents.push({ type: "ERİŞİM KESİNTİSİ", name, detail: "Son iki taramada uç noktadan geçerli yanıt alınamadı." });
+    }
+    const lastThree = samples.slice(-3);
+    if (lastThree.length === 3 && lastThree.every(sample =>
+      sample.status === "RESPONDED" && sample.responseTimeMs !== null && sample.responseTimeMs >= 2000)) {
+      const peak = Math.max(...lastThree.map(sample => sample.responseTimeMs));
+      incidents.push({ type: peak >= 5000 ? "ÇOK YÜKSEK GECİKME" : "YÜKSEK GECİKME", name,
+        detail: "Son üç taramada yanıt süresi 2.000 ms veya üzerindeydi." });
+    }
+    if (lastThree.length === 3 && lastThree.every(sample =>
+      sample.status === "RESPONDED" && sample.block !== null && sample.block === lastThree[0].block) &&
+      lastThree[2].timestamp - lastThree[0].timestamp >= 300000) {
+      incidents.push({ type: "BLOK YÜKSEKLİĞİ DEĞİŞMEDİ", name,
+        detail: "Üç taramada blok sayacı değişmedi. Örnekleme aralığı ve ağ üretim ritmi sonucu etkileyebilir." });
+    }
+  }
+  return incidents;
+}
+
+function renderIncidentPreview(history) {
+  const root = document.getElementById("incident-preview");
+  if (!root) return;
+  root.replaceChildren();
+  const incidents = deriveLocalIncidents(history);
+  if (!incidents.length) {
+    const empty = document.createElement("p");
+    empty.className = "sub";
+    empty.textContent = "Son taramalarda eşik aşan yerel bir sinyal yok.";
+    root.appendChild(empty);
+    return;
+  }
+  const list = document.createElement("ul");
+  list.className = "incident-list";
+  incidents.forEach(incident => {
+    const item = document.createElement("li");
+    const title = document.createElement("strong");
+    title.textContent = incident.name + " · " + incident.type;
+    const detail = document.createElement("p");
+    detail.className = "sub";
+    detail.textContent = incident.detail;
+    item.append(title, detail);
+    list.appendChild(item);
+  });
+  root.appendChild(list);
+}
+
 function renderScanHistory() {
   const root = document.getElementById("scan-history");
   if (!root) return;
   const history = readScanHistory();
+  renderIncidentPreview(history);
   root.replaceChildren();
   if (!history.length) {
     const empty = document.createElement("p");
@@ -93,8 +161,8 @@ const button=document.getElementById("refresh");
 const status=document.getElementById("status");
 
 button.disabled=true;
-button.textContent="SCANNING...";
-status.textContent="Checking blockchain networks...";
+button.textContent="TARANIYOR...";
+status.textContent="Blokzincir ağları kontrol ediliyor...";
 
 let online=0;
 let totalTime=0;
@@ -111,16 +179,16 @@ totalTime+=result.time;
 });
 
 const average=online?Math.round(totalTime/online)+" ms":"Unavailable";
-status.textContent=online+" of "+networks.length+
-" networks responding · Average: "+average+
-" · Last scan: "+new Date().toLocaleTimeString();
+status.textContent=online+"/"+networks.length+
+" ağ yanıt verdi · Ortalama: "+average+
+" · Son tarama: "+new Date().toLocaleTimeString();
 
 saveScanHistory(results);
 } catch {
-status.textContent="The scan could not be completed. Please try again.";
+status.textContent="Tarama tamamlanamadı. Lütfen yeniden deneyin.";
 } finally {
 button.disabled=false;
-button.textContent="REFRESH NETWORKS";
+button.textContent="AĞLARI YENİLE";
 scanning=false;
 }
 }
