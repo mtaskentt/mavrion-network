@@ -22,47 +22,8 @@
 <meta name="twitter:image" content="https://mavrion-network.pages.dev/file_00000000e04481f4a962823da07d392e.webp">
 <meta name="theme-color" content="#050914">
 <link rel="icon" type="image/webp" href="https://mavrion-network.pages.dev/file_00000000e04481f4a962823da07d392e.webp">
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;
-background:#050914;
-color:#edf4ff;
-font-family:Arial,sans-serif;
-}
-header{
-padding:22px 5%;
-border-bottom:1px solid #203451;
-}
-.logo{
-font-size:25px;
-font-weight:bold;
-letter-spacing:3px;
-}
-.logo span{color:#38a8ff}
-nav{margin-top:15px}
-nav a{
-color:#91a9c8;
-text-decoration:none;
-font-size:12px;
-margin-right:18px;
-}
-main{
-max-width:1100px;
-margin:40px auto;
-padding:20px;
-}
-.tag{
-color:#38a8ff;
-font-size:11px;
-letter-spacing:3px;
-}
-h1{font-size:34px;margin:14px 0}
-.sub{
-color:#91a9c8;
-line-height:1.7;
-}
-</style>
+
+<link rel="stylesheet" href="/assets/network-explorer.css">
 </head>
 <body>
 <header>
@@ -79,307 +40,37 @@ line-height:1.7;
 <h1>Network Explorer</h1>
 <p class="sub">Live blockchain infrastructure monitoring. Read-only network intelligence across multiple blockchain ecosystems.</p>
 
-<style>
-.toolbar{
-display:flex;
-justify-content:space-between;
-align-items:center;
-flex-wrap:wrap;
-gap:12px;
-margin:28px 0 20px;
-}
-button{
-background:#168be8;
-color:white;
-border:0;
-padding:13px 20px;
-border-radius:8px;
-font-weight:bold;
-cursor:pointer;
-}
-button:disabled{opacity:.5}
-#status{
-color:#91a9c8;
-font-size:13px;
-}
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:15px;
-}
-.card{
-background:#0b1425;
-border:1px solid #203451;
-border-radius:12px;
-padding:20px;
-}
-.card h2{
-font-size:17px;
-margin:0;
-}
-.type{
-color:#7792b5;
-font-size:11px;
-margin-top:8px;
-}
-.pill{
-display:inline-block;
-margin-top:17px;
-padding:6px 10px;
-border-radius:20px;
-background:#29374c;
-font-size:10px;
-}
-.online{
-background:#103b32;
-color:#55e0ae;
-}
-.offline{
-background:#49252c;
-color:#ff9b9b;
-}
-.metric{
-display:flex;
-justify-content:space-between;
-gap:10px;
-border-top:1px solid #203451;
-margin-top:14px;
-padding-top:12px;
-color:#91a9c8;
-font-size:12px;
-}
-.metric strong{color:white}
-footer{
-text-align:center;
-padding:30px;
-color:#607895;
-font-size:12px;
-}
-</style>
+
 
 <div class="toolbar">
 <div id="status">Waiting for network scan...</div>
-<button id="refresh" onclick="scanAll()">REFRESH NETWORKS</button>
+<button id="refresh">REFRESH NETWORKS</button>
 </div>
 
 <section class="grid" id="networks"></section>
 
-<section aria-labelledby="network-info" style="margin-top:30px;padding:22px;background:#0b1425;border:1px solid #203451;border-radius:12px">
+<section aria-labelledby="network-info" class="mavrion-inline-style-1">
 <h2 id="network-info">Ağ izleme nasıl çalışır?</h2>
 <p class="sub">MAVRION Network Explorer; Ethereum, BNB Smart Chain, Polygon, Base, Arbitrum, Sui ve TRON ağlarının herkese açık RPC uç noktalarından son blok veya checkpoint bilgisini okumayı dener. Her ağ kartında görünen yanıt süresi, tarayıcının ilgili hizmetten yanıt alması için geçen yaklaşık süredir.</p>
-<p class="sub" style="margin-top:12px">Bir ağın çevrimdışı görünmesi, blokzincirin durduğu anlamına gelmez. Genel RPC sağlayıcıları hız sınırı uygulayabilir, geçici kesinti yaşayabilir veya tarayıcı isteklerini reddedebilir. Bu ekran bağımsız bir doğrulayıcı denetimi değil, herkese açık uç noktalar üzerinden yapılan anlık bir erişim kontrolüdür.</p>
-<p class="sub" style="margin-top:12px">İlgili araçlar: <a href="/web3-toolkit">Web3 Toolkit</a>, <a href="/wallet-tools">Wallet Tools</a>, <a href="/token-intelligence">Token Intelligence</a> ve <a href="/risk-intelligence">Risk Intelligence</a>.</p>
-<h2 style="margin-top:22px">Gösterilen ağ verileri nasıl yorumlanmalı?</h2>
+<p class="sub mavrion-inline-style-2">Bir ağın çevrimdışı görünmesi, blokzincirin durduğu anlamına gelmez. Genel RPC sağlayıcıları hız sınırı uygulayabilir, geçici kesinti yaşayabilir veya tarayıcı isteklerini reddedebilir. Bu ekran bağımsız bir doğrulayıcı denetimi değil, herkese açık uç noktalar üzerinden yapılan anlık bir erişim kontrolüdür.</p>
+<p class="sub mavrion-inline-style-3">İlgili araçlar: <a href="/web3-toolkit">Web3 Toolkit</a>, <a href="/wallet-tools">Wallet Tools</a>, <a href="/token-intelligence">Token Intelligence</a> ve <a href="/risk-intelligence">Risk Intelligence</a>.</p>
+<h2 class="mavrion-inline-style-4">Gösterilen ağ verileri nasıl yorumlanmalı?</h2>
 <p class="sub">Ethereum, BNB Smart Chain, Polygon, Base ve Arbitrum kartlarında son blok numarası; Sui kartında son checkpoint numarası; TRON kartında son blok numarası gösterilir. Bu sayaçlar her ağın kendi protokolüne aittir. Farklı ağların blok veya checkpoint numaralarını birbirleriyle hız ya da güvenlik karşılaştırması olarak kullanmayın.</p>
-<p class="sub" style="margin-top:12px">Yanıt süresi, MAVRION sayfasından genel RPC uç noktasına yapılan isteğin yaklaşık tamamlanma süresidir. Bu değer kullanıcının tüm internet bağlantısını, ağın kesin finality süresini veya doğrulayıcı performansını ölçmez. Sonuçlar cihaz, konum, ağ yoğunluğu ve üçüncü taraf RPC sağlayıcısına göre değişebilir.</p>
-<p class="sub" style="margin-top:12px">Ağları yeniden kontrol etmek için “Refresh Networks” düğmesini kullanın. Bir sorgu başarısız olduğunda kısa süre sonra yeniden deneyin veya ilgili ağın resmi gezgininden doğrulama yapın. Bu sayfa herkese açık teknik verileri görüntüler; cüzdan bağlamaz, işlem imzalamaz ve yatırım tavsiyesi sunmaz.</p>
+<p class="sub mavrion-inline-style-5">Yanıt süresi, MAVRION sayfasından genel RPC uç noktasına yapılan isteğin yaklaşık tamamlanma süresidir. Bu değer kullanıcının tüm internet bağlantısını, ağın kesin finality süresini veya doğrulayıcı performansını ölçmez. Sonuçlar cihaz, konum, ağ yoğunluğu ve üçüncü taraf RPC sağlayıcısına göre değişebilir.</p>
+<p class="sub mavrion-inline-style-6">Ağları yeniden kontrol etmek için “Refresh Networks” düğmesini kullanın. Bir sorgu başarısız olduğunda kısa süre sonra yeniden deneyin veya ilgili ağın resmi gezgininden doğrulama yapın. Bu sayfa herkese açık teknik verileri görüntüler; cüzdan bağlamaz, işlem imzalamaz ve yatırım tavsiyesi sunmaz.</p>
 </section>
 
 <footer>
 MAVRION NETWORK · BEYOND EVERY NETWORK
 <br><br>
-<a href="/dashboard" style="color:#55b7ff">Back to Dashboard</a>
+<a href="/dashboard" class="mavrion-inline-style-7">Back to Dashboard</a>
 </footer>
 
-<script>
-const networks=[
-{
-name:"Ethereum",
-type:"EVM MAINNET",
-url:"https://ethereum-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"BNB Smart Chain",
-type:"EVM MAINNET",
-url:"https://bsc-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"Polygon",
-type:"EVM MAINNET",
-url:"https://polygon-bor-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"Base",
-type:"EVM MAINNET",
-url:"https://base-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"Arbitrum One",
-type:"EVM MAINNET",
-url:"https://arbitrum-one-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"SUI",
-type:"SUI MAINNET",
-url:"https://graphql.mainnet.sui.io/graphql",
-kind:"sui"
-},
-{
-name:"TRON",
-type:"TRON MAINNET",
-url:"https://api.trongrid.io/wallet/getnowblock",
-kind:"tron"
-}
-];
+<script src="/assets/network-explorer-1.js"></script>
 
-const root=document.getElementById("networks");
+<script src="/assets/network-explorer-2.js"></script>
 
-function buildCards(){
-root.innerHTML="";
-networks.forEach((n,i)=>{
-const card=document.createElement("article");
-card.className="card";
-card.innerHTML=`
-<h2>${n.name}</h2>
-<div class="type">${n.type}</div>
-<span class="pill" id="state${i}">WAITING</span>
-<div class="metric">
-<span>Latest block</span>
-<strong id="block${i}">—</strong>
-</div>
-<div class="metric">
-<span>Response time</span>
-<strong id="time${i}">—</strong>
-</div>`;
-root.appendChild(card);
-});
-}
-buildCards();
-</script>
-
-<script>
-async function checkNetwork(n){
-const controller=new AbortController();
-const timeout=setTimeout(()=>controller.abort(),12000);
-const start=performance.now();
-
-try{
-let response,data,block;
-
-if(n.kind==="evm"){
-response=await fetch(n.url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-jsonrpc:"2.0",
-id:1,
-method:"eth_blockNumber",
-params:[]
-}),
-signal:controller.signal
-});
-data=await response.json();
-if(!response.ok||data.error||!data.result)
-throw Error("RPC unavailable");
-block=BigInt(data.result).toLocaleString("en-US");
-}
-
-if(n.kind==="sui"){
-response=await fetch(n.url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-query:"{ checkpoint { sequenceNumber } }"
-}),
-signal:controller.signal
-});
-data=await response.json();
-if(!response.ok||data.errors||!data.data?.checkpoint)
-throw Error("SUI unavailable");
-block=Number(data.data.checkpoint.sequenceNumber).toLocaleString("en-US");
-}
-
-if(n.kind==="tron"){
-response=await fetch(n.url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:"{}",
-signal:controller.signal
-});
-data=await response.json();
-if(!response.ok||!data.block_header?.raw_data?.number)
-throw Error("TRON unavailable");
-block=Number(data.block_header.raw_data.number).toLocaleString("en-US");
-}
-
-return{
-online:true,
-block:block,
-time:Math.round(performance.now()-start)
-};
-
-}catch(error){
-return{
-online:false,
-block:"Unavailable",
-time:"—"
-};
-}finally{
-clearTimeout(timeout);
-}
-}
-</script>
-
-<script>
-let scanning=false;
-
-function updateCard(i,result){
-const state=document.getElementById("state"+i);
-const block=document.getElementById("block"+i);
-const time=document.getElementById("time"+i);
-
-state.textContent=result.online?"ONLINE":"UNAVAILABLE";
-state.className="pill "+(result.online?"online":"offline");
-block.textContent=result.block;
-time.textContent=result.time==="—"?"—":result.time+" ms";
-}
-
-async function scanAll(){
-if(scanning)return;
-scanning=true;
-
-const button=document.getElementById("refresh");
-const status=document.getElementById("status");
-
-button.disabled=true;
-button.textContent="SCANNING...";
-status.textContent="Checking blockchain networks...";
-
-let online=0;
-let totalTime=0;
-
-const results=await Promise.all(
-networks.map(n=>checkNetwork(n))
-);
-
-results.forEach((result,i)=>{
-updateCard(i,result);
-if(result.online){
-online++;
-totalTime+=result.time;
-}
-});
-
-const average=online?
-Math.round(totalTime/online)+" ms":"Unavailable";
-
-status.textContent=
-online+" of "+networks.length+
-" networks responding · Average: "+average+
-" · Last scan: "+new Date().toLocaleTimeString();
-
-button.disabled=false;
-button.textContent="REFRESH NETWORKS";
-scanning=false;
-}
-
-scanAll();
-</script>
+<script src="/assets/network-explorer-3.js"></script>
 </main>
 <script src="/language.js" defer></script>
 </body>

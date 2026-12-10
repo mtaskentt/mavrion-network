@@ -58,6 +58,7 @@ for (const file of requiredPages) {
     const attrs = match[1] || "";
     const source = match[2] || "";
     if (/\bsrc\s*=/i.test(attrs) || /application\/ld\+json/i.test(attrs)) continue;
+    if (source.trim()) fail(file + " contains inline executable JavaScript");
     try {
       new vm.Script(source, { filename: file + ":inline-script" });
     } catch (error) {
@@ -70,6 +71,34 @@ for (const file of requiredPages) {
   }
   if (/\b(?:eval\s*\(|new\s+Function\s*\()/i.test(html)) {
     fail(file + " contains eval or dynamic Function construction");
+  }
+  if (/\son[a-z]+\s*=/i.test(html)) {
+    fail(file + " contains an inline event handler");
+  }
+  if (/\sstyle\s*=/i.test(html)) {
+    fail(file + " contains an inline style attribute");
+  }
+  for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["'](\/assets\/[^"']+)["'][^>]*>/gi)) {
+    const assetPath = path.join(root, match[1].replace(/^\//, ""));
+    if (!fs.existsSync(assetPath)) {
+      fail(file + " references missing asset " + match[1]);
+    } else if (/\.js$/i.test(assetPath) && /<script\b/i.test(match[0])) {
+      try {
+        new vm.Script(fs.readFileSync(assetPath, "utf8"), { filename: match[1] });
+      } catch (error) {
+        fail(file + " external JavaScript syntax error in " + match[1] + ": " + error.message);
+      }
+    }
+  }
+  const scriptSources = [...html.matchAll(/<script\b[^>]*src=["'](\/[^"']+\.js)["'][^>]*>/gi)];
+  for (const scriptMatch of scriptSources) {
+    const localScript = path.join(root, scriptMatch[1].replace(/^\//, ""));
+    if (fs.existsSync(localScript)) {
+      const scriptText = fs.readFileSync(localScript, "utf8");
+      for (const method of forbiddenWalletMethods) {
+        if (scriptText.includes(method)) fail(file + " external script contains prohibited wallet method " + method);
+      }
+    }
   }
   for (const method of forbiddenWalletMethods) {
     if (html.includes(method)) fail(file + " contains prohibited wallet method " + method);
@@ -89,6 +118,9 @@ if (!fs.existsSync(headersPath)) {
     const csp = cspLine.toLowerCase();
     for (const directive of ["default-src", "object-src 'none'", "base-uri", "frame-ancestors 'none'", "form-action"]) {
       if (!csp.includes(directive)) fail("CSP is missing directive: " + directive);
+    }
+    if (!csp.includes("script-src 'self'") || csp.includes("script-src 'self' 'unsafe-inline'")) {
+      fail("CSP script-src must disallow unsafe-inline");
     }
     for (const origin of requiredOrigins) {
       if (!cspLine.includes(origin)) fail("CSP connect-src is missing required origin: " + origin);
@@ -120,9 +152,9 @@ if (fs.existsSync(sitemapPath)) {
   fail("sitemap.xml is missing");
 }
 
-const riskPage = fs.existsSync(path.join(root, "risk-intelligence.html"))
-  ? fs.readFileSync(path.join(root, "risk-intelligence.html"), "utf8")
-  : "";
+const riskPage = ["assets/risk-intelligence-1.js", "assets/risk-intelligence-2.js"]
+  .map(file => fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file), "utf8") : "")
+  .join("\\n");
 if (!riskPage.includes("function safeMarketPairUrl") || !riskPage.includes("safeMarketPairUrl(pair.url)")) {
   fail("Risk Intelligence must validate third-party market URLs before rendering links");
 }

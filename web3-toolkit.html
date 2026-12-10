@@ -22,42 +22,8 @@
 <meta name="twitter:image" content="https://mavrion-network.pages.dev/file_00000000e04481f4a962823da07d392e.webp">
 <meta name="theme-color" content="#05070c">
 <link rel="icon" type="image/webp" href="https://mavrion-network.pages.dev/file_00000000e04481f4a962823da07d392e.webp">
-<style>
-:root{--bg:#05070c;--panel:#0d1420;--line:#1b2b40;--blue:#28a8ff;--text:#eaf3ff;--muted:#91a5bb;--good:#54d69a;--bad:#ff8585}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102846 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}
-.wrap{max-width:1050px;margin:auto;padding:24px 16px 60px}
-.brand{display:flex;align-items:center;gap:14px;margin:10px 0 28px}
-.mark{width:48px;height:48px;border:1px solid #3d9bd5;border-radius:14px;display:grid;place-items:center;color:#d8e9f7;font-size:25px;font-weight:bold;box-shadow:0 0 25px #168bdb33}
-.brand strong{letter-spacing:4px;font-size:19px}
-.brand small{display:block;color:var(--blue);letter-spacing:2px;font-size:10px}
-h1{font-size:clamp(27px,5vw,42px);line-height:1.1;margin:10px 0}
-h1 span{color:var(--blue)}
-.intro{color:var(--muted);max-width:680px;margin-bottom:26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
-.card{background:linear-gradient(145deg,#101b2b,#090f18);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}
-.card h2{font-size:16px;margin:0 0 10px}
-.tag{font-size:10px;letter-spacing:1px;color:var(--blue);text-transform:uppercase}
-.value{font-size:22px;font-weight:700;margin:7px 0;overflow-wrap:anywhere}
-.muted{color:var(--muted);font-size:12px}
-.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
-.dot{width:7px;height:7px;border-radius:50%;background:#65778a;display:inline-block;flex-shrink:0}
-.dot.ok{background:var(--good);box-shadow:0 0 9px var(--good)}
-.dot.err{background:var(--bad)}
-button,input{font:inherit}
-button{background:#087bc0;color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
-button.secondary{background:#14283d;border:1px solid #29435d}
-button:disabled{opacity:.5;cursor:wait}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-input{width:100%;background:#060b12;color:var(--text);border:1px solid #29415a;border-radius:9px;padding:12px;margin:8px 0}
-.result{font-size:13px;overflow-wrap:anywhere;margin-top:10px;color:#c8d9e9}
-.result div{padding:7px 0;border-bottom:1px solid #1b2b40}
-.section{margin-top:30px}
-.section h2{font-size:19px}
-.notice{border-left:3px solid var(--blue);padding:10px 13px;background:#0b1725;color:var(--muted);font-size:12px;border-radius:0 8px 8px 0;margin-top:22px}
-footer{color:#60768c;text-align:center;font-size:11px;margin-top:35px;letter-spacing:1px}
-@media(max-width:480px){.wrap{padding:18px 12px 45px}.card{padding:14px}}
-</style>
+
+<link rel="stylesheet" href="/assets/web3-toolkit.css">
 </head>
 <body>
 <div class="wrap">
@@ -65,13 +31,13 @@ footer{color:#60768c;text-align:center;font-size:11px;margin-top:35px;letter-spa
 <div class="mark">M</div>
 <div><strong>MAVRION</strong><small>BEYOND EVERY NETWORK</small></div>
 </header>
-<nav aria-label="MAVRION site navigation" style="display:flex;flex-wrap:wrap;gap:14px;margin:0 0 24px;padding:12px 0;border-bottom:1px solid #1b2b40;font-size:12px">
-<a href="/" style="color:#91a5bb">Ana sayfa</a>
-<a href="/dashboard" style="color:#91a5bb">Dashboard</a>
-<a href="/token-intelligence" style="color:#91a5bb">Token Intelligence</a>
-<a href="/wallet-tools" style="color:#91a5bb">Wallet Tools</a>
-<a href="/network-explorer" style="color:#91a5bb">Network Explorer</a>
-<a href="/risk-intelligence" style="color:#91a5bb">Risk Intelligence</a>
+<nav aria-label="MAVRION site navigation" class="mavrion-inline-style-1">
+<a href="/" class="mavrion-inline-style-2">Ana sayfa</a>
+<a href="/dashboard" class="mavrion-inline-style-3">Dashboard</a>
+<a href="/token-intelligence" class="mavrion-inline-style-4">Token Intelligence</a>
+<a href="/wallet-tools" class="mavrion-inline-style-5">Wallet Tools</a>
+<a href="/network-explorer" class="mavrion-inline-style-6">Network Explorer</a>
+<a href="/risk-intelligence" class="mavrion-inline-style-7">Risk Intelligence</a>
 </nav>
 
 <main>
@@ -126,213 +92,7 @@ footer{color:#60768c;text-align:center;font-size:11px;margin-top:35px;letter-spa
 <footer>MAVRION NETWORK · WEB3 TOOLKIT · READ ONLY</footer>
 </div>
 
-<script>
-const chains=[
-{id:'eth',name:'Ethereum',url:'https://ethereum-rpc.publicnode.com',symbol:'ETH'},
-{id:'bnb',name:'BNB Smart Chain',url:'https://bsc-rpc.publicnode.com',symbol:'BNB'},
-{id:'polygon',name:'Polygon',url:'https://polygon-bor-rpc.publicnode.com',symbol:'POL'},
-{id:'base',name:'Base',url:'https://mainnet.base.org',symbol:'ETH'},
-{id:'arbitrum',name:'Arbitrum One',url:'https://arb1.arbitrum.io/rpc',symbol:'ETH'}
-];
-
-const SUI_GRAPHQL='https://graphql.mainnet.sui.io/graphql';
-const TRON_API='https://api.trongrid.io';
-
-async function fetchJSON(url,options={},timeout=15000){
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),timeout);
- try{
-  const response=await fetch(url,{...options,signal:controller.signal});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  return await response.json();
- }finally{
-  clearTimeout(timer);
- }
-}
-
-async function rpc(url,method,params=[]){
- const data=await fetchJSON(url,{
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})
- });
- if(data.error)throw new Error(data.error.message||'RPC error');
- return data.result;
-}
-
-async function suiQuery(query){
- const data=await fetchJSON(SUI_GRAPHQL,{
-  method:'POST',
-  headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({query})
- });
- if(data.errors?.length)throw new Error(data.errors[0].message||'SUI GraphQL error');
- if(!data.data)throw new Error('SUI GraphQL returned no data');
- return data.data;
-}
-
-function formatSuiBalance(raw){
- const units=BigInt(raw);
- const base=1000000000n;
- const whole=units/base;
- const fraction=(units%base).toString().padStart(9,'0').replace(/0+$/,'');
- return whole.toString()+(fraction?'.'+fraction:'')+' SUI';
-}
-
-function setCard(id,value,status,ok=true,extra=''){
- const el=document.getElementById(id);
- el.querySelector('.value').textContent=value;
- el.querySelector('.status').innerHTML='<i class="dot '+(ok?'ok':'err')+'"></i>'+status;
- const x=document.getElementById(id+'Extra');
- if(x&&extra)x.textContent=extra;
-}
-
-function showResult(id,message){
- document.getElementById(id).textContent=message;
-}
-
-function addResult(id,label,value){
- const out=document.getElementById(id);
- const row=document.createElement('div');
- row.textContent=label+': '+value;
- out.appendChild(row);
-}
-
-async function loadEvm(chain){
- try{
-  const hex=await rpc(chain.url,'eth_blockNumber');
-  setCard(chain.id,BigInt(hex).toLocaleString('en-US'),'Bağlandı · son blok',true);
- }catch(error){
-  setCard(chain.id,'Bağlantı yok','RPC yanıt vermedi',false);
- }
-}
-
-async function loadSui(){
- try{
-  const data=await suiQuery('{ checkpoint { sequenceNumber } }');
-  const checkpoint=data.checkpoint?.sequenceNumber;
-  if(checkpoint===undefined||checkpoint===null)throw new Error('Checkpoint unavailable');
-  setCard('sui',BigInt(checkpoint).toLocaleString('en-US'),'Bağlandı · checkpoint',true,'SUI Mainnet · GraphQL');
- }catch(error){
-  setCard('sui','Bağlantı yok','SUI GraphQL verisi alınamadı',false);
- }
-}
-
-async function loadTron(){
- try{
-  const data=await fetchJSON(TRON_API+'/wallet/getnowblock',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:'{}'
-  });
-  const number=data.block_header?.raw_data?.number;
-  if(number===undefined)throw new Error('Blok bilgisi yok');
-  setCard('tron',Number(number).toLocaleString('en-US'),'Bağlandı · son blok',true);
- }catch(error){
-  setCard('tron','Bağlantı yok','TRON verisi alınamadı',false);
- }
-}
-
-async function refresh(){
- const button=document.getElementById('refresh');
- button.disabled=true;
- button.textContent='Ağlar kontrol ediliyor…';
- await Promise.all([
-  ...chains.map(loadEvm),
-  loadSui(),
-  loadTron()
- ]);
- button.disabled=false;
- button.textContent='Ağ verilerini yenile';
-}
-
-document.getElementById('refresh').addEventListener('click',refresh);
-
-document.getElementById('connect').addEventListener('click',async()=>{
- const out=document.getElementById('evmResult');
- if(!window.ethereum){
-  showResult('evmResult','Bu tarayıcıda uyumlu EVM cüzdanı bulunamadı. MetaMask veya Trust Wallet tarayıcısını deneyebilirsiniz.');
-  return;
- }
- try{
-  const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
-  document.getElementById('evmAddress').value=accounts[0]||'';
-  showResult('evmResult','Cüzdan adresi alındı. Bakiyeleri görmek için sorgulama düğmesine basın.');
- }catch(error){
-  showResult('evmResult','Cüzdan bağlantısı reddedildi veya başarısız oldu.');
- }
-});
-
-document.getElementById('evmLookup').addEventListener('click',async()=>{
- const address=document.getElementById('evmAddress').value.trim();
- const out=document.getElementById('evmResult');
- out.textContent='';
- if(!/^0x[a-fA-F0-9]{40}$/.test(address)){
-  showResult('evmResult','Geçerli bir 0x EVM adresi girin.');
-  return;
- }
- showResult('evmResult','EVM bakiyeleri sorgulanıyor…');
- const rows=await Promise.all(chains.map(async chain=>{
-  try{
-   const hex=await rpc(chain.url,'eth_getBalance',[address,'latest']);
-   const balance=Number(BigInt(hex))/1e18;
-   return {name:chain.name,value:balance.toFixed(6)+' '+chain.symbol};
-  }catch(error){
-   return {name:chain.name,value:'Sorgulanamadı'};
-  }
- }));
- out.textContent='';
- rows.forEach(row=>addResult('evmResult',row.name,row.value));
-});
-
-document.getElementById('suiLookup').addEventListener('click',async()=>{
- const address=document.getElementById('suiAddress').value.trim();
- const out=document.getElementById('suiResult');
- out.textContent='';
- if(!/^0x[a-fA-F0-9]{64}$/.test(address)){
-  showResult('suiResult','Geçerli bir SUI adresi girin. Adres 0x ile başlamalı ve 64 hexadecimal karakter içermelidir.');
-  return;
- }
- showResult('suiResult','SUI bakiyesi sorgulanıyor…');
- try{
-  const data=await suiQuery(`{ address(address: "${address}") { balance(coinType: "0x2::sui::SUI") { totalBalance } } }`);
-  const totalBalance=data.address?.balance?.totalBalance;
-  if(totalBalance===undefined||totalBalance===null)throw new Error('SUI balance unavailable');
-  out.textContent='';
-  addResult('suiResult','SUI bakiyesi',formatSuiBalance(totalBalance));
-  addResult('suiResult','Veri kaynağı','SUI Mainnet GraphQL');
- }catch(error){
-  showResult('suiResult','SUI bakiyesi alınamadı. RPC servisi geçici olarak yanıt vermiyor olabilir.');
- }
-});
-
-document.getElementById('tronLookup').addEventListener('click',async()=>{
- const address=document.getElementById('tronAddress').value.trim();
- const out=document.getElementById('tronResult');
- out.textContent='';
- if(!/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)){
-  showResult('tronResult','Geçerli bir TRON ana ağ adresi girin. Adres genellikle T ile başlar ve 34 karakterdir.');
-  return;
- }
- showResult('tronResult','TRON bakiyesi sorgulanıyor…');
- try{
-  const data=await fetchJSON(TRON_API+'/wallet/getaccount',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({address:address,visible:true})
-  });
-  if(!data.address)throw new Error('Hesap bulunamadı');
-  const trx=(Number(data.balance||0)/1e6).toFixed(6);
-  out.textContent='';
-  addResult('tronResult','TRX bakiyesi',trx+' TRX');
-  addResult('tronResult','Dondurulmuş kaynak',data.frozen?.length?'Mevcut':'Bilgi yok');
- }catch(error){
-  showResult('tronResult','TRON bakiyesi alınamadı. Adresi ve ağ servisini kontrol edin.');
- }
-});
-
-refresh();
-</script>
+<script src="/assets/web3-toolkit-1.js"></script>
 <script src="/language.js" defer></script>
 </body>
 </html>
