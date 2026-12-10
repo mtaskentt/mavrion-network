@@ -1,0 +1,13 @@
+name = "mavrion-core-sampler"
+main = "index.js"
+compatibility_date = "2026-12-10"
+workers_dev = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mavrion-core"
+database_id = "REPLACE_AFTER_D1_CREATION"
+migrations_dir = "../../migrations"
