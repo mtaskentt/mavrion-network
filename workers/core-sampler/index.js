@@ -171,7 +171,7 @@ export async function syncCoreIncidents(db, now = new Date()) {
   const statements = [];
   for (const entry of plan.upserts) {
     const item = entry.item;
-    const evidence = JSON.stringify(item.evidence).slice(0, 18000);
+    const evidence = JSON.stringify(item.evidence);
     statements.push(db.prepare(
       "INSERT INTO core_incidents (incident_key, incident_type, network_key, provider_key, severity, status, started_at, last_observed_at, resolved_at, sample_count, summary, evidence_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, NULL, ?, ?, ?, ?, ?) ON CONFLICT(incident_key) DO UPDATE SET severity = excluded.severity, status = 'ACTIVE', last_observed_at = excluded.last_observed_at, resolved_at = NULL, sample_count = excluded.sample_count, summary = excluded.summary, evidence_json = excluded.evidence_json, updated_at = excluded.updated_at"
     ).bind(entry.key, item.type, item.networkKey, item.providerKey, item.severity,
