@@ -256,6 +256,9 @@ if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
 if (!fs.existsSync(path.join(root, "scripts/core-history-test.mjs"))) {
   fail("CORE browser history behavior test script is missing");
 }
+if (!fs.existsSync(path.join(root, "migrations/0001_core_observations.sql")) || !fs.existsSync(path.join(root, "scripts/core-schema-test.py"))) {
+  fail("CORE history schema migration or integrity test is missing");
+}
 const coreDocPath = path.join(root, "docs/CORE-API.md");
 if (!fs.existsSync(coreDocPath)) {
   fail("CORE API documentation is missing");
