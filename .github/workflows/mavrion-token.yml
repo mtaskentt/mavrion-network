@@ -33,7 +33,9 @@ jobs:
           node-version: "20"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Compile contract
+      - name: Compile contract with Hardhat
         run: npm run compile
+      - name: Compile for TRON with TronBox
+        run: npm run tron-compile
       - name: Run contract tests
         run: npm test
