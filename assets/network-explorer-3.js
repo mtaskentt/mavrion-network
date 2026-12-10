@@ -277,6 +277,64 @@ block.textContent=result.block;
 time.textContent=result.time==="—"?"—":result.time+" ms";
 }
 
+
+const multiSourceIndexes={ethereum:0,base:3,arbitrum:4};
+const comparisonLabels={
+  AGREE:"KAYNAKLAR UYUMLU",
+  DIVERGENT:"KAYNAKLAR FARKLI",
+  INSUFFICIENT_SOURCES:"YETERSİZ KAYNAK"
+};
+function renderMultiSource(index,payload){
+  const root=document.getElementById("sources"+index);
+  if(!root)return;
+  root.replaceChildren();
+  const network=payload?.network;
+  const providers=Array.isArray(payload?.providers)?payload.providers:[];
+  if(!network||providers.length!==2){
+    root.textContent="Kaynak karşılaştırması doğrulanamadı.";
+    return;
+  }
+  const heading=document.createElement("strong");
+  heading.className="source-comparison-heading";
+  heading.textContent=comparisonLabels[network.comparison]||"DURUM BİLİNMİYOR";
+  root.appendChild(heading);
+  const delta=document.createElement("p");
+  delta.className="source-comparison-detail";
+  delta.textContent="Blok farkı: "+(network.blockDelta===null?"hesaplanamadı":network.blockDelta)+" · tolerans: "+network.maxBlockLag;
+  root.appendChild(delta);
+  providers.forEach(provider=>{
+    const line=document.createElement("p");
+    line.className="source-provider";
+    const block=provider.latestBlock===null?"blok alınamadı":("blok "+Number(provider.latestBlock).toLocaleString("en-US"));
+    line.textContent=provider.name+": "+(provider.status==="RESPONDED"?"YANIT VERDİ · "+block:"ERİŞİLEMİYOR · "+(provider.errorCode||"bilinmeyen hata"));
+    root.appendChild(line);
+  });
+  const note=document.createElement("p");
+  note.className="source-comparison-note";
+  note.textContent="Kaynakların blok yüksekliği uyumu; konsensüs, kesinleşme veya ağ güvenliği kanıtı değildir.";
+  root.appendChild(note);
+}
+async function loadMultiSourceComparisons(){
+  await Promise.all(Object.entries(multiSourceIndexes).map(async ([network,index])=>{
+    const root=document.getElementById("sources"+index);
+    if(root)root.textContent="İki RPC kaynağı karşılaştırılıyor...";
+    try{
+      const response=await fetch("/api/v1/core/multi-source?network="+encodeURIComponent(network),{
+        method:"GET",
+        headers:{accept:"application/json"},
+        credentials:"same-origin",
+        cache:"no-store"
+      });
+      if(!response.ok)throw new Error("comparison unavailable");
+      const payload=await response.json();
+      if(payload?.product!=="MAVRION CORE"||payload?.network?.key!==network)throw new Error("invalid comparison");
+      renderMultiSource(index,payload);
+    }catch{
+      if(root)root.textContent="Kaynak karşılaştırması şu anda alınamıyor; ana ağ taraması bundan bağımsızdır.";
+    }
+  }));
+}
+
 async function scanAll(){
 if(scanning)return;
 scanning=true;
@@ -307,7 +365,7 @@ status.textContent=online+"/"+networks.length+
 " ağ yanıt verdi · Ortalama: "+average+
 " · Son tarama: "+new Date().toLocaleTimeString();
 
-saveScanHistory(results);
+saveScanHistory(results);\nawait loadMultiSourceComparisons();
 } catch {
 status.textContent="Tarama tamamlanamadı. Lütfen yeniden deneyin.";
 } finally {
