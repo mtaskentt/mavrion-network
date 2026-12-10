@@ -42,9 +42,7 @@ async function checkNetwork(network) {
     try { payload = await response.json(); }
     catch { throw new Error("INVALID_API_RESPONSE"); }
     if (!response.ok || payload?.product !== "MAVRION CORE" ||
-        payload?.network?.key !== network.key) {
-      throw new Error("CORE_API_UNAVAILABLE");
-    }
+        payload?.network?.key !== network.key) throw new Error("CORE_API_UNAVAILABLE");
     const result = payload.network;
     if (result.status !== "RESPONDED" || result.latestBlock === null) {
       return { online: false, block: "Veri alınamadı", time: null };
@@ -70,29 +68,43 @@ function renderResult(index, result) {
     result.time === null ? "—" : result.time + " ms";
 }
 
+function updateSummary(results, completed) {
+  const online = results.filter(Boolean).filter(item => item.online);
+  const measured = online.filter(item => item.time !== null);
+  const average = measured.length
+    ? Math.round(measured.reduce((sum, item) => sum + item.time, 0) / measured.length)
+    : null;
+  const onlineElement = document.getElementById("onlineCount");
+  onlineElement.textContent = online.length + " / " + networks.length;
+  onlineElement.className = online.length === networks.length ? "good" : online.length === 0 && completed === networks.length ? "warn" : "";
+  document.getElementById("averageTime").textContent = average === null ? "—" : average + " ms";
+  if (completed === networks.length) {
+    document.getElementById("lastCheck").textContent = new Date().toLocaleTimeString("tr-TR");
+    statusElement.textContent = online.length + " ağ yanıt verdi; " +
+      (networks.length - online.length) + " ağdan geçerli yanıt alınamadı.";
+  } else {
+    statusElement.textContent = completed + "/" + networks.length +
+      " ağ kontrol edildi; " + online.length + " ağ yanıt verdi. Diğer sonuçlar bekleniyor…";
+  }
+}
+
 async function scanAll() {
   if (scanning) return;
   scanning = true;
   refreshButton.disabled = true;
   refreshButton.textContent = "Kontrol ediliyor…";
-  statusElement.textContent = "MAVRION CORE üzerinden ağ durumları kontrol ediliyor…";
+  statusElement.textContent = "MAVRION CORE ağları kontrol ediyor; sonuçlar geldikçe gösterilecek…";
+  const results = new Array(networks.length);
+  let completed = 0;
+  updateSummary(results, completed);
   try {
-    const results = await Promise.all(networks.map(checkNetwork));
-    results.forEach(renderResult);
-    const online = results.filter(item => item.online);
-    const measured = online.filter(item => item.time !== null);
-    const average = measured.length
-      ? Math.round(measured.reduce((sum, item) => sum + item.time, 0) / measured.length)
-      : null;
-    const onlineElement = document.getElementById("onlineCount");
-    onlineElement.textContent = online.length + " / " + networks.length;
-    onlineElement.className = online.length === networks.length ? "good" : online.length === 0 ? "warn" : "";
-    document.getElementById("averageTime").textContent = average === null ? "—" : average + " ms";
-    document.getElementById("lastCheck").textContent = new Date().toLocaleTimeString("tr-TR");
-    statusElement.textContent = online.length + " ağ yanıt verdi; " +
-      (networks.length - online.length) + " ağdan geçerli yanıt alınamadı.";
-  } catch {
-    statusElement.textContent = "Kontrol tamamlanamadı. Biraz sonra yeniden deneyin.";
+    await Promise.all(networks.map(async (network, index) => {
+      const result = await checkNetwork(network);
+      results[index] = result;
+      renderResult(index, result);
+      completed += 1;
+      updateSummary(results, completed);
+    }));
   } finally {
     scanning = false;
     refreshButton.disabled = false;
