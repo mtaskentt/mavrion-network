@@ -135,7 +135,7 @@ const chains=[
 {id:'arbitrum',name:'Arbitrum One',url:'https://arb1.arbitrum.io/rpc',symbol:'ETH'}
 ];
 
-const SUI_RPC='https://fullnode.mainnet.sui.io:443';
+const SUI_GRAPHQL='https://graphql.mainnet.sui.io/graphql';
 const TRON_API='https://api.trongrid.io';
 
 async function fetchJSON(url,options={},timeout=15000){
@@ -158,6 +158,25 @@ async function rpc(url,method,params=[]){
  });
  if(data.error)throw new Error(data.error.message||'RPC error');
  return data.result;
+}
+
+async function suiQuery(query){
+ const data=await fetchJSON(SUI_GRAPHQL,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({query})
+ });
+ if(data.errors?.length)throw new Error(data.errors[0].message||'SUI GraphQL error');
+ if(!data.data)throw new Error('SUI GraphQL returned no data');
+ return data.data;
+}
+
+function formatSuiBalance(raw){
+ const units=BigInt(raw);
+ const base=1000000000n;
+ const whole=units/base;
+ const fraction=(units%base).toString().padStart(9,'0').replace(/0+$/,'');
+ return whole.toString()+(fraction?'.'+fraction:'')+' SUI';
 }
 
 function setCard(id,value,status,ok=true,extra=''){
@@ -190,10 +209,12 @@ async function loadEvm(chain){
 
 async function loadSui(){
  try{
-  const checkpoint=await rpc(SUI_RPC,'suix_getLatestCheckpointSequenceNumber');
-  setCard('sui',Number(checkpoint).toLocaleString('en-US'),'Bağlandı · checkpoint',true,'SUI Mainnet');
+  const data=await suiQuery('{ checkpoint { sequenceNumber } }');
+  const checkpoint=data.checkpoint?.sequenceNumber;
+  if(checkpoint===undefined||checkpoint===null)throw new Error('Checkpoint unavailable');
+  setCard('sui',BigInt(checkpoint).toLocaleString('en-US'),'Bağlandı · checkpoint',true,'SUI Mainnet · GraphQL');
  }catch(error){
-  setCard('sui','Bağlantı yok','SUI verisi alınamadı',false);
+  setCard('sui','Bağlantı yok','SUI GraphQL verisi alınamadı',false);
  }
 }
 
@@ -274,11 +295,12 @@ document.getElementById('suiLookup').addEventListener('click',async()=>{
  }
  showResult('suiResult','SUI bakiyesi sorgulanıyor…');
  try{
-  const data=await rpc(SUI_RPC,'suix_getBalance',[address,'0x2::sui::SUI']);
-  const balance=Number(data.totalBalance)/1e9;
+  const data=await suiQuery(`{ address(address: "${address}") { balance(coinType: "0x2::sui::SUI") { totalBalance } } }`);
+  const totalBalance=data.address?.balance?.totalBalance;
+  if(totalBalance===undefined||totalBalance===null)throw new Error('SUI balance unavailable');
   out.textContent='';
-  addResult('suiResult','SUI bakiyesi',balance.toFixed(9)+' SUI');
-  addResult('suiResult','Coin sayısı',data.coinObjectCount);
+  addResult('suiResult','SUI bakiyesi',formatSuiBalance(totalBalance));
+  addResult('suiResult','Veri kaynağı','SUI Mainnet GraphQL');
  }catch(error){
   showResult('suiResult','SUI bakiyesi alınamadı. RPC servisi geçici olarak yanıt vermiyor olabilir.');
  }
