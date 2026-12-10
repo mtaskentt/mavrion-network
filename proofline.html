@@ -149,8 +149,8 @@ async function verify(){
   const outcomes=await Promise.allSettled([inspectProvider(network.a,network.chainId),inspectProvider(network.b,network.chainId)]);
   const a=outcomes[0].status==="fulfilled"?outcomes[0].value:null;
   const b=outcomes[1].status==="fulfilled"?outcomes[1].value:null;
-  if(!a)setProvider("providerA",network.a,null,"FAILED");
-  if(!b)setProvider("providerB",network.b,null,"FAILED");
+  if(a)setProvider("providerA",a,null,"RESPONDED");else setProvider("providerA",network.a,null,"FAILED");
+  if(b)setProvider("providerB",b,null,"RESPONDED");else setProvider("providerB",network.b,null,"FAILED");
   if(!a||!b){
    const reasons=outcomes.map((x,i)=>x.status==="rejected"?(i===0?network.a.name:network.b.name)+": "+x.reason.message:null).filter(Boolean).join(" · ");
    setVerdict("warn","INCOMPLETE EVIDENCE","At least one provider did not return a valid response. "+reasons,null,null,"Not comparable");
@@ -168,10 +168,14 @@ async function verify(){
    return;
   }
   const hashA=hashes[0].value.hash,hashB=hashes[1].value.hash;
-  setProvider("providerA",a,hashA,"RESPONDED");setProvider("providerB",b,hashB,"RESPONDED");
-  if(hashA===hashB){
-   setVerdict("good","PROVIDER AGREEMENT","Both providers returned the same block hash at the shared height. This is a point-in-time consistency check, not a security guarantee.",shared.toString(),diff.toString(),"MATCH");
+  setProvider("providerA",{...a,ms:a.ms+hashes[0].value.ms},hashA,"RESPONDED");
+  setProvider("providerB",{...b,ms:b.ms+hashes[1].value.ms},hashB,"RESPONDED");
+  if(hashA===hashB&&diff<=3n){
+   setVerdict("good","PROVIDER AGREEMENT","Both providers returned the same block hash at the shared height and their latest heights are close. This is a point-in-time consistency check, not a security guarantee.",shared.toString(),diff.toString(),"MATCH");
    $("status").textContent="Verification completed. Evidence is shown below.";
+  }else if(hashA===hashB){
+   setVerdict("warn","AGREEMENT WITH HEIGHT GAP","The shared-height hash matches, but the latest provider heights differ materially. One endpoint may be lagging; inspect the height difference before relying on fresh data.",shared.toString(),diff.toString(),"MATCH AT SHARED HEIGHT");
+   $("status").textContent="Provider data matches at a shared height, but a freshness gap was detected.";
   }else{
    setVerdict("bad","PROVIDER DISAGREEMENT","The providers returned different block hashes for the same block height. Treat this result as unresolved until independently investigated.",shared.toString(),diff.toString(),"MISMATCH");
    $("status").textContent="Warning: provider disagreement detected. Do not infer the cause from this check alone.";
