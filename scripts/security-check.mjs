@@ -152,9 +152,9 @@ if (fs.existsSync(sitemapPath)) {
   fail("sitemap.xml is missing");
 }
 
-const riskPage = fs.existsSync(path.join(root, "assets/risk-intelligence-2.js"))
-  ? fs.readFileSync(path.join(root, "assets/risk-intelligence-2.js"), "utf8")
-  : "";
+const riskPage = ["assets/risk-intelligence-1.js", "assets/risk-intelligence-2.js"]
+  .map(file => fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file), "utf8") : "")
+  .join("\\n");
 if (!riskPage.includes("function safeMarketPairUrl") || !riskPage.includes("safeMarketPairUrl(pair.url)")) {
   fail("Risk Intelligence must validate third-party market URLs before rendering links");
 }
