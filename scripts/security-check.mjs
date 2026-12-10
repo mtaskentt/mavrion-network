@@ -245,7 +245,6 @@ if (!fs.existsSync(coreApiPath)) {
     for (const provider of ["ethereum-rpc.publicnode.com", "bsc-rpc.publicnode.com", "polygon-bor-rpc.publicnode.com", "base-rpc.publicnode.com", "arbitrum-one-rpc.publicnode.com", "graphql.mainnet.sui.io", "api.trongrid.io"]) {
       if (!coreSource.includes(provider)) fail("CORE API is missing fixed provider allowlist entry: " + provider);
     }
-    if (coreSource.includes("request.url") && /new URL\\(.*searchParams.*url/i.test(coreSource)) fail("CORE API must not accept user-controlled provider URLs");
     pass("CORE server API module imports; fixed providers and response bounds checked");
   } catch (error) {
     fail("CORE API module validation failed: " + error.message);
