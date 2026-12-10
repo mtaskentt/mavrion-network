@@ -1,6 +1,6 @@
 # MAVRION NETWORK — Product & Technical Architecture
 
-**Status:** Architecture proposal, not yet implemented.  
+**Status:** Architecture baseline documented; PROOFLINE browser MVP implemented in a separate feature branch and pending validation/deployment.  
 **Principle:** Read-only by default, evidence before claims, no custody of user funds.
 
 ## Product direction
@@ -12,7 +12,7 @@ MAVRION should evolve from a collection of public-data pages into a multi-chain 
 1. **MAVRION CORE** — operational command center for chain/provider health, latency, data freshness and incidents.
 2. **MAVRION SENTINEL** — evidence-based token and contract risk screening. Every finding carries its source, timestamp, coverage and limitations.
 3. **MAVRION ATLAS** — read-only wallet and portfolio intelligence with clear chain identification and valuation confidence.
-4. **MAVRION PROOFLINE** *(proposed differentiator)* — cross-provider verification: compare independent RPC/data sources, record disagreements and freshness, and show a confidence/evidence trail instead of a single unqualified green status.
+4. **MAVRION PROOFLINE** — cross-provider verification MVP compares chain identity, latest heights and block hashes at a shared height across independent EVM RPC endpoints. The current browser prototype is read-only and point-in-time; persistent evidence history and scheduled checks remain future work.
 
 ## Target architecture
 
