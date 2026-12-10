@@ -32,3 +32,5 @@ jobs:
         run: python3 scripts/core-schema-test.py
       - name: Run CORE incident derivation tests
         run: node scripts/core-incident-test.mjs
+      - name: Run CORE scheduled sampler tests
+        run: node scripts/core-sampler-test.mjs
