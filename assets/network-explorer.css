@@ -136,3 +136,11 @@ font-size:12px;
 .history-list time{color:#91a9c8}
 
 .incident-list{list-style:none;padding:0;margin:12px 0 0}.incident-list li{padding:13px 0;border-top:1px solid #203451}.incident-list strong{color:#ffbf78;font-size:13px}.incident-list .sub{margin:6px 0 0;font-size:12px}
+
+.server-history-card{margin-top:16px;padding:14px;border:1px solid #203451;border-radius:10px;background:#08111f}
+.server-history-title{display:flex;justify-content:space-between;gap:12px;color:#edf4ff;font-size:13px}
+.server-history-title span,.server-history-detail{color:#91a9c8}
+.server-history-chart{display:block;width:100%;height:auto;margin-top:10px;overflow:visible}
+.history-bar.responded{fill:#38a8ff}
+.history-bar.unavailable{fill:#a64d5b}
+.server-history-detail{font-size:12px;margin:8px 0 0}
