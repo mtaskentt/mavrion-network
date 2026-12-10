@@ -47,7 +47,7 @@ function json(data, status = 200) {
 
 async function readBody(response) {
   const length = response.headers.get("content-length");
-  if (length !== null && (!/^\\d+$/.test(length) || Number(length) > MAX_BYTES)) {
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_BYTES)) {
     await response.body?.cancel();
     throw new Error("Response too large");
   }
