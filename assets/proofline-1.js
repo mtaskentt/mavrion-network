@@ -51,61 +51,59 @@ function setVerdict(kind,title,summary,shared,diff,agreement){
 async function verify(){
  if(busy)return;
  busy=true;$("run").disabled=true;$("run").textContent="VERIFYING…";
- const network=NETWORKS[$("network").value];
+ const networkKey=$("network").value;
+ const network=NETWORKS[networkKey];
  $("providerAName").textContent=network.a.name;$("providerBName").textContent=network.b.name;
- setVerdict("","Collecting evidence","Querying both public providers. This can take several seconds.",null,null,null);
- $("status").textContent="Checking chain identity and latest block heights…";
+ setVerdict("","Collecting evidence","MAVRION API is querying both independent providers.",null,null,null);
+ $("status").textContent="Requesting server-side provider comparison…";
  try{
-  const outcomes=await Promise.allSettled([inspectProvider(network.a,network.chainId),inspectProvider(network.b,network.chainId)]);
-  const a=outcomes[0].status==="fulfilled"?outcomes[0].value:null;
-  const b=outcomes[1].status==="fulfilled"?outcomes[1].value:null;
-  if(a)setProvider("providerA",a,null,"RESPONDED");else setProvider("providerA",network.a,null,"FAILED");
-  if(b)setProvider("providerB",b,null,"RESPONDED");else setProvider("providerB",network.b,null,"FAILED");
-  if(!a||!b){
-   const reasons=outcomes.map((x,i)=>x.status==="rejected"?(i===0?network.a.name:network.b.name)+": "+x.reason.message:null).filter(Boolean).join(" · ");
-   setVerdict("warn","INCOMPLETE EVIDENCE","At least one provider did not return a valid response. "+reasons,null,null,"Not comparable");
-   $("status").textContent="Provider comparison incomplete. Retry later or inspect the provider status.";
-   return;
-  }
-  const shared=a.block<b.block?a.block:b.block;
-  const diff=a.block>b.block?a.block-b.block:b.block-a.block;
-  const hashes=await Promise.allSettled([readHash(network.a,shared),readHash(network.b,shared)]);
-  if(hashes[0].status==="rejected"||hashes[1].status==="rejected"){
-   setProvider("providerA",a,null,hashes[0].status==="fulfilled"?"RESPONDED":"FAILED");
-   setProvider("providerB",b,null,hashes[1].status==="fulfilled"?"RESPONDED":"FAILED");
-   setVerdict("warn","INCOMPLETE EVIDENCE","Both providers returned chain identity and height, but the shared-height block hash could not be read from both endpoints.",shared.toString(),diff.toString(),"Not verified");
-   $("status").textContent="Shared block comparison could not be completed.";
-   return;
-  }
-  const hashA=hashes[0].value.hash,hashB=hashes[1].value.hash;
-  setProvider("providerA",{...a,ms:a.ms+hashes[0].value.ms},hashA,"RESPONDED");
-  setProvider("providerB",{...b,ms:b.ms+hashes[1].value.ms},hashB,"RESPONDED");
-  if(hashA===hashB&&diff<=3n){
-   setVerdict("good","PROVIDER AGREEMENT","Both providers returned the same block hash at the shared height and their latest heights are close. This is a point-in-time consistency check, not a security guarantee.",shared.toString(),diff.toString(),"MATCH");
-   $("status").textContent="Verification completed. Evidence is shown below.";
-  }else if(hashA===hashB){
-   setVerdict("warn","AGREEMENT WITH HEIGHT GAP","The shared-height hash matches, but the latest provider heights differ materially. One endpoint may be lagging; inspect the height difference before relying on fresh data.",shared.toString(),diff.toString(),"MATCH AT SHARED HEIGHT");
-   $("status").textContent="Provider data matches at a shared height, but a freshness gap was detected.";
-  }else{
-   setVerdict("bad","PROVIDER DISAGREEMENT","The providers returned different block hashes for the same block height. Treat this result as unresolved until independently investigated.",shared.toString(),diff.toString(),"MISMATCH");
-   $("status").textContent="Warning: provider disagreement detected. Do not infer the cause from this check alone.";
-  }
-  const outcome=hashA===hashB?(diff<=3n?"AGREEMENT":"AGREEMENT_WITH_HEIGHT_GAP"):"DISAGREEMENT";
-  await createEvidenceReceipt({
-   networkKey:$("network").value,
-   networkName:network.name,
-   expectedChainId:network.chainId,
-   sharedBlockHeight:shared.toString(),
-   latestHeightDifference:diff.toString(),
-   outcome,
-   providers:[
-    {name:a.name,url:a.url,chainId:a.chainId,latestBlock:a.block.toString(),responseTimeMs:a.ms+hashes[0].value.ms,sharedBlockHash:hashA},
-    {name:b.name,url:b.url,chainId:b.chainId,latestBlock:b.block.toString(),responseTimeMs:b.ms+hashes[1].value.ms,sharedBlockHash:hashB}
-   ]
+  const response=await fetch("/api/v1/proofline/verify?network="+encodeURIComponent(networkKey),{
+   method:"GET",headers:{"Accept":"application/json"},credentials:"same-origin",cache:"no-store"
   });
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.error||"Verification API unavailable (HTTP "+response.status+")");
+  const providers=Array.isArray(payload.providers)?payload.providers:[];
+  const a=providers[0]||{},b=providers[1]||{};
+  const mapProvider=p=>({
+   name:p.name,chainId:p.chainId||"—",block:p.latestBlock===null?undefined:p.latestBlock,
+   ms:p.responseTimeMs===null?undefined:p.responseTimeMs
+  });
+  const pa=mapProvider(a),pb=mapProvider(b);
+  setProvider("providerA",pa,a.sharedBlockHash,a.status||"FAILED");
+  setProvider("providerB",pb,b.sharedBlockHash,b.status||"FAILED");
+  const shared=payload.sharedBlockHeight??null;
+  const diff=payload.latestHeightDifference??null;
+  if(payload.outcome==="AGREEMENT"){
+   setVerdict("good","PROVIDER AGREEMENT","Both providers returned the same block hash at the shared height. This is a point-in-time consistency check, not a security guarantee.",shared,diff,"MATCH");
+   $("status").textContent="Server-side verification completed.";
+  }else if(payload.outcome==="AGREEMENT_WITH_HEIGHT_GAP"){
+   setVerdict("warn","AGREEMENT WITH HEIGHT GAP","The shared-height hash matches, but provider freshness differs materially. Inspect the height gap before relying on current data.",shared,diff,"MATCH AT SHARED HEIGHT");
+   $("status").textContent="Matching block evidence found, with a provider height gap.";
+  }else if(payload.outcome==="DISAGREEMENT"){
+   setVerdict("bad","PROVIDER DISAGREEMENT","The providers returned different block hashes for the same height. Treat this as unresolved evidence and investigate independently.",shared,diff,"MISMATCH");
+   $("status").textContent="Warning: independent providers disagree.";
+  }else{
+   setVerdict("warn","INCOMPLETE EVIDENCE","The API could not collect complete evidence from both providers. No safety conclusion can be drawn.",shared,diff,"Not verified");
+   $("status").textContent="Provider comparison incomplete. Retry later.";
+  }
+  if(providers.length===2&&providers.every(p=>typeof p.sharedBlockHash==="string")){
+   await createEvidenceReceipt({
+    networkKey,networkName:network.name,expectedChainId:network.chainId,
+    sharedBlockHeight:String(shared),latestHeightDifference:String(diff),
+    outcome:payload.outcome,
+    providers:providers.map(p=>({
+     name:p.name,url:network[p.name===network.a.name?"a":"b"].url,
+     chainId:p.chainId,latestBlock:p.latestBlock,
+     responseTimeMs:p.responseTimeMs,sharedBlockHash:p.sharedBlockHash
+    }))
+   });
+  }else{
+   $("evidenceStatus").textContent="A complete provider comparison is required before an evidence receipt can be created.";
+   $("downloadEvidence").disabled=true;
+  }
  }catch(error){
   setVerdict("warn","VERIFICATION ERROR",error.message,null,null,"Not verified");
-  $("status").textContent="Verification failed. No safety conclusion can be drawn.";
+  $("status").textContent="Server-side verification failed. No safety conclusion can be drawn.";
  }finally{
   busy=false;$("run").disabled=false;$("run").textContent="VERIFY PROVIDERS";
  }
