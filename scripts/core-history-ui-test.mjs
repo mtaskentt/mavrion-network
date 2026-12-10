@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const html = fs.readFileSync("network-explorer.html", "utf8");
+const html = fs.readFileSync("archive/apps/network-explorer.html", "utf8");
 const script = fs.readFileSync("assets/network-explorer-3.js", "utf8");
 const css = fs.readFileSync("assets/network-explorer.css", "utf8");
 
