@@ -6,6 +6,7 @@ const NETWORKS={
 };
 const $=id=>document.getElementById(id);
 let busy=false;
+let lastEvidence=null;
 async function rpc(url,method,params=[],timeoutMs=10000){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeoutMs);
@@ -89,6 +90,19 @@ async function verify(){
    setVerdict("bad","PROVIDER DISAGREEMENT","The providers returned different block hashes for the same block height. Treat this result as unresolved until independently investigated.",shared.toString(),diff.toString(),"MISMATCH");
    $("status").textContent="Warning: provider disagreement detected. Do not infer the cause from this check alone.";
   }
+  const outcome=hashA===hashB?(diff<=3n?"AGREEMENT":"AGREEMENT_WITH_HEIGHT_GAP"):"DISAGREEMENT";
+  await createEvidenceReceipt({
+   networkKey:$("network").value,
+   networkName:network.name,
+   expectedChainId:network.chainId,
+   sharedBlockHeight:shared.toString(),
+   latestHeightDifference:diff.toString(),
+   outcome,
+   providers:[
+    {name:a.name,url:a.url,chainId:a.chainId,latestBlock:a.block.toString(),responseTimeMs:a.ms+hashes[0].value.ms,sharedBlockHash:hashA},
+    {name:b.name,url:b.url,chainId:b.chainId,latestBlock:b.block.toString(),responseTimeMs:b.ms+hashes[1].value.ms,sharedBlockHash:hashB}
+   ]
+  });
  }catch(error){
   setVerdict("warn","VERIFICATION ERROR",error.message,null,null,"Not verified");
   $("status").textContent="Verification failed. No safety conclusion can be drawn.";
@@ -100,3 +114,56 @@ $("run").addEventListener("click",verify);
 $("network").addEventListener("change",()=>{
  const n=NETWORKS[$("network").value];$("providerAName").textContent=n.a.name;$("providerBName").textContent=n.b.name;
 });
+
+async function createEvidenceReceipt(data){
+ const receipt={
+  schemaVersion:"1.0",
+  product:"MAVRION PROOFLINE",
+  verification:{
+   timestamp:new Date().toISOString(),
+   networkKey:data.networkKey,
+   networkName:data.networkName,
+   expectedChainId:data.expectedChainId,
+   sharedBlockHeight:data.sharedBlockHeight,
+   latestHeightDifference:data.latestHeightDifference,
+   outcome:data.outcome,
+   blockHashesMatch:data.providers[0].sharedBlockHash===data.providers[1].sharedBlockHash
+  },
+  providers:data.providers,
+  limitations:[
+   "This is a point-in-time comparison of public RPC responses.",
+   "Provider agreement is not proof of blockchain, token, smart-contract or provider safety.",
+   "A disagreement does not by itself prove an attack; investigate independently."
+  ]
+ };
+ try{
+  if(window.crypto?.subtle){
+   const bytes=await window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(receipt)));
+   receipt.evidenceFingerprint="sha256:"+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");
+  }else receipt.evidenceFingerprint="unavailable";
+ }catch(error){receipt.evidenceFingerprint="unavailable";}
+ lastEvidence=receipt;
+ $("verifiedAt").textContent=new Date(receipt.verification.timestamp).toLocaleString();
+ $("evidenceHash").textContent=receipt.evidenceFingerprint;
+ $("evidenceStatus").textContent="Evidence receipt generated. A local copy is available for download.";
+ $("downloadEvidence").disabled=false;
+ let count=0;
+ try{
+  const history=JSON.parse(localStorage.getItem("mavrion-proofline-receipts")||"[]");
+  const next=[receipt,...(Array.isArray(history)?history:[])].slice(0,10);
+  localStorage.setItem("mavrion-proofline-receipts",JSON.stringify(next));
+  count=next.length;
+ }catch(error){count=0;}
+ $("receiptCount").textContent=count?String(count):"Not saved";
+}
+function downloadEvidence(){
+ if(!lastEvidence)return;
+ const blob=new Blob([JSON.stringify(lastEvidence,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="mavrion-proofline-"+lastEvidence.verification.networkKey+"-"+lastEvidence.verification.timestamp.replace(/[:.]/g,"-")+".json";
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("downloadEvidence").addEventListener("click",downloadEvidence);
