@@ -79,7 +79,7 @@
 <h2>How to interpret this result</h2>
 <p class="note"><strong>Agreement</strong> means both providers returned the same chain ID and the same block hash at a common block height during this check. It is evidence of provider consistency at that moment, not proof that the blockchain, either provider, a token or a smart contract is safe.</p>
 <p class="note"><strong>Disagreement</strong> means the providers returned different hashes for the same height, or an unexpected chain identity. It may indicate lag, a reorganization, provider error or a deeper issue; it is not by itself proof of an attack.</p>
-<p class="note">PROOFLINE currently checks public endpoints directly from your browser. Providers may rate-limit requests or block browser-origin traffic. No wallet connection, private key, recovery phrase, signature or transaction is requested.</p>
+<p class="note">PROOFLINE sends a same-origin request to the MAVRION server API, which queries a fixed allowlist of public RPC providers. Provider availability and public endpoint policies may vary. No wallet connection, private key, recovery phrase, signature or transaction is requested.</p>
 </section>
 </main>
 <footer>MAVRION PROOFLINE · EVIDENCE BEFORE CLAIMS</footer>

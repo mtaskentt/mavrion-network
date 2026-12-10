@@ -177,6 +177,8 @@ if (!riskPage.includes("MIN_COVERAGE")) {
 }
 
 
+const prooflineHtml = fs.existsSync(path.join(root, "proofline.html")) ? fs.readFileSync(path.join(root, "proofline.html"), "utf8") : "";
+if (/checks public endpoints directly from your browser/i.test(prooflineHtml)) fail("PROOFLINE page must describe server-side API verification, not browser-side RPC calls");
 const prooflineScript = fs.existsSync(path.join(root, "assets/proofline-1.js"))
   ? fs.readFileSync(path.join(root, "assets/proofline-1.js"), "utf8")
   : "";

@@ -1,6 +1,6 @@
 # MAVRION NETWORK — Product & Technical Architecture
 
-**Status:** Architecture baseline documented in main. PROOFLINE browser MVP is merged, including point-in-time multi-provider checks and downloadable local JSON evidence receipts. Static CI checks pass; browser-level runtime, RPC/CORS and Cloudflare production verification remain open release gates.  
+**Status:** PROOFLINE now routes provider verification through a same-origin Cloudflare Pages Function API. Pull-request CI includes static checks and deterministic API behavior tests. Production rate limiting, durable evidence history, browser end-to-end validation and monitoring remain release gates.  
 **Principle:** Read-only by default, evidence before claims, no custody of user funds.
 
 ## Product direction
@@ -12,7 +12,7 @@ MAVRION should evolve from a collection of public-data pages into a multi-chain 
 1. **MAVRION CORE** — operational command center for chain/provider health, latency, data freshness and incidents.
 2. **MAVRION SENTINEL** — evidence-based token and contract risk screening. Every finding carries its source, timestamp, coverage and limitations.
 3. **MAVRION ATLAS** — read-only wallet and portfolio intelligence with clear chain identification and valuation confidence.
-4. **MAVRION PROOFLINE** — cross-provider verification MVP compares chain identity, latest heights and block hashes at a shared height across independent EVM RPC endpoints. The current browser implementation is read-only and point-in-time. It can export JSON evidence with a SHA-256 content fingerprint and retain up to ten receipts locally in the visitor's browser. This fingerprint is not a provider signature or external notarization; server-side history and scheduled checks remain future work.
+4. **MAVRION PROOFLINE** — same-origin server API compares chain identity, latest heights and block hashes at a shared height across allowlisted EVM RPC endpoints. The browser remains read-only and can export JSON evidence with a SHA-256 content fingerprint and retain up to ten receipts locally. This fingerprint is not a provider signature or external notarization; server-side history and scheduled checks remain future work.
 
 ## Target architecture
 
@@ -57,9 +57,9 @@ Optional persistence (planned)
 
 ### Gate B — API boundary
 
-- Move provider fan-out behind a versioned Worker API only when there is a clear need.
+- Keep provider fan-out behind the versioned same-origin Pages Function API; do not expose arbitrary RPC URL forwarding.
 - Validate chain IDs, addresses, query lengths and allowed operations server-side.
-- Apply per-IP and per-account rate limits, bounded timeouts, response-size limits and caching.
+- Configure and verify Cloudflare rate limits before public customer access; add per-account quotas after authentication. Keep bounded timeouts, response-size limits and caching.
 - Keep provider secrets in server-side secret storage; never in HTML or public JavaScript.
 - Use strict CORS allowlists and structured error responses.
 
@@ -91,5 +91,5 @@ Do not build paid tiers before usage proves which workflows users repeatedly nee
 1. **Security baseline:** automated static checks, CSP/provider alignment, XSS review and CI gate.
 2. **Runtime validation:** browser tests on desktop/mobile, live RPC checks, failure-state tests and accessibility.
 3. **Data layer:** common provider adapters, typed response schemas, caching and observability.
-4. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate browser CORS, provider availability and mobile downloads before public launch.
+4. **Proofline MVP:** same-origin API comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Add deterministic API behavior tests; validate live HTTP behavior, rate limits, provider availability and mobile downloads before public launch.
 5. **Commercial MVP:** saved monitors, alerts and customer workspaces; validate willingness to pay before expanding.
