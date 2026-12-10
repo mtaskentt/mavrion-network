@@ -26,3 +26,5 @@ jobs:
         run: node scripts/proofline-api-test.mjs
       - name: Run CORE API behavior tests
         run: node scripts/core-api-test.mjs
+      - name: Run CORE browser history behavior tests
+        run: node scripts/core-history-test.mjs
