@@ -256,6 +256,16 @@ if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
 if (!fs.existsSync(path.join(root, "scripts/core-history-test.mjs"))) {
   fail("CORE browser history behavior test script is missing");
 }
+const evidenceQualityPath = path.join(root, "functions/lib/core/evidence-quality.js");
+if (!fs.existsSync(evidenceQualityPath)) {
+  fail("CORE explainable evidence-quality engine is missing");
+} else {
+  const qualitySource = fs.readFileSync(evidenceQualityPath, "utf8");
+  for (const marker of ["freshness", "availability", "cadenceCoverage", "INSUFFICIENT_DATA", "not a blockchain safety"]) {
+    if (!qualitySource.toLowerCase().includes(marker.toLowerCase())) fail("CORE evidence-quality engine is missing: " + marker);
+  }
+  pass("CORE evidence-quality scoring and insufficient-data handling checked");
+}
 const historyApiPath = path.join(root, "functions/api/v1/core/history.js");
 const historyApiTestPath = path.join(root, "scripts/core-history-api-test.mjs");
 const historyApiDocPath = path.join(root, "docs/CORE-HISTORY-API.md");
@@ -265,7 +275,7 @@ if (![historyApiPath, historyApiTestPath, historyApiDocPath].every(file => fs.ex
   const historySource = fs.readFileSync(historyApiPath, "utf8");
   const historyModule = await import("data:text/javascript;base64," + Buffer.from(historySource).toString("base64"));
   if (typeof historyModule.onRequestGet !== "function") fail("CORE history API must export onRequestGet");
-  for (const marker of ["context.env?.DB", "MAX_ROWS", "ORDER BY observed_at DESC", "Cross-origin requests are not allowed"]) {
+  for (const marker of ["context.env?.DB", "MAX_ROWS", "ORDER BY observed_at DESC", "Cross-origin requests are not allowed", "assessEvidenceQuality", "evidenceQuality"]) {
     if (!historySource.includes(marker)) fail("CORE history API is missing safety marker: " + marker);
   }
   pass("CORE historical read API and bounded D1 query release gates checked");
