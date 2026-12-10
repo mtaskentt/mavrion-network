@@ -1,0 +1,138 @@
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+
+const root = process.cwd();
+const requiredPages = [
+  "index.html",
+  "dashboard.html",
+  "web3-toolkit.html",
+  "token-intelligence.html",
+  "wallet-tools.html",
+  "network-explorer.html",
+  "risk-intelligence.html"
+];
+const requiredOrigins = [
+  "https://ethereum-rpc.publicnode.com",
+  "https://bsc-rpc.publicnode.com",
+  "https://polygon-bor-rpc.publicnode.com",
+  "https://base-rpc.publicnode.com",
+  "https://arbitrum-one-rpc.publicnode.com",
+  "https://mainnet.base.org",
+  "https://arb1.arbitrum.io",
+  "https://graphql.mainnet.sui.io",
+  "https://api.trongrid.io",
+  "https://api.dexscreener.com",
+  "https://api.gopluslabs.io",
+  "https://api.coinpaprika.com"
+];
+const forbiddenWalletMethods = [
+  "eth_sendTransaction",
+  "eth_signTransaction",
+  "personal_sign",
+  "eth_signTypedData",
+  "eth_signTypedData_v4",
+  "wallet_sendCalls"
+];
+const failures = [];
+const pass = (message) => console.log("PASS " + message);
+const fail = (message) => failures.push(message);
+
+for (const file of requiredPages) {
+  const fullPath = path.join(root, file);
+  if (!fs.existsSync(fullPath)) {
+    fail(file + " is missing");
+    continue;
+  }
+  const html = fs.readFileSync(fullPath, "utf8");
+  if (!/<link[^>]+rel=["']canonical["'][^>]*>/i.test(html)) {
+    fail(file + " has no canonical URL");
+  }
+  if (!/<meta[^>]+name=["']description["'][^>]*>/i.test(html)) {
+    fail(file + " has no meta description");
+  }
+
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const attrs = match[1] || "";
+    const source = match[2] || "";
+    if (/\bsrc\s*=/i.test(attrs) || /application\/ld\+json/i.test(attrs)) continue;
+    try {
+      new vm.Script(source, { filename: file + ":inline-script" });
+    } catch (error) {
+      fail(file + " inline JavaScript syntax error: " + error.message);
+    }
+  }
+
+  if (/<script\b[^>]*\bsrc=["']https?:\/\//i.test(html)) {
+    fail(file + " loads a remote script without a local integrity boundary");
+  }
+  if (/\b(?:eval\s*\(|new\s+Function\s*\()/i.test(html)) {
+    fail(file + " contains eval or dynamic Function construction");
+  }
+  for (const method of forbiddenWalletMethods) {
+    if (html.includes(method)) fail(file + " contains prohibited wallet method " + method);
+  }
+  pass(file + " exists; metadata and inline scripts checked");
+}
+
+const headersPath = path.join(root, "_headers");
+if (!fs.existsSync(headersPath)) {
+  fail("_headers is missing");
+} else {
+  const headers = fs.readFileSync(headersPath, "utf8");
+  const cspLine = headers.split("\n").find(line => /Content-Security-Policy:/i.test(line));
+  if (!cspLine) {
+    fail("Content-Security-Policy header is missing");
+  } else {
+    const csp = cspLine.toLowerCase();
+    for (const directive of ["default-src", "object-src 'none'", "base-uri", "frame-ancestors 'none'", "form-action"]) {
+      if (!csp.includes(directive)) fail("CSP is missing directive: " + directive);
+    }
+    for (const origin of requiredOrigins) {
+      if (!cspLine.includes(origin)) fail("CSP connect-src is missing required origin: " + origin);
+    }
+    pass("CSP directives and known blockchain/data provider origins checked");
+  }
+  for (const header of ["X-Content-Type-Options: nosniff", "X-Frame-Options: DENY", "Referrer-Policy: strict-origin-when-cross-origin"]) {
+    if (!headers.includes(header)) fail("Security header missing: " + header);
+  }
+}
+
+const sitemapPath = path.join(root, "sitemap.xml");
+if (fs.existsSync(sitemapPath)) {
+  const sitemap = fs.readFileSync(sitemapPath, "utf8");
+  for (const url of [
+    "https://mavrion-network.pages.dev/",
+    "https://mavrion-network.pages.dev/dashboard",
+    "https://mavrion-network.pages.dev/web3-toolkit",
+    "https://mavrion-network.pages.dev/token-intelligence",
+    "https://mavrion-network.pages.dev/wallet-tools",
+    "https://mavrion-network.pages.dev/network-explorer",
+    "https://mavrion-network.pages.dev/risk-intelligence"
+  ]) {
+    if (!sitemap.includes("<loc>" + url + "</loc>")) fail("Sitemap is missing " + url);
+  }
+  pass("Sitemap includes all seven canonical routes");
+} else {
+  fail("sitemap.xml is missing");
+}
+
+const riskPage = fs.existsSync(path.join(root, "risk-intelligence.html"))
+  ? fs.readFileSync(path.join(root, "risk-intelligence.html"), "utf8")
+  : "";
+if (!riskPage.includes("function safeMarketPairUrl") || !riskPage.includes("safeMarketPairUrl(pair.url)")) {
+  fail("Risk Intelligence must validate third-party market URLs before rendering links");
+}
+if (!riskPage.includes("function validAddress")) {
+  fail("Risk Intelligence contract address validation is missing");
+}
+if (!riskPage.includes("MIN_COVERAGE")) {
+  fail("Risk Intelligence must keep its minimum evidence threshold");
+}
+
+if (failures.length) {
+  console.error("\nSECURITY CHECK FAILED");
+  for (const failure of failures) console.error("FAIL " + failure);
+  process.exit(1);
+}
+console.log("\nAll MAVRION static security checks passed.");
