@@ -20,3 +20,13 @@
 3. Deploy the Pages Functions change.
 4. Verify an unauthenticated read returns HTTP 503 before binding and a bounded response after real scheduled observations have been persisted.
 5. Add tenant isolation and authentication before exposing customer-specific data or billing features. This endpoint is an internal public aggregate prototype, not a paid customer API.
+
+
+## Evidence Quality (v1)
+
+The historical endpoint also returns a per-network `evidenceQuality` summary. Its transparent 0–100 indicator combines:
+- **Freshness (35%)** — how recently the latest persisted observation was recorded; freshness begins to decay after five minutes and reaches zero after one hour.
+- **Observed endpoint availability (35%)** — responded samples divided by all samples in the requested window.
+- **Sampling coverage (30%)** — observed sample count against the five-minute schedule's expected count for the requested window.
+
+A network with no timestamped observations returns `score: null` and `INSUFFICIENT_DATA`, never a fabricated zero or green status. Provider count is exposed separately and is not treated as independent consensus. This indicator measures the quality of MAVRION's collected evidence only; it is not a chain-security, decentralization, finality or investment score. The current sampler uses a single configured provider per network, so provider diversity is not yet established.
