@@ -1,32 +1,33 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://mtaskentt.github.io/mavrion-network/</loc>
+    <loc>https://mavrion-network.pages.dev/</loc>
   </url>
 
   <url>
-    <loc>https://mtaskentt.github.io/mavrion-network/dashboard.html</loc>
+    <loc>https://mavrion-network.pages.dev/dashboard.html</loc>
   </url>
 
   <url>
-    <loc>https://mtaskentt.github.io/mavrion-network/web3-toolkit.html</loc>
+    <loc>https://mavrion-network.pages.dev/web3-toolkit.html</loc>
   </url>
 
   <url>
-    <loc>https://mtaskentt.github.io/mavrion-network/token-intelligence.html</loc>
+    <loc>https://mavrion-network.pages.dev/token-intelligence.html</loc>
   </url>
 
   <url>
-    <loc>https://mtaskentt.github.io/mavrion-network/wallet-tools.html</loc>
+    <loc>https://mavrion-network.pages.dev/wallet-tools.html</loc>
   </url>
 
   <url>
-    <loc>https://mtaskentt.github.io/mavrion-network/network-explorer.html</loc>
+    <loc>https://mavrion-network.pages.dev/network-explorer.html</loc>
   </url>
 
   <url>
-    <loc>https://mtaskentt.github.io/mavrion-network/risk-intelligence.html</loc>
+    <loc>https://mavrion-network.pages.dev/risk-intelligence.html</loc>
   </url>
 
 </urlset>
