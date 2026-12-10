@@ -253,6 +253,9 @@ if (!fs.existsSync(coreApiPath)) {
 if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
   fail("CORE API behavior test script is missing");
 }
+if (!fs.existsSync(path.join(root, "scripts/core-history-test.mjs"))) {
+  fail("CORE browser history behavior test script is missing");
+}
 const coreDocPath = path.join(root, "docs/CORE-API.md");
 if (!fs.existsSync(coreDocPath)) {
   fail("CORE API documentation is missing");
