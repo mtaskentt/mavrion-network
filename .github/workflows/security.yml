@@ -38,5 +38,7 @@ jobs:
         run: node scripts/core-incident-test.mjs
       - name: Run CORE incident lifecycle tests
         run: node scripts/core-incident-lifecycle-test.mjs
+      - name: Run CORE anomaly intelligence tests
+        run: node scripts/core-anomaly-intelligence-test.mjs
       - name: Run CORE scheduled sampler tests
         run: node scripts/core-sampler-test.mjs
