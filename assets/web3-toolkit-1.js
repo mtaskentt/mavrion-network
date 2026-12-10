@@ -53,7 +53,7 @@ function formatSuiBalance(raw){
 function setCard(id,value,status,ok=true,extra=''){
  const el=document.getElementById(id);
  el.querySelector('.value').textContent=value;
- el.querySelector('.status').innerHTML='<i class="dot '+(ok?'ok':'err')+'"></i>'+status;
+ const statusEl=el.querySelector('.status');statusEl.replaceChildren();const dot=document.createElement('i');dot.className='dot '+(ok?'ok':'err');statusEl.append(dot,document.createTextNode(String(status??'')));
  const x=document.getElementById(id+'Extra');
  if(x&&extra)x.textContent=extra;
 }

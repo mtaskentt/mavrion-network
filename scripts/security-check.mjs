@@ -75,8 +75,8 @@ for (const file of requiredPages) {
   if (/\son[a-z]+\s*=/i.test(html)) {
     fail(file + " contains an inline event handler");
   }
-  if (/\sstyle\s*=/i.test(html)) {
-    fail(file + " contains an inline style attribute");
+  if (/\sstyle\s*=/i.test(html) || /<style\b/i.test(html)) {
+    fail(file + " contains inline CSS");
   }
   for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["'](\/assets\/[^"']+)["'][^>]*>/gi)) {
     const assetPath = path.join(root, match[1].replace(/^\//, ""));
@@ -100,6 +100,14 @@ for (const file of requiredPages) {
       }
     }
   }
+  if (file === "web3-toolkit.html") {
+    const web3Script = fs.existsSync(path.join(root, "assets/web3-toolkit-1.js"))
+      ? fs.readFileSync(path.join(root, "assets/web3-toolkit-1.js"), "utf8")
+      : "";
+    if (!web3Script.includes("document.createTextNode(String(status??''))")) {
+      fail("Web3 Toolkit must render provider status as text, not HTML");
+    }
+  }
   for (const method of forbiddenWalletMethods) {
     if (html.includes(method)) fail(file + " contains prohibited wallet method " + method);
   }
@@ -121,6 +129,9 @@ if (!fs.existsSync(headersPath)) {
     }
     if (!csp.includes("script-src 'self'") || csp.includes("script-src 'self' 'unsafe-inline'")) {
       fail("CSP script-src must disallow unsafe-inline");
+    }
+    if (!csp.includes("style-src 'self'") || csp.includes("style-src 'self' 'unsafe-inline'")) {
+      fail("CSP style-src must disallow unsafe-inline");
     }
     for (const origin of requiredOrigins) {
       if (!cspLine.includes(origin)) fail("CSP connect-src is missing required origin: " + origin);
