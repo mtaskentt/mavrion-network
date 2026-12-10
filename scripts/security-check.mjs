@@ -239,7 +239,7 @@ if (!fs.existsSync(coreApiPath)) {
     const coreSource = fs.readFileSync(coreApiPath, "utf8");
     const coreModule = await import("data:text/javascript;base64," + Buffer.from(coreSource).toString("base64"));
     if (typeof coreModule.onRequestGet !== "function") fail("CORE API must export onRequestGet");
-    for (const marker of ["MAX_RESPONSE_BYTES", "redirect: \\"error\\"", "eth_chainId", "eth_blockNumber", "sequenceNumber", "getnowblock"]) {
+    for (const marker of ["MAX_RESPONSE_BYTES", 'redirect: "error"', "eth_chainId", "eth_blockNumber", "sequenceNumber", "getnowblock"]) {
       if (!coreSource.includes(marker)) fail("CORE API is missing required validation or adapter marker: " + marker);
     }
     for (const provider of ["ethereum-rpc.publicnode.com", "bsc-rpc.publicnode.com", "polygon-bor-rpc.publicnode.com", "base-rpc.publicnode.com", "arbitrum-one-rpc.publicnode.com", "graphql.mainnet.sui.io", "api.trongrid.io"]) {
