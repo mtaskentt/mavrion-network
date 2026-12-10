@@ -15,7 +15,7 @@ if(!response.ok||!payload.network)throw new Error("CORE API unavailable");
 const result=payload.network;
 return {
 online:result.status==="RESPONDED",
-block:result.latestBlock===null?"Unavailable":Number(result.latestBlock).toLocaleString("en-US"),
+block:result.latestBlock===null?"Unavailable":BigInt(result.latestBlock).toLocaleString("en-US"),
 time:result.responseTimeMs===null?"—":result.responseTimeMs
 };
 }catch(error){
