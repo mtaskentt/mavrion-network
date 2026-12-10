@@ -215,6 +215,10 @@ if (!fs.existsSync(apiPath)) {
     if (typeof apiModule.onRequestGet !== "function") fail("PROOFLINE API must export onRequestGet");
     if (!apiSource.includes("redirect: \"error\"")) fail("PROOFLINE provider fetch must reject redirects");
     if (!apiSource.includes("MAX_RESPONSE_BYTES")) fail("PROOFLINE API must bound provider response size");
+    if (!apiSource.includes("async function readBoundedBody") || !apiSource.includes("totalBytes > maxBytes")) {
+      fail("PROOFLINE API must enforce response limits while streaming provider bodies");
+    }
+    if (!apiSource.includes("redirect: \"error\"")) fail("PROOFLINE API must reject provider redirects");
     for (const provider of ["ethereum-rpc.publicnode.com", "cloudflare-eth.com", "base-rpc.publicnode.com", "mainnet.base.org", "arbitrum-one-rpc.publicnode.com", "arb1.arbitrum.io/rpc"]) {
       if (!apiSource.includes(provider)) fail("PROOFLINE API is missing allowlisted provider " + provider);
     }
