@@ -365,7 +365,8 @@ status.textContent=online+"/"+networks.length+
 " ağ yanıt verdi · Ortalama: "+average+
 " · Son tarama: "+new Date().toLocaleTimeString();
 
-saveScanHistory(results);\nawait loadMultiSourceComparisons();
+saveScanHistory(results);
+await loadMultiSourceComparisons();
 } catch {
 status.textContent="Tarama tamamlanamadı. Lütfen yeniden deneyin.";
 } finally {
