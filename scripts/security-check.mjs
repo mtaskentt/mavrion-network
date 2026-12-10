@@ -258,7 +258,7 @@ if (!fs.existsSync(coreDocPath)) {
   fail("CORE API documentation is missing");
 } else {
   const coreDoc = fs.readFileSync(coreDocPath, "utf8");
-  for (const marker of ["64 KiB", "Same-origin GET only", "not proof"]) {
+  for (const marker of ["64 KiB", "Same-origin GET only", "blockchain/token/contract safety"]) {
     if (!coreDoc.toLowerCase().includes(marker.toLowerCase())) fail("CORE API documentation is missing: " + marker);
   }
 }
