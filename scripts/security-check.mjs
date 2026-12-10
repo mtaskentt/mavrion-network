@@ -80,7 +80,25 @@ for (const file of requiredPages) {
   }
   for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["'](\/assets\/[^"']+)["'][^>]*>/gi)) {
     const assetPath = path.join(root, match[1].replace(/^\//, ""));
-    if (!fs.existsSync(assetPath)) fail(file + " references missing asset " + match[1]);
+    if (!fs.existsSync(assetPath)) {
+      fail(file + " references missing asset " + match[1]);
+    } else if (/\.js$/i.test(assetPath) && /<script\b/i.test(match[0])) {
+      try {
+        new vm.Script(fs.readFileSync(assetPath, "utf8"), { filename: match[1] });
+      } catch (error) {
+        fail(file + " external JavaScript syntax error in " + match[1] + ": " + error.message);
+      }
+    }
+  }
+  const scriptSources = [...html.matchAll(/<script\b[^>]*src=["'](\/[^"']+\.js)["'][^>]*>/gi)];
+  for (const scriptMatch of scriptSources) {
+    const localScript = path.join(root, scriptMatch[1].replace(/^\//, ""));
+    if (fs.existsSync(localScript)) {
+      const scriptText = fs.readFileSync(localScript, "utf8");
+      for (const method of forbiddenWalletMethods) {
+        if (scriptText.includes(method)) fail(file + " external script contains prohibited wallet method " + method);
+      }
+    }
   }
   for (const method of forbiddenWalletMethods) {
     if (html.includes(method)) fail(file + " contains prohibited wallet method " + method);
@@ -134,8 +152,8 @@ if (fs.existsSync(sitemapPath)) {
   fail("sitemap.xml is missing");
 }
 
-const riskPage = fs.existsSync(path.join(root, "risk-intelligence.html"))
-  ? fs.readFileSync(path.join(root, "risk-intelligence.html"), "utf8")
+const riskPage = fs.existsSync(path.join(root, "assets/risk-intelligence-2.js"))
+  ? fs.readFileSync(path.join(root, "assets/risk-intelligence-2.js"), "utf8")
   : "";
 if (!riskPage.includes("function safeMarketPairUrl") || !riskPage.includes("safeMarketPairUrl(pair.url)")) {
   fail("Risk Intelligence must validate third-party market URLs before rendering links");
