@@ -13,3 +13,7 @@ nav{display:flex;gap:16px;flex-wrap:wrap}nav a{font-size:11px;color:var(--muted)
 .verdict{font-size:20px;font-weight:900;margin:0 0 7px}.verdict.good{color:var(--green)}.verdict.warn{color:var(--amber)}.verdict.bad{color:var(--red)}.hash{font-family:ui-monospace,monospace;font-size:11px;overflow-wrap:anywhere;color:#b9d7f1}
 .note{color:var(--muted);font-size:11px;line-height:1.7}.note strong{color:var(--text)}footer{text-align:center;color:#60768c;font-size:10px;letter-spacing:2px;padding:28px 0 0}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding-top:30px}.wrap{width:92%}.controls{align-items:stretch}button{width:100%}}
+
+.evidence-panel button{margin-top:14px}
+.evidence-panel button:disabled{opacity:.45;cursor:not-allowed}
+.evidence-panel .hash{font-size:10px;max-width:70%}
