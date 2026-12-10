@@ -8,13 +8,13 @@ const url = "https://mavrion-network.pages.dev/api/v1/core/history";
 const request = (query = "", headers = {}) => new Request(url + (query ? "?" + query : ""), { headers });
 
 function mockDb(rows) {
-  let bound = null;
+  const boundCalls = [];
   return {
-    get bound() { return bound; },
+    get boundCalls() { return boundCalls; },
     prepare(sql) {
       assert.match(sql, /FROM core_provider_observations/);
       return {
-        bind(...values) { bound = values; return this; },
+        bind(...values) { boundCalls.push(values); return this; },
         async all() { return { results: sql.includes("COUNT(*) AS total_samples") ? [{ network_key: "ethereum", total_samples: 288, responded_samples: 280, provider_count: 2, latest_observed_at: new Date().toISOString() }] : rows }; }
       };
     }
@@ -51,8 +51,9 @@ assert.equal(body.observations.length, 1);
 assert.equal(body.observations[0].blockHeight, "123456");
 assert.equal(body.evidenceQuality[0].networkKey, "ethereum");
 assert.equal(body.evidenceQuality[0].level, "HIGH");
-assert.equal(db.bound[0], "ethereum");
-assert.equal(db.bound[2], 500);
+assert.equal(db.boundCalls[0][0], "ethereum");
+assert.equal(db.boundCalls[0][2], 500);
+assert.deepEqual(db.boundCalls[1], ["ethereum", db.boundCalls[0][1]]);
 
 const badMethod = await api.onRequest({ request: new Request(url, { method: "POST" }) });
 assert.equal(badMethod.status, 405);
