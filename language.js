@@ -77,6 +77,11 @@ function isTurkishText(value){
   /\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\b/i.test(value);
 }
 function translationKey(value){return String(value).trim().toLocaleLowerCase('tr-TR');}
+pairs.push(...[
+["Page not found","Sayfa bulunamadı"],
+["This path isn't part of the MAVRION network. The page may have moved or the address may be incorrect.","Bu adres MAVRION ağında bulunamadı. Sayfa taşınmış veya adres hatalı olabilir."],
+["RETURN TO MAVRION","MAVRION ANA SAYFAYA DÖN"]
+]);
 const enToTr=new Map(),trToEn=new Map();
 function addTranslation(english,turkish){
  const enKey=translationKey(english),trKey=translationKey(turkish);
