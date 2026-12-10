@@ -142,6 +142,32 @@ function renderServerHistory(payload) {
   const root = document.getElementById("server-history");
   if (!root) return;
   root.replaceChildren();
+  const quality = Array.isArray(payload?.evidenceQuality) ? payload.evidenceQuality : [];
+  if (quality.length) {
+    const qualityHeading = document.createElement("h3");
+    qualityHeading.className = "server-quality-heading";
+    qualityHeading.textContent = "Kanıt kalitesi · Güvenlik puanı değildir";
+    root.appendChild(qualityHeading);
+    const qualityGrid = document.createElement("div");
+    qualityGrid.className = "server-quality-grid";
+    quality.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "server-quality-card";
+      const title = document.createElement("strong");
+      title.textContent = item.networkKey.toUpperCase();
+      const score = document.createElement("div");
+      score.className = "server-quality-score";
+      score.textContent = item.score === null ? "Yetersiz veri" : item.score + "/100 · " + item.level;
+      const detail = document.createElement("p");
+      detail.className = "sub";
+      detail.textContent = item.sampleCount + " örnek · erişilebilirlik " +
+        (item.availabilityRate === null ? "—" : item.availabilityRate + "%") +
+        " · örnekleme kapsamı " + item.cadenceCoverage + "% · kaynak " + item.providerCount;
+      card.append(title, score, detail);
+      qualityGrid.appendChild(card);
+    });
+    root.appendChild(qualityGrid);
+  }
   const observations = Array.isArray(payload?.observations) ? payload.observations : [];
   if (!observations.length) {
     const empty = document.createElement("p");
