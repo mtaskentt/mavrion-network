@@ -1,0 +1,127 @@
+
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#050914;
+color:#edf4ff;
+font-family:Arial,sans-serif;
+}
+header{
+padding:22px 5%;
+border-bottom:1px solid #203451;
+}
+.logo{
+font-size:25px;
+font-weight:bold;
+letter-spacing:3px;
+}
+.logo span{color:#38a8ff}
+nav{margin-top:15px}
+nav a{
+color:#91a9c8;
+text-decoration:none;
+font-size:12px;
+margin-right:18px;
+}
+main{
+max-width:1100px;
+margin:40px auto;
+padding:20px;
+}
+.tag{
+color:#38a8ff;
+font-size:11px;
+letter-spacing:3px;
+}
+h1{font-size:34px;margin:14px 0}
+.sub{
+color:#91a9c8;
+line-height:1.7;
+}
+
+
+
+.toolbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+margin:28px 0 20px;
+}
+button{
+background:#168be8;
+color:white;
+border:0;
+padding:13px 20px;
+border-radius:8px;
+font-weight:bold;
+cursor:pointer;
+}
+button:disabled{opacity:.5}
+#status{
+color:#91a9c8;
+font-size:13px;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+}
+.card{
+background:#0b1425;
+border:1px solid #203451;
+border-radius:12px;
+padding:20px;
+}
+.card h2{
+font-size:17px;
+margin:0;
+}
+.type{
+color:#7792b5;
+font-size:11px;
+margin-top:8px;
+}
+.pill{
+display:inline-block;
+margin-top:17px;
+padding:6px 10px;
+border-radius:20px;
+background:#29374c;
+font-size:10px;
+}
+.online{
+background:#103b32;
+color:#55e0ae;
+}
+.offline{
+background:#49252c;
+color:#ff9b9b;
+}
+.metric{
+display:flex;
+justify-content:space-between;
+gap:10px;
+border-top:1px solid #203451;
+margin-top:14px;
+padding-top:12px;
+color:#91a9c8;
+font-size:12px;
+}
+.metric strong{color:white}
+footer{
+text-align:center;
+padding:30px;
+color:#607895;
+font-size:12px;
+}
+
+
+.mavrion-inline-style-1{margin-top:30px;padding:22px;background:#0b1425;border:1px solid #203451;border-radius:12px}
+.mavrion-inline-style-2{margin-top:12px}
+.mavrion-inline-style-3{margin-top:12px}
+.mavrion-inline-style-4{margin-top:22px}
+.mavrion-inline-style-5{margin-top:12px}
+.mavrion-inline-style-6{margin-top:12px}
+.mavrion-inline-style-7{color:#55b7ff}
