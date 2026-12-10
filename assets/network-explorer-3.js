@@ -138,6 +138,104 @@ document.getElementById("clear-history")?.addEventListener("click", () => {
   renderScanHistory();
 });
 
+function renderServerHistory(payload) {
+  const root = document.getElementById("server-history");
+  if (!root) return;
+  root.replaceChildren();
+  const observations = Array.isArray(payload?.observations) ? payload.observations : [];
+  if (!observations.length) {
+    const empty = document.createElement("p");
+    empty.className = "sub";
+    empty.textContent = "Bu zaman aralığında sunucuya kaydedilmiş gözlem bulunmuyor.";
+    root.appendChild(empty);
+    return;
+  }
+  const names = {
+    ethereum: "Ethereum", bsc: "BNB Smart Chain", polygon: "Polygon",
+    base: "Base", arbitrum: "Arbitrum", sui: "Sui", tron: "TRON"
+  };
+  const groups = new Map();
+  observations.forEach(item => {
+    if (!item || !Object.prototype.hasOwnProperty.call(names, item.networkKey)) return;
+    if (!groups.has(item.networkKey)) groups.set(item.networkKey, []);
+    groups.get(item.networkKey).push(item);
+  });
+  groups.forEach((items, key) => {
+    const card = document.createElement("article");
+    card.className = "server-history-card";
+    const heading = document.createElement("div");
+    heading.className = "server-history-title";
+    const name = document.createElement("strong");
+    name.textContent = names[key];
+    const count = document.createElement("span");
+    count.textContent = items.length + " kayıt";
+    heading.append(name, count);
+    const chart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    chart.setAttribute("viewBox", "0 0 600 82");
+    chart.setAttribute("role", "img");
+    chart.setAttribute("aria-label", names[key] + " son sunucu gözlemleri; yanıt süreleri milisaniye cinsinden");
+    chart.classList.add("server-history-chart");
+    const ordered = items.slice().reverse().slice(-24);
+    const slot = 600 / Math.max(ordered.length, 1);
+    ordered.forEach((sample, index) => {
+      const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      const latency = Number(sample.latencyMs);
+      const validLatency = sample.status === "RESPONDED" && Number.isFinite(latency) && latency >= 0;
+      const height = validLatency ? Math.max(3, Math.min(64, (latency / 10000) * 64)) : 64;
+      bar.setAttribute("x", String(index * slot + 2));
+      bar.setAttribute("y", String(70 - height));
+      bar.setAttribute("width", String(Math.max(2, slot - 4)));
+      bar.setAttribute("height", String(height));
+      bar.setAttribute("rx", "2");
+      bar.setAttribute("class", validLatency ? "history-bar responded" : "history-bar unavailable");
+      const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      const when = typeof sample.observedAt === "string" ? new Date(sample.observedAt).toLocaleString() : "Tarih bilinmiyor";
+      title.textContent = when + " · " + (validLatency ? latency + " ms" : "Yanıt alınamadı");
+      bar.appendChild(title);
+      chart.appendChild(bar);
+    });
+    const latest = items[0];
+    const detail = document.createElement("p");
+    detail.className = "sub server-history-detail";
+    detail.textContent = latest.status === "RESPONDED"
+      ? "Son kayıt: " + (Number.isFinite(Number(latest.latencyMs)) ? latest.latencyMs + " ms" : "gecikme bilinmiyor") + " · " + new Date(latest.observedAt).toLocaleString()
+      : "Son kayıt: uç noktadan geçerli yanıt alınamadı · " + new Date(latest.observedAt).toLocaleString();
+    card.append(heading, chart, detail);
+    root.appendChild(card);
+  });
+}
+
+async function loadServerHistory() {
+  const root = document.getElementById("server-history");
+  if (!root) return;
+  root.textContent = "Sunucu geçmişi yükleniyor...";
+  try {
+    const response = await fetch("/api/v1/core/history?hours=24", {
+      method: "GET",
+      headers: { accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      root.textContent = response.status === 503
+        ? "Sunucu geçmişi henüz etkin değil. D1 veri tabanı ve örnekleyici yapılandırıldığında kayıtlar burada görünecek."
+        : "Sunucu geçmişi şu anda alınamıyor. Daha sonra yeniden deneyin.";
+      return;
+    }
+    const payload = await response.json();
+    if (payload?.source !== "D1 persisted observations" || !Array.isArray(payload.observations)) {
+      root.textContent = "Sunucu geçmişi yanıtı doğrulanamadı; veriler gösterilmedi.";
+      return;
+    }
+    renderServerHistory(payload);
+  } catch {
+    root.textContent = "Sunucu geçmişine ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.";
+  }
+}
+
+document.getElementById("refresh-server-history")?.addEventListener("click", loadServerHistory);
+loadServerHistory();
+
 renderScanHistory();
 
 let scanning=false;
