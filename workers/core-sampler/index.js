@@ -1,3 +1,4 @@
+import { evaluateCoreIncidents } from "../../functions/lib/core/incidents.js";
 const NETWORKS = Object.freeze([
   { key: "ethereum", provider: "publicnode" },
   { key: "bsc", provider: "publicnode" },
@@ -123,6 +124,77 @@ async function observe(network, fetchImpl = fetch, now = () => new Date()) {
   }
 }
 
+export function buildIncidentLifecyclePlan(candidates, existing, now = new Date().toISOString()) {
+  const current = new Map((Array.isArray(existing) ? existing : []).map(item => [item.incident_key, item]));
+  const candidateMap = new Map();
+  for (const item of candidates || []) {
+    const key = [item.networkKey, item.providerKey, item.type].join(":");
+    candidateMap.set(key, item);
+  }
+  const upserts = [];
+  const resolutions = [];
+  for (const [key, item] of candidateMap) {
+    const prior = current.get(key);
+    const eventType = !prior ? "OPENED" : prior.status === "RESOLVED" ? "REOPENED" :
+      prior.last_observed_at === item.lastObservedAt ? null : "UPDATED";
+    upserts.push({ key, item, eventType });
+  }
+  for (const [key, prior] of current) {
+    if (prior.status === "ACTIVE" && !candidateMap.has(key)) resolutions.push({ key, prior, eventType: "RESOLVED" });
+  }
+  return { now, upserts, resolutions };
+}
+
+export async function syncCoreIncidents(db, now = new Date()) {
+  if (!db || typeof db.prepare !== "function" || typeof db.batch !== "function") {
+    throw new Error("CORE incident persistence requires D1.");
+  }
+  const observed = await Promise.all(NETWORKS.map(async network => {
+    const result = await db.prepare(
+      "SELECT observation_id, network_key, provider_key, observed_at, status, latency_ms, block_height FROM core_provider_observations WHERE network_key = ? ORDER BY observed_at DESC LIMIT 3"
+    ).bind(network.key).all();
+    return (Array.isArray(result?.results) ? result.results : []).map(row => ({
+      observationId: row.observation_id,
+      networkKey: row.network_key,
+      providerKey: row.provider_key,
+      observedAt: row.observed_at,
+      status: row.status,
+      latencyMs: row.latency_ms,
+      blockHeight: row.block_height
+    }));
+  }));
+  const candidates = evaluateCoreIncidents(observed.flat());
+  const existingResult = await db.prepare(
+    "SELECT incident_key, status, last_observed_at FROM core_incidents"
+  ).all();
+  const plan = buildIncidentLifecyclePlan(candidates, existingResult?.results || [], now.toISOString());
+  const statements = [];
+  for (const entry of plan.upserts) {
+    const item = entry.item;
+    const evidence = JSON.stringify(item.evidence).slice(0, 18000);
+    statements.push(db.prepare(
+      "INSERT INTO core_incidents (incident_key, incident_type, network_key, provider_key, severity, status, started_at, last_observed_at, resolved_at, sample_count, summary, evidence_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, NULL, ?, ?, ?, ?, ?) ON CONFLICT(incident_key) DO UPDATE SET severity = excluded.severity, status = 'ACTIVE', last_observed_at = excluded.last_observed_at, resolved_at = NULL, sample_count = excluded.sample_count, summary = excluded.summary, evidence_json = excluded.evidence_json, updated_at = excluded.updated_at"
+    ).bind(entry.key, item.type, item.networkKey, item.providerKey, item.severity,
+      item.startedAt, item.lastObservedAt, item.sampleCount, item.summary, evidence, plan.now, plan.now));
+    if (entry.eventType) {
+      statements.push(db.prepare(
+        "INSERT INTO core_incident_events (event_id, incident_key, event_type, occurred_at, severity, summary) VALUES (?, ?, ?, ?, ?, ?)"
+      ).bind(crypto.randomUUID(), entry.key, entry.eventType, plan.now, item.severity, item.summary));
+    }
+  }
+  for (const entry of plan.resolutions) {
+    statements.push(db.prepare(
+      "UPDATE core_incidents SET status = 'RESOLVED', resolved_at = ?, updated_at = ? WHERE incident_key = ? AND status = 'ACTIVE'"
+    ).bind(plan.now, plan.now, entry.key));
+    statements.push(db.prepare(
+      "INSERT INTO core_incident_events (event_id, incident_key, event_type, occurred_at, severity, summary) VALUES (?, ?, 'RESOLVED', ?, NULL, ?)"
+    ).bind(crypto.randomUUID(), entry.key, plan.now, "The latest observations no longer meet the incident threshold."));
+  }
+  if (statements.length) await db.batch(statements);
+  return { activeCandidates: plan.upserts.length, openedOrUpdatedEvents: plan.upserts.filter(x => x.eventType).length,
+    resolvedIncidents: plan.resolutions.length };
+}
+
 export async function runCoreSampling(env, options = {}) {
   if (!env?.DB || typeof env.DB.prepare !== "function" || typeof env.DB.batch !== "function") {
     throw new Error("CORE D1 binding is required; sampling aborted without persistence.");
@@ -144,10 +216,12 @@ export async function runCoreSampling(env, options = {}) {
     "DELETE FROM core_provider_observations WHERE created_at < ?"
   ).bind(cutoff));
   const results = await env.DB.batch(statements);
+  const incidentLifecycle = await syncCoreIncidents(env.DB, now());
   return {
     sampledNetworks: observations.length,
     persistedObservations: observations.length,
-    retentionDeleted: Number(results[results.length - 1]?.meta?.changes || 0)
+    retentionDeleted: Number(results[results.length - 1]?.meta?.changes || 0),
+    incidentLifecycle
   };
 }
 
