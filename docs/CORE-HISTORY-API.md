@@ -30,3 +30,6 @@ The historical endpoint also returns a per-network `evidenceQuality` summary. It
 - **Sampling coverage (30%)** — observed sample count against the five-minute schedule's expected count for the requested window.
 
 A network with no timestamped observations returns `score: null` and `INSUFFICIENT_DATA`, never a fabricated zero or green status. Provider count is exposed separately and is not treated as independent consensus. This indicator measures the quality of MAVRION's collected evidence only; it is not a chain-security, decentralization, finality or investment score. The current sampler uses a single configured provider per network, so provider diversity is not yet established.
+
+
+Future-dated observations more than five minutes ahead of the evaluator clock are marked `CLOCK_SKEW` and receive no numeric score until clock integrity is restored. The response includes component scores and their weights so downstream consumers can reproduce the composite indicator.
