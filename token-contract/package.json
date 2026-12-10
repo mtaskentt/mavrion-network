@@ -4,8 +4,9 @@
   "private": true,
   "description": "Compile and test the fixed-supply MAVRION TRC-20-compatible contract.",
   "scripts": {
-    "compile": "hardhat compile",
-    "test": "hardhat test"
+    "prepare-contract": "mkdir -p contracts && cp ../contracts/MavrionToken.sol contracts/MavrionToken.sol",
+    "compile": "npm run prepare-contract && hardhat compile",
+    "test": "npm run prepare-contract && hardhat test"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "3.0.8",
