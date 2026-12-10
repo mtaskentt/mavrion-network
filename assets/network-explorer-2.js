@@ -1,69 +1,25 @@
-async function checkNetwork(n){
+async function checkNetwork(network){
+const started=performance.now();
 const controller=new AbortController();
-const timeout=setTimeout(()=>controller.abort(),12000);
-const start=performance.now();
-
+const timeout=setTimeout(()=>controller.abort(),15000);
 try{
-let response,data,block;
-
-if(n.kind==="evm"){
-response=await fetch(n.url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-jsonrpc:"2.0",
-id:1,
-method:"eth_blockNumber",
-params:[]
-}),
+const response=await fetch("/api/v1/core/status?network="+encodeURIComponent(network.key),{
+method:"GET",
+headers:{"Accept":"application/json"},
+credentials:"same-origin",
+cache:"no-store",
 signal:controller.signal
 });
-data=await response.json();
-if(!response.ok||data.error||!data.result)
-throw Error("RPC unavailable");
-block=BigInt(data.result).toLocaleString("en-US");
-}
-
-if(n.kind==="sui"){
-response=await fetch(n.url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-query:"{ checkpoint { sequenceNumber } }"
-}),
-signal:controller.signal
-});
-data=await response.json();
-if(!response.ok||data.errors||!data.data?.checkpoint)
-throw Error("SUI unavailable");
-block=Number(data.data.checkpoint.sequenceNumber).toLocaleString("en-US");
-}
-
-if(n.kind==="tron"){
-response=await fetch(n.url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:"{}",
-signal:controller.signal
-});
-data=await response.json();
-if(!response.ok||!data.block_header?.raw_data?.number)
-throw Error("TRON unavailable");
-block=Number(data.block_header.raw_data.number).toLocaleString("en-US");
-}
-
-return{
-online:true,
-block:block,
-time:Math.round(performance.now()-start)
+const payload=await response.json();
+if(!response.ok||!payload.network)throw new Error("CORE API unavailable");
+const result=payload.network;
+return {
+online:result.status==="RESPONDED",
+block:result.latestBlock===null?"Unavailable":Number(result.latestBlock).toLocaleString("en-US"),
+time:result.responseTimeMs===null?"—":result.responseTimeMs
 };
-
 }catch(error){
-return{
-online:false,
-block:"Unavailable",
-time:"—"
-};
+return {online:false,block:"Unavailable",time:"—"};
 }finally{
 clearTimeout(timeout);
 }
