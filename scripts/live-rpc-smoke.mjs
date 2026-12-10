@@ -29,9 +29,40 @@ const NETWORKS = [
 ];
 
 const TIMEOUT_MS = 12_000;
+const MAX_RESPONSE_BYTES = 65_536;
 let hardFailures = 0;
 let unhealthyNetworks = 0;
 const results = [];
+
+async function readBoundedJson(response) {
+  const length = response.headers.get("content-length");
+  if (length !== null && (!Number.isSafeInteger(Number(length)) || Number(length) < 0 || Number(length) > MAX_RESPONSE_BYTES)) {
+    await response.body?.cancel().catch(() => {});
+    throw new Error("Provider response too large");
+  }
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("Provider response body unavailable");
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      total += part.value.byteLength;
+      if (total > MAX_RESPONSE_BYTES) {
+        await reader.cancel().catch(() => {});
+        throw new Error("Provider response too large");
+      }
+      chunks.push(part.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
 
 async function rpc(url, method, params = []) {
   const controller = new AbortController();
@@ -41,10 +72,12 @@ async function rpc(url, method, params = []) {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      signal: controller.signal
+      signal: controller.signal,
+      redirect: "error"
     });
     if (!response.ok) throw new Error("HTTP " + response.status);
-    const payload = await response.json();
+    const payload = await readBoundedJson(response);
+    if (!payload || payload.jsonrpc !== "2.0" || payload.id !== 1) throw new Error("Mismatched JSON-RPC response identity");
     if (payload.error) throw new Error(payload.error.message || "JSON-RPC error");
     if (payload.result === undefined || payload.result === null) throw new Error("Empty JSON-RPC result");
     return payload.result;
