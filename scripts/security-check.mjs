@@ -256,6 +256,24 @@ if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
 if (!fs.existsSync(path.join(root, "scripts/core-history-test.mjs"))) {
   fail("CORE browser history behavior test script is missing");
 }
+const samplerPath = path.join(root, "workers/core-sampler/index.js");
+const samplerConfigPath = path.join(root, "workers/core-sampler/wrangler.toml");
+const samplerTestPath = path.join(root, "scripts/core-sampler-test.mjs");
+const samplerDocPath = path.join(root, "docs/CORE-SAMPLER.md");
+if (![samplerPath, samplerConfigPath, samplerTestPath, samplerDocPath].every(file => fs.existsSync(file))) {
+  fail("CORE scheduled sampler, cron/D1 config, tests or deployment documentation is missing");
+} else {
+  const samplerSource = fs.readFileSync(samplerPath, "utf8");
+  const samplerConfig = fs.readFileSync(samplerConfigPath, "utf8");
+  for (const marker of ["mavrion-network.pages.dev", "MAX_BODY_BYTES", "RETENTION_DAYS", "DB.batch", "waitUntil", "Not found"]) {
+    if (!samplerSource.includes(marker)) fail("CORE sampler is missing safety marker: " + marker);
+  }
+  if (!samplerConfig.includes('crons = ["*/5 * * * *"]') || !samplerConfig.includes("binding = \\"DB\\"")) {
+    fail("CORE sampler cron schedule or D1 binding is missing");
+  }
+  if (!samplerConfig.includes("REPLACE_AFTER_D1_CREATION")) fail("CORE sampler must not contain an invented D1 database ID");
+  pass("CORE scheduled sampler source, fixed target, retention and deployment gates checked");
+}
 const incidentEnginePath = path.join(root, "functions/lib/core/incidents.js");
 const incidentTestPath = path.join(root, "scripts/core-incident-test.mjs");
 const incidentDocPath = path.join(root, "docs/CORE-INCIDENTS.md");
