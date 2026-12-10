@@ -49,7 +49,8 @@ Optional persistence (planned)
 ### Gate A — current static site
 
 - Keep executable JavaScript in same-origin external assets; CI parses referenced scripts and rejects inline executable code.
-- Enforce `script-src 'self'`, check security headers and CSP provider origins, and reject inline event handlers and style attributes. `style-src 'unsafe-inline'` remains temporarily for existing dynamic styling and is a separate hardening task.
+- Keep CSS in same-origin stylesheets; CI rejects inline style blocks and attributes.
+- Enforce `script-src 'self'`, check security headers and CSP provider origins, and reject inline event handlers and style attributes. Enforce `style-src 'self'`; page styles and the language selector are served from same-origin CSS assets.
 - Prevent accidental addition of wallet signing/transaction methods.
 - Check canonical routes and sitemap consistency.
 - Keep remote JavaScript dependencies out of the browser unless reviewed, pinned and integrity-protected.
