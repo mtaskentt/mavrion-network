@@ -59,6 +59,20 @@ async function run() {
     throw new Error("Unexpected JSON-RPC method: " + body.method);
   };
 
+  upstreamCalls = 0;
+  globalThis.fetch = async (url, init) => {
+    upstreamCalls += 1;
+    const body = JSON.parse(init.body);
+    if (body.method === "eth_chainId") return jsonResponse("0x1");
+    if (body.method === "eth_blockNumber") return jsonResponse("0x" + "f".repeat(65));
+    throw new Error("Block hash must not be requested for an invalid height");
+  };
+  const malformedHeight = await api.onRequestGet({ request: request("network=ethereum") });
+  assert.equal(malformedHeight.status, 200);
+  const malformedBody = await malformedHeight.json();
+  assert.equal(malformedBody.outcome, "INCOMPLETE_EVIDENCE", "oversized block heights must be rejected");
+  assert.equal(upstreamCalls, 4, "invalid block heights must stop before hash verification");
+
   const agreement = await api.onRequestGet({ request: request("network=ethereum") });
   assert.equal(agreement.status, 200);
   const agreementBody = await agreement.json();
@@ -88,6 +102,7 @@ async function run() {
 
   console.log("PASS PROOFLINE rejects invalid networks and cross-origin requests");
   console.log("PASS PROOFLINE allows only GET and rejects provider redirects");
+  console.log("PASS PROOFLINE rejects oversized block heights before BigInt conversion");
   console.log("PASS PROOFLINE reports agreement only for matching provider block evidence");
   console.log("PASS PROOFLINE bounds streamed provider responses and degrades safely");
 }
