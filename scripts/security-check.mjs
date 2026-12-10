@@ -4,17 +4,7 @@ import vm from "node:vm";
 import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
-const requiredPages = [
-  "index.html",
-  "dashboard.html",
-  "web3-toolkit.html",
-  "token-intelligence.html",
-  "wallet-tools.html",
-  "network-explorer.html",
-  "risk-intelligence.html",
-  "proofline.html",
-  "plans.html"
-];
+const requiredPages = ["index.html"];
 const requiredOrigins = [
   "https://ethereum-rpc.publicnode.com",
   "https://cloudflare-eth.com",
@@ -148,20 +138,10 @@ if (!fs.existsSync(headersPath)) {
 const sitemapPath = path.join(root, "sitemap.xml");
 if (fs.existsSync(sitemapPath)) {
   const sitemap = fs.readFileSync(sitemapPath, "utf8");
-  for (const url of [
-    "https://mavrion-network.pages.dev/",
-    "https://mavrion-network.pages.dev/dashboard",
-    "https://mavrion-network.pages.dev/web3-toolkit",
-    "https://mavrion-network.pages.dev/token-intelligence",
-    "https://mavrion-network.pages.dev/wallet-tools",
-    "https://mavrion-network.pages.dev/network-explorer",
-    "https://mavrion-network.pages.dev/risk-intelligence",
-    "https://mavrion-network.pages.dev/proofline",
-    "https://mavrion-network.pages.dev/plans"
-  ]) {
-    if (!sitemap.includes("<loc>" + url + "</loc>")) fail("Sitemap is missing " + url);
-  }
-  pass("Sitemap includes all eight canonical routes");
+  const canonicalHome = "https://mavrion-network.pages.dev/";
+  if (!sitemap.includes("<loc>" + canonicalHome + "</loc>")) fail("Sitemap is missing the canonical homepage");
+  if (sitemap.includes("/dashboard") || sitemap.includes("/web3-toolkit") || sitemap.includes("/token-intelligence") || sitemap.includes("/wallet-tools") || sitemap.includes("/network-explorer") || sitemap.includes("/risk-intelligence") || sitemap.includes("/proofline") || sitemap.includes("/plans")) fail("Sitemap must not advertise retired application routes");
+  pass("Sitemap includes only the canonical homepage");
 } else {
   fail("sitemap.xml is missing");
 }
@@ -283,7 +263,7 @@ if (![historyApiPath, historyApiTestPath, historyApiDocPath].every(file => fs.ex
   }
   pass("CORE historical read API and bounded D1 query release gates checked");
 }
-const explorerHtmlPath = path.join(root, "network-explorer.html");
+const explorerHtmlPath = path.join(root, "archive/apps/network-explorer.html");
 const explorerScriptPath = path.join(root, "assets/network-explorer-3.js");
 if (!fs.existsSync(explorerHtmlPath) || !fs.existsSync(explorerScriptPath)) {
   fail("CORE server-history interface or browser client is missing");
