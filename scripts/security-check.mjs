@@ -215,6 +215,7 @@ if (!fs.existsSync(apiPath)) {
     if (typeof apiModule.onRequestGet !== "function") fail("PROOFLINE API must export onRequestGet");
     if (!apiSource.includes("redirect: \"error\"")) fail("PROOFLINE provider fetch must reject redirects");
     if (!apiSource.includes("MAX_RESPONSE_BYTES")) fail("PROOFLINE API must bound provider response size");
+    if (!apiSource.includes("/^0x[0-9a-f]{1,16}$/i")) fail("PROOFLINE API must bound block-height hex input before BigInt conversion");
     if (!apiSource.includes("async function readBoundedBody") || !apiSource.includes("totalBytes > maxBytes")) {
       fail("PROOFLINE API must enforce response limits while streaming provider bodies");
     }
@@ -230,6 +231,17 @@ if (!fs.existsSync(apiPath)) {
     fail("PROOFLINE API module validation failed: " + error.message);
   }
 }
+const edgeProtectionDoc = path.join(root, "docs/CLOUDFLARE-EDGE-PROTECTION.md");
+if (!fs.existsSync(edgeProtectionDoc)) {
+  fail("Cloudflare edge rate-limiting release-gate documentation is missing");
+} else {
+  const edgeText = fs.readFileSync(edgeProtectionDoc, "utf8");
+  for (const marker of ["pages.dev", "custom domain", "10 requests per 10 seconds", "not yet active"]) {
+    if (!edgeText.toLowerCase().includes(marker.toLowerCase())) fail("Cloudflare edge protection documentation is missing: " + marker);
+  }
+  pass("Cloudflare edge rate-limiting release gate is documented without claiming deployment");
+}
+
 const routesPath = path.join(root, "_routes.json");
 if (!fs.existsSync(routesPath)) {
   fail("_routes.json is missing; Pages Functions invocation scope is not explicit");
