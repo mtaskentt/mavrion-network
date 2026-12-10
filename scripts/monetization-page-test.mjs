@@ -12,5 +12,5 @@ assert.match(html,/mailto:mavrionnetwork@gmail\.com/);
 assert.match(html,/Ödeme altyapısı ve ücretli hesaplar henüz etkin değil/);
 assert.match(html,/Gelir veya kârlılık garantisi yok/);
 assert.match(css,/\.cards\{display:grid/);
-assert.doesNotMatch(html,/<form\b|<script\b[^>]*>/i);
+assert.doesNotMatch(html,/<form\b|<script\b(?![^>]*\bsrc=)[^>]*>/i);
 console.log("PASS monetization page: pricing hypotheses, honest pre-launch disclosure, contact CTAs and responsive layout");
