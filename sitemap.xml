@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mavrion-network.pages.dev/</loc></url>
-  <url><loc>https://mavrion-network.pages.dev/dashboard.html</loc></url>
-  <url><loc>https://mavrion-network.pages.dev/web3-toolkit.html</loc></url>
-  <url><loc>https://mavrion-network.pages.dev/token-intelligence.html</loc></url>
-  <url><loc>https://mavrion-network.pages.dev/wallet-tools.html</loc></url>
-  <url><loc>https://mavrion-network.pages.dev/network-explorer.html</loc></url>
-  <url><loc>https://mavrion-network.pages.dev/risk-intelligence.html</loc></url>
+  <url><loc>https://mavrion-network.pages.dev/dashboard</loc></url>
+  <url><loc>https://mavrion-network.pages.dev/web3-toolkit</loc></url>
+  <url><loc>https://mavrion-network.pages.dev/token-intelligence</loc></url>
+  <url><loc>https://mavrion-network.pages.dev/wallet-tools</loc></url>
+  <url><loc>https://mavrion-network.pages.dev/network-explorer</loc></url>
+  <url><loc>https://mavrion-network.pages.dev/risk-intelligence</loc></url>
 </urlset>
