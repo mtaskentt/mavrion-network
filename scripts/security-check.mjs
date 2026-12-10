@@ -270,6 +270,25 @@ if (![historyApiPath, historyApiTestPath, historyApiDocPath].every(file => fs.ex
   }
   pass("CORE historical read API and bounded D1 query release gates checked");
 }
+const explorerHtmlPath = path.join(root, "network-explorer.html");
+const explorerScriptPath = path.join(root, "assets/network-explorer-3.js");
+if (!fs.existsSync(explorerHtmlPath) || !fs.existsSync(explorerScriptPath)) {
+  fail("CORE server-history interface or browser client is missing");
+} else {
+  const explorerHtml = fs.readFileSync(explorerHtmlPath, "utf8");
+  const explorerScript = fs.readFileSync(explorerScriptPath, "utf8");
+  for (const marker of ['id="server-history"', 'id="refresh-server-history"', "D1 persisted observations"]) {
+    if (!explorerHtml.includes(marker) && !explorerScript.includes(marker)) fail("CORE server-history UI marker is missing: " + marker);
+  }
+  for (const marker of ["/api/v1/core/history?hours=24", "cache: \"no-store\"", "renderServerHistory", "payload?.source"]) {
+    if (!explorerScript.includes(marker)) fail("CORE server-history client safety marker is missing: " + marker);
+  }
+  pass("CORE server-history interface and fail-closed client integration checked");
+}
+if (!fs.existsSync(path.join(root, "scripts/core-history-ui-test.mjs"))) {
+  fail("CORE server-history UI behavior test is missing");
+}
+
 const samplerPath = path.join(root, "workers/core-sampler/index.js");
 const samplerConfigPath = path.join(root, "workers/core-sampler/wrangler.toml");
 const samplerTestPath = path.join(root, "scripts/core-sampler-test.mjs");
