@@ -39,6 +39,7 @@ async function run() {
   assert.equal(method.status, 405, "non-GET methods must be rejected");
 
   const observedRedirectPolicies = [];
+  upstreamCalls = 0;
   globalThis.fetch = async (url, init) => {
     upstreamCalls += 1;
     observedRedirectPolicies.push(init.redirect);
