@@ -12,7 +12,8 @@ const requiredPages = [
   "wallet-tools.html",
   "network-explorer.html",
   "risk-intelligence.html",
-  "proofline.html"
+  "proofline.html",
+  "plans.html"
 ];
 const requiredOrigins = [
   "https://ethereum-rpc.publicnode.com",
@@ -155,7 +156,8 @@ if (fs.existsSync(sitemapPath)) {
     "https://mavrion-network.pages.dev/wallet-tools",
     "https://mavrion-network.pages.dev/network-explorer",
     "https://mavrion-network.pages.dev/risk-intelligence",
-    "https://mavrion-network.pages.dev/proofline"
+    "https://mavrion-network.pages.dev/proofline",
+    "https://mavrion-network.pages.dev/plans"
   ]) {
     if (!sitemap.includes("<loc>" + url + "</loc>")) fail("Sitemap is missing " + url);
   }
