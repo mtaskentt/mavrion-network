@@ -1,3 +1,4 @@
+import { assessEvidenceQuality } from "../functions/lib/core/evidence-quality.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
@@ -14,7 +15,7 @@ function mockDb(rows) {
       assert.match(sql, /FROM core_provider_observations/);
       return {
         bind(...values) { bound = values; return this; },
-        async all() { return { results: rows }; }
+        async all() { return { results: sql.includes("COUNT(*) AS total_samples") ? [{ network_key: "ethereum", total_samples: 288, responded_samples: 280, provider_count: 2, latest_observed_at: new Date().toISOString() }] : rows }; }
       };
     }
   };
@@ -48,9 +49,31 @@ assert.equal(good.status, 200);
 assert.equal(body.source, "D1 persisted observations");
 assert.equal(body.observations.length, 1);
 assert.equal(body.observations[0].blockHeight, "123456");
+assert.equal(body.evidenceQuality[0].networkKey, "ethereum");
+assert.equal(body.evidenceQuality[0].level, "HIGH");
 assert.equal(db.bound[0], "ethereum");
 assert.equal(db.bound[2], 500);
 
 const badMethod = await api.onRequest({ request: new Request(url, { method: "POST" }) });
 assert.equal(badMethod.status, 405);
+
+const now = Date.parse("2026-12-10T12:00:00.000Z");
+const high = assessEvidenceQuality({
+  network_key: "ethereum", total_samples: 288, responded_samples: 280,
+  provider_count: 2, latest_observed_at: "2026-12-10T11:59:00.000Z"
+}, now, 24);
+assert.equal(high.level, "HIGH");
+assert.equal(high.providerCount, 2);
+const stale = assessEvidenceQuality({
+  network_key: "ethereum", total_samples: 288, responded_samples: 288,
+  provider_count: 1, latest_observed_at: "2026-12-10T09:00:00.000Z"
+}, now, 24);
+assert.ok(stale.score < high.score, "stale evidence must reduce quality");
+const empty = assessEvidenceQuality({
+  network_key: "sui", total_samples: 0, responded_samples: 0,
+  provider_count: 0, latest_observed_at: null
+}, now, 24);
+assert.equal(empty.score, null);
+assert.equal(empty.level, "INSUFFICIENT_DATA");
+console.log("PASS evidence quality: freshness, availability, cadence, source count and insufficient-data states");
 console.log("PASS CORE history API: D1 fail-closed, query validation, same-origin, bounded read and normalized response");
