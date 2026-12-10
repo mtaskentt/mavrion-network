@@ -423,8 +423,8 @@ if (!fs.existsSync(multiSourceUiTestPath)) {
 } else {
   const explorerCards = fs.readFileSync(path.join(root, "assets/network-explorer-1.js"), "utf8");
   const explorerClient = fs.readFileSync(path.join(root, "assets/network-explorer-3.js"), "utf8");
-  for (const marker of ['id="sources0"', 'id="sources3"', 'id="sources4"']) {
-    if (!explorerCards.includes(marker)) fail("CORE multi-source UI card target is missing: " + marker);
+  if (!explorerCards.includes('comparison.id="sources"+i') || !explorerClient.includes('multiSourceIndexes={ethereum:0,base:3,arbitrum:4}')) {
+    fail("CORE multi-source UI card target mapping is missing");
   }
   for (const marker of ["/api/v1/core/multi-source?network=", "INSUFFICIENT_SOURCES", "DIVERGENT", "root.replaceChildren()", "Kaynakların blok yüksekliği uyumu"]) {
     if (!explorerClient.includes(marker)) fail("CORE multi-source UI safety marker is missing: " + marker);
