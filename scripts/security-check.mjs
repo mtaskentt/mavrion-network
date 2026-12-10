@@ -58,6 +58,7 @@ for (const file of requiredPages) {
     const attrs = match[1] || "";
     const source = match[2] || "";
     if (/\bsrc\s*=/i.test(attrs) || /application\/ld\+json/i.test(attrs)) continue;
+    if (source.trim()) fail(file + " contains inline executable JavaScript");
     try {
       new vm.Script(source, { filename: file + ":inline-script" });
     } catch (error) {
@@ -70,6 +71,16 @@ for (const file of requiredPages) {
   }
   if (/\b(?:eval\s*\(|new\s+Function\s*\()/i.test(html)) {
     fail(file + " contains eval or dynamic Function construction");
+  }
+  if (/\son[a-z]+\s*=/i.test(html)) {
+    fail(file + " contains an inline event handler");
+  }
+  if (/\sstyle\s*=/i.test(html)) {
+    fail(file + " contains an inline style attribute");
+  }
+  for (const match of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["'](\/assets\/[^"']+)["'][^>]*>/gi)) {
+    const assetPath = path.join(root, match[1].replace(/^\//, ""));
+    if (!fs.existsSync(assetPath)) fail(file + " references missing asset " + match[1]);
   }
   for (const method of forbiddenWalletMethods) {
     if (html.includes(method)) fail(file + " contains prohibited wallet method " + method);
@@ -89,6 +100,9 @@ if (!fs.existsSync(headersPath)) {
     const csp = cspLine.toLowerCase();
     for (const directive of ["default-src", "object-src 'none'", "base-uri", "frame-ancestors 'none'", "form-action"]) {
       if (!csp.includes(directive)) fail("CSP is missing directive: " + directive);
+    }
+    if (!csp.includes("script-src 'self'") || csp.includes("script-src 'self' 'unsafe-inline'")) {
+      fail("CSP script-src must disallow unsafe-inline");
     }
     for (const origin of requiredOrigins) {
       if (!cspLine.includes(origin)) fail("CSP connect-src is missing required origin: " + origin);
