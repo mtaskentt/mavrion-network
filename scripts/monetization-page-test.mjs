@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const html=fs.readFileSync("plans.html","utf8");
+const css=fs.readFileSync("assets/plans.css","utf8");
+assert.match(html,/<html lang="tr">/);
+assert.match(html,/<link rel="canonical" href="https:\/\/mavrion-network\.pages\.dev\/plans">/);
+assert.match(html,/name="description"/);
+assert.match(html,/\$19/);
+assert.match(html,/\$79/);
+assert.match(html,/şu anda ödeme alınmaz/i);
+assert.match(html,/mailto:mavrionnetwork@gmail\.com/);
+assert.match(html,/Ödeme altyapısı ve ücretli hesaplar henüz etkin değil/);
+assert.match(html,/Gelir veya kârlılık garantisi yok/);
+assert.match(css,/\.cards\{display:grid/);
+assert.doesNotMatch(html,/<form\b|<script\b[^>]*>/i);
+console.log("PASS monetization page: pricing hypotheses, honest pre-launch disclosure, contact CTAs and responsive layout");
