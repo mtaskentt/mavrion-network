@@ -56,6 +56,14 @@ CREATE TABLE IF NOT EXISTS core_provider_observations (
     )),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK (
+    (network_key IN ('ethereum', 'bsc', 'polygon', 'base', 'arbitrum') AND provider_key = 'publicnode')
+    OR (network_key = 'ethereum' AND provider_key = 'cloudflare')
+    OR (network_key = 'base' AND provider_key = 'base_public')
+    OR (network_key = 'arbitrum' AND provider_key = 'arbitrum_public')
+    OR (network_key = 'sui' AND provider_key = 'sui_graphql')
+    OR (network_key = 'tron' AND provider_key = 'trongrid')
+  ),
+  CHECK (
     (status = 'RESPONDED' AND block_height IS NOT NULL AND error_code IS NULL)
     OR
     (status = 'UNAVAILABLE' AND block_height IS NULL)
