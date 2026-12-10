@@ -120,7 +120,7 @@ async function probe(network) {
   } else if (network.kind === "sui") {
     const payload = await requestJson(network, { query: "{ checkpoint { sequenceNumber } }" });
     const sequence = payload?.data?.checkpoint?.sequenceNumber;
-    if (payload.errors || (typeof sequence !== "string" && typeof sequence !== "number") || !/^\d{1,24}$/.test(String(sequence))) {
+    if (payload.errors || (typeof sequence !== "string" && !(Number.isSafeInteger(sequence) && sequence >= 0)) || !/^\d{1,24}$/.test(String(sequence))) {
       throw new Error("Invalid SUI checkpoint");
     }
     latestBlock = String(sequence);
