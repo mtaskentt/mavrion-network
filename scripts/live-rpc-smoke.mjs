@@ -30,6 +30,7 @@ const NETWORKS = [
 
 const TIMEOUT_MS = 12_000;
 let hardFailures = 0;
+let unhealthyNetworks = 0;
 const results = [];
 
 async function rpc(url, method, params = []) {
@@ -107,13 +108,16 @@ for (const network of NETWORKS) {
   }
 
   results.push(record);
+  // A green monitoring run means every network has complete provider agreement.
+  // Degraded, incomplete, stale or conflicting evidence must be visible as a failed run.
+  if (record.status !== "AGREEMENT") unhealthyNetworks += 1;
   const icon = record.status === "AGREEMENT" ? "PASS" :
-    record.status === "UNAVAILABLE" ? "FAIL" : "WARN";
+    record.status === "UNAVAILABLE" || record.status === "DISAGREEMENT" ? "FAIL" : "WARN";
   console.log(icon + " " + JSON.stringify(record, (_, value) => typeof value === "bigint" ? value.toString() : value));
 }
 
 console.log("\nMAVRION live RPC smoke test summary");
 console.log("Networks checked: " + results.length);
 console.log("Hard failures (both providers unavailable): " + hardFailures);
-console.log("Warnings: " + results.filter(item => !["AGREEMENT"].includes(item.status)).length);
-if (hardFailures > 0) process.exitCode = 1;
+console.log("Networks requiring attention: " + unhealthyNetworks);
+if (unhealthyNetworks > 0) process.exitCode = 1;
