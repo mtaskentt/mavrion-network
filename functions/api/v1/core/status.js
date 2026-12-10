@@ -94,6 +94,13 @@ async function requestJson(provider, body) {
   }
 }
 
+function rpcResult(payload, expectedId) {
+  if (!payload || payload.jsonrpc !== "2.0" || payload.id !== expectedId || payload.error || !Object.prototype.hasOwnProperty.call(payload, "result")) {
+    throw new Error("Invalid JSON-RPC response");
+  }
+  return payload.result;
+}
+
 async function probe(network) {
   const started = Date.now();
   let latestBlock;
@@ -102,13 +109,14 @@ async function probe(network) {
       requestJson(network, { jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
       requestJson(network, { jsonrpc: "2.0", id: 2, method: "eth_blockNumber", params: [] })
     ]);
-    if (identity.error || String(identity.result).toLowerCase() !== network.chainId) {
+    if (String(rpcResult(identity, 1)).toLowerCase() !== network.chainId) {
       throw new Error("Unexpected chain identity");
     }
-    if (block.error || typeof block.result !== "string" || !/^0x[0-9a-f]{1,16}$/i.test(block.result)) {
+    const blockResult = rpcResult(block, 2);
+    if (typeof blockResult !== "string" || !/^0x[0-9a-f]{1,16}$/i.test(blockResult)) {
       throw new Error("Invalid block height");
     }
-    latestBlock = BigInt(block.result).toString();
+    latestBlock = BigInt(blockResult).toString();
   } else if (network.kind === "sui") {
     const payload = await requestJson(network, { query: "{ checkpoint { sequenceNumber } }" });
     const sequence = payload?.data?.checkpoint?.sequenceNumber;
