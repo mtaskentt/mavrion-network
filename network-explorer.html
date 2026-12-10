@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta charset="UTF-8">
@@ -49,6 +49,17 @@
 </div>
 
 <section class="grid" id="networks"></section>
+
+<section class="history-panel" aria-labelledby="scan-history-title">
+  <div class="history-heading">
+    <div>
+      <h2 id="scan-history-title">Tarama geçmişi</h2>
+      <p class="sub">Son 20 tarama yalnızca bu tarayıcıda saklanır. Sunucuya veya MAVRION hesabına gönderilmez.</p>
+    </div>
+    <button id="clear-history" class="secondary-button" type="button">Geçmişi temizle</button>
+  </div>
+  <div id="scan-history" aria-live="polite"><p class="sub">Henüz kayıtlı tarama yok.</p></div>
+</section>
 
 <section aria-labelledby="network-info" class="mavrion-inline-style-1">
 <h2 id="network-info">Ağ izleme nasıl çalışır?</h2>
