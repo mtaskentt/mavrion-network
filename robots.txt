@@ -1,5 +1,4 @@
-
 User-agent: *
 Allow: /
 
-Sitemap: https://mavrion-network.pages.dev/sitemap.xml
+Sitemap: https://mtaskentt.github.io/mavrion-network/sitemap.xml
