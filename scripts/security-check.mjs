@@ -256,6 +256,18 @@ if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
 if (!fs.existsSync(path.join(root, "scripts/core-history-test.mjs"))) {
   fail("CORE browser history behavior test script is missing");
 }
+const incidentEnginePath = path.join(root, "functions/lib/core/incidents.js");
+const incidentTestPath = path.join(root, "scripts/core-incident-test.mjs");
+const incidentDocPath = path.join(root, "docs/CORE-INCIDENTS.md");
+if (!fs.existsSync(incidentEnginePath) || !fs.existsSync(incidentTestPath) || !fs.existsSync(incidentDocPath)) {
+  fail("CORE incident engine, behavior test or release-gate documentation is missing");
+} else {
+  const incidentSource = fs.readFileSync(incidentEnginePath, "utf8");
+  for (const marker of ["PROVIDER_UNAVAILABLE", "HIGH_LATENCY", "BLOCK_HEIGHT_STALLED", "stateless"]) {
+    if (!incidentSource.includes(marker)) fail("CORE incident engine is missing rule marker: " + marker);
+  }
+  pass("CORE incident derivation rules and release gates are present");
+}
 if (!fs.existsSync(path.join(root, "migrations/0001_core_observations.sql")) || !fs.existsSync(path.join(root, "scripts/core-schema-test.py"))) {
   fail("CORE history schema migration or integrity test is missing");
 }
