@@ -284,5 +284,16 @@ pairs.push(...[
 ["güvenlik puanı değildir","not a security score"]
 ]);
 
+// Re-index translations added by later modules before the language switch initializes.
+// The original map build occurs earlier in this file; without this pass, late entries
+// silently remain unavailable to both English and Turkish users.
+pairs.forEach(([a,b])=>{
+ if(a===b)return;
+ const aTurkish=isTurkishText(a),bTurkish=isTurkishText(b);
+ if(aTurkish&&!bTurkish)addTranslation(b,a);
+ else if(!aTurkish&&bTurkish)addTranslation(a,b);
+ else addTranslation(a,b);
+});
+
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
