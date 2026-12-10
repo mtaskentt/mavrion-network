@@ -7,7 +7,7 @@
 - Separate Cloudflare Worker: `workers/core-sampler/index.js`.
 - Cron cadence: every 5 minutes.
 - Fixed target: the seven allowlisted CORE network status routes on `https://mavrion-network.pages.dev`.
-- Each result is normalized and inserted into `core_provider_observations`. The latest bounded observations are then evaluated and synchronized into the durable `core_incidents` and `core_incident_events` tables.
+- Ethereum, Base and Arbitrum are sampled through the fixed multi-source comparison API and persist two provider observations each; BNB Smart Chain, Polygon, Sui and TRON continue to persist one configured source each. Each result is normalized and inserted into `core_provider_observations`. The latest bounded observations are then evaluated and synchronized into the durable `core_incidents` and `core_incident_events` tables.
 - The Worker also removes rows older than the documented 30-day retention window.
 - The Worker has no public trigger endpoint; its fetch handler returns 404.
 - If the D1 binding is absent, the scheduled job fails closed rather than silently discarding measurements.
