@@ -1,6 +1,6 @@
 # MAVRION NETWORK — Product & Technical Architecture
 
-**Status:** Architecture baseline documented in main. CORE server-side status API and PROOFLINE multi-provider verification API are implemented with behavior tests in CI. Production browser/runtime checks, provider reliability and Cloudflare edge protection remain release gates.  
+**Status:** Architecture baseline documented in main. CORE status and history APIs, the five-minute scheduled sampler source, D1 migrations and PROOFLINE multi-provider verification API are implemented with behavior tests in CI. Cloudflare resource provisioning, production bindings, live runtime verification, provider reliability and edge protection remain release gates.  
 **Principle:** Read-only by default, evidence before claims, no custody of user funds.
 
 ## Product direction
@@ -9,10 +9,10 @@ MAVRION should evolve from a collection of public-data pages into a multi-chain 
 
 ### Product pillars
 
-1. **MAVRION CORE** — operational command center for chain/provider health, latency, data freshness and incidents. The current Pages Function checks seven supported networks through a fixed server-side provider allowlist; it validates EVM chain IDs and block heights, Sui checkpoints and TRON block heights.
+1. **MAVRION CORE** — operational command center for chain/provider health, latency, data freshness and incidents. The Pages Function checks seven supported networks through a fixed server-side provider allowlist; it validates EVM chain IDs and block heights, Sui checkpoints and TRON block heights. A separate sampler is implemented to persist scheduled observations and incident lifecycle data to D1, but it is not yet deployed to a provisioned database.
 2. **MAVRION SENTINEL** — evidence-based token and contract risk screening. Every finding carries its source, timestamp, coverage and limitations.
 3. **MAVRION ATLAS** — read-only wallet and portfolio intelligence with clear chain identification and valuation confidence.
-4. **MAVRION PROOFLINE** — cross-provider verification MVP compares chain identity, latest heights and block hashes at a shared height across independent EVM RPC endpoints. The current browser implementation is read-only and point-in-time. It can export JSON evidence with a SHA-256 content fingerprint and retain up to ten receipts locally in the visitor's browser. This fingerprint is not a provider signature or external notarization; server-side history and scheduled checks remain future work.
+4. **MAVRION PROOFLINE** — cross-provider verification MVP compares chain identity, latest heights and block hashes at a shared height across independent EVM RPC endpoints. The current browser implementation is read-only and point-in-time. It can export JSON evidence with a SHA-256 content fingerprint and retain up to ten receipts locally in the visitor's browser. This fingerprint is not a provider signature or external notarization.
 
 ## Target architecture
 
@@ -31,8 +31,11 @@ Domain services
 Provider adapters
   | EVM RPC | Sui GraphQL | TRON API | Market/security data |
         |
-Optional persistence (planned)
-  | KV cache | D1 accounts/preferences/alerts | Queue for scheduled checks
+CORE persistence (implemented, provisioning pending)
+  | D1 observations | incident lifecycle | five-minute Worker sampler
+        |
+Future customer data (not yet implemented)
+  | accounts/preferences/alerts | Queue-backed delivery | tenant isolation
 ```
 
 ### Trust boundaries
@@ -93,6 +96,6 @@ Do not build paid tiers before usage proves which workflows users repeatedly nee
 1. **Security baseline:** automated static checks, CSP/provider alignment, XSS review and CI gate.
 2. **Edge protection:** attach a custom domain, configure and verify a PROOFLINE rate-limit rule, and document false-positive handling.
 3. **Runtime validation:** browser tests on desktop/mobile, live RPC checks, failure-state tests and accessibility.
-4. **Data layer:** common provider adapters, typed response schemas, bounded caching and observability. CORE now has a same-origin server-side status route and a capped browser-local scan history (up to 20 scans per browser); scheduled server-side history and multi-provider CORE cross-checks remain future work.
+4. **CORE data layer:** deploy D1 migrations and the five-minute sampler; bind the same database to the Pages production environment; verify persisted observations, evidence quality and incident lifecycle from live data.
 5. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate provider availability and mobile downloads before public launch.
 6. **Commercial MVP:** saved monitors, alerts and customer workspaces; validate willingness to pay before expanding.
