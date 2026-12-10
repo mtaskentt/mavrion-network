@@ -21,7 +21,7 @@ Browser / Mobile Web
         |
 Static presentation layer (Cloudflare Pages)
         |
-Versioned API boundary (Cloudflare Worker — planned)
+Versioned API boundary (Cloudflare Pages Function — current; dedicated Worker gateway — future)
         |
 Input validation · rate limits · caching · request IDs
         |
@@ -57,9 +57,11 @@ Optional persistence (planned)
 
 ### Gate B — API boundary
 
-- Move provider fan-out behind a versioned Worker API only when there is a clear need.
+- The current provider fan-out runs in a versioned Cloudflare Pages Function; a dedicated Worker gateway is a future option, not yet deployed.
 - Validate chain IDs, addresses, query lengths and allowed operations server-side.
-- Apply per-IP and per-account rate limits, bounded timeouts, response-size limits and caching.
+- Bound provider timeouts, response bodies and block-height input sizes; reject redirects and malformed JSON-RPC data.
+- Edge rate limiting is a production release gate. The current `pages.dev` hostname has no confirmed zone-level WAF rule; attach a custom domain and activate a PROOFLINE-specific Cloudflare rate-limit rule before public launch.
+- Do not use per-isolate in-memory counters as production rate limiting. Cloudflare WAF counters are approximate; strict global quotas require a coordinated limiter.
 - Keep provider secrets in server-side secret storage; never in HTML or public JavaScript.
 - Use strict CORS allowlists and structured error responses.
 
@@ -89,7 +91,8 @@ Do not build paid tiers before usage proves which workflows users repeatedly nee
 ## Delivery sequence
 
 1. **Security baseline:** automated static checks, CSP/provider alignment, XSS review and CI gate.
-2. **Runtime validation:** browser tests on desktop/mobile, live RPC checks, failure-state tests and accessibility.
-3. **Data layer:** common provider adapters, typed response schemas, caching and observability.
-4. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate browser CORS, provider availability and mobile downloads before public launch.
-5. **Commercial MVP:** saved monitors, alerts and customer workspaces; validate willingness to pay before expanding.
+2. **Edge protection:** attach a custom domain, configure and verify a PROOFLINE rate-limit rule, and document false-positive handling.
+3. **Runtime validation:** browser tests on desktop/mobile, live RPC checks, failure-state tests and accessibility.
+4. **Data layer:** common provider adapters, typed response schemas, caching and observability.
+5. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate browser CORS, provider availability and mobile downloads before public launch.
+6. **Commercial MVP:** saved monitors, alerts and customer workspaces; validate willingness to pay before expanding.
