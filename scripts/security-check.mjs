@@ -192,7 +192,7 @@ if (!fs.existsSync(liveSmokePath)) {
   try {
     const liveSmoke = fs.readFileSync(liveSmokePath, "utf8");
     new vm.Script(["async function __liveSmoke() {", liveSmoke, "}"].join(String.fromCharCode(10)), { filename: "scripts/live-rpc-smoke.mjs" });
-    for (const marker of ["ethereum-rpc.publicnode.com", "cloudflare-eth.com", "mainnet.base.org", "arb1.arbitrum.io/rpc", "eth_getBlockByNumber"]) {
+    for (const marker of ["ethereum-rpc.publicnode.com", "cloudflare-eth.com", "mainnet.base.org", "arb1.arbitrum.io/rpc", "eth_getBlockByNumber", "MAX_RESPONSE_BYTES", 'redirect: "error"', "payload.id !== 1", "readBoundedJson"]) {
       if (!liveSmoke.includes(marker)) fail("Live RPC smoke test is missing provider/method " + marker);
     }
   } catch (error) {
@@ -252,16 +252,6 @@ if (!fs.existsSync(coreApiPath)) {
 }
 if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
   fail("CORE API behavior test script is missing");
-}
-const liveSmokePath = path.join(root, "scripts/live-rpc-smoke.mjs");
-if (!fs.existsSync(liveSmokePath)) {
-  fail("Live RPC smoke test script is missing");
-} else {
-  const liveSmoke = fs.readFileSync(liveSmokePath, "utf8");
-  for (const marker of ["MAX_RESPONSE_BYTES", "redirect: \\"error\\"", "payload.id !== 1", "readBoundedJson"]) {
-    if (!liveSmoke.includes(marker)) fail("Live RPC smoke test is missing safety control: " + marker);
-  }
-  pass("Live RPC smoke tests enforce bounded responses and JSON-RPC identity");
 }
 const coreDocPath = path.join(root, "docs/CORE-API.md");
 if (!fs.existsSync(coreDocPath)) {
