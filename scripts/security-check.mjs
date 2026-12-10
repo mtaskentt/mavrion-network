@@ -191,7 +191,7 @@ if (!fs.existsSync(liveSmokePath)) {
 } else {
   try {
     const liveSmoke = fs.readFileSync(liveSmokePath, "utf8");
-    new vm.Script("(async () => {\\n" + liveSmoke + "\\n})()", { filename: "scripts/live-rpc-smoke.mjs" });
+    new vm.Script(["async function __liveSmoke() {", liveSmoke, "}"].join(String.fromCharCode(10)), { filename: "scripts/live-rpc-smoke.mjs" });
     for (const marker of ["ethereum-rpc.publicnode.com", "cloudflare-eth.com", "mainnet.base.org", "arb1.arbitrum.io/rpc", "eth_getBlockByNumber"]) {
       if (!liveSmoke.includes(marker)) fail("Live RPC smoke test is missing provider/method " + marker);
     }
