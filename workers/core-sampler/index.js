@@ -1,16 +1,17 @@
 import { evaluateCoreIncidents } from "../../functions/lib/core/incidents.js";
 const NETWORKS = Object.freeze([
-  { key: "ethereum", provider: "publicnode" },
+  { key: "ethereum", multiSource: true },
   { key: "bsc", provider: "publicnode" },
   { key: "polygon", provider: "publicnode" },
-  { key: "base", provider: "publicnode" },
-  { key: "arbitrum", provider: "publicnode" },
+  { key: "base", multiSource: true },
+  { key: "arbitrum", multiSource: true },
   { key: "sui", provider: "sui_graphql" },
   { key: "tron", provider: "trongrid" }
 ]);
 
 const STATUS_ORIGIN = "https://mavrion-network.pages.dev";
 const STATUS_PATH = "/api/v1/core/status";
+const MULTI_SOURCE_PATH = "/api/v1/core/multi-source";
 const MAX_BODY_BYTES = 16384;
 const REQUEST_TIMEOUT_MS = 15000;
 const RETENTION_DAYS = 30;
@@ -195,13 +196,86 @@ export async function syncCoreIncidents(db, now = new Date()) {
     resolvedIncidents: plan.resolutions.length };
 }
 
+async function observeMultiSource(network, fetchImpl = fetch, now = () => new Date()) {
+  const observedAt = now().toISOString();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const providers = network.key === "ethereum"
+    ? [{ key: "publicnode" }, { key: "cloudflare" }]
+    : network.key === "base"
+      ? [{ key: "publicnode" }, { key: "base_public" }]
+      : [{ key: "publicnode" }, { key: "arbitrum_public" }];
+  try {
+    const url = new URL(MULTI_SOURCE_PATH, STATUS_ORIGIN);
+    url.searchParams.set("network", network.key);
+    const response = await fetchImpl(url.toString(), {
+      method: "GET", headers: { accept: "application/json" },
+      redirect: "error", signal: controller.signal
+    });
+    if (!response.ok || response.redirected) {
+      await response.body?.cancel();
+      throw new Error(response.status === 429 ? "Provider rate limited" : "Provider HTTP error");
+    }
+    const payload = await readJsonBounded(response);
+    if (payload?.network?.key !== network.key || !Array.isArray(payload.providers) ||
+        payload.providers.length !== 2) throw new Error("Invalid provider JSON");
+    const returned = new Map(payload.providers.map(item => [item.key, item]));
+    return providers.map(provider => {
+      const sample = returned.get(provider.key);
+      if (!sample || (sample.status !== "RESPONDED" && sample.status !== "UNAVAILABLE")) {
+        return {
+          observation_id: crypto.randomUUID(), network_key: network.key,
+          provider_key: provider.key, observed_at: observedAt, sample_kind: "scheduled",
+          status: "UNAVAILABLE", latency_ms: null, block_height: null,
+          chain_id: null, error_code: "INVALID_RESPONSE"
+        };
+      }
+      const valid = sample.status === "UNAVAILABLE" ||
+        (typeof sample.latestBlock === "string" && /^\\d{1,78}$/.test(sample.latestBlock) &&
+         Number.isSafeInteger(sample.responseTimeMs) && sample.responseTimeMs >= 0 &&
+         sample.responseTimeMs <= 120000 && typeof sample.checkedAt === "string" &&
+         Number.isFinite(Date.parse(sample.checkedAt)));
+      if (!valid) {
+        return {
+          observation_id: crypto.randomUUID(), network_key: network.key,
+          provider_key: provider.key, observed_at: observedAt, sample_kind: "scheduled",
+          status: "UNAVAILABLE", latency_ms: null, block_height: null,
+          chain_id: null, error_code: "INVALID_RESPONSE"
+        };
+      }
+      return {
+        observation_id: crypto.randomUUID(), network_key: network.key,
+        provider_key: provider.key,
+        observed_at: sample.status === "RESPONDED" ? new Date(sample.checkedAt).toISOString() : observedAt,
+        sample_kind: "scheduled", status: sample.status,
+        latency_ms: sample.status === "RESPONDED" ? sample.responseTimeMs : null,
+        block_height: sample.status === "RESPONDED" ? sample.latestBlock : null,
+        chain_id: null,
+        error_code: sample.status === "RESPONDED" ? null :
+          (["TIMEOUT", "HTTP_ERROR", "WRONG_CHAIN", "INVALID_RESPONSE"].includes(sample.errorCode)
+            ? sample.errorCode : "PROVIDER_ERROR")
+      };
+    });
+  } catch (error) {
+    return providers.map(provider => ({
+      observation_id: crypto.randomUUID(), network_key: network.key,
+      provider_key: provider.key, observed_at: observedAt, sample_kind: "scheduled",
+      status: "UNAVAILABLE", latency_ms: null, block_height: null, chain_id: null,
+      error_code: error.name === "AbortError" ? "TIMEOUT" : errorCode("UNAVAILABLE", error.message)
+    }));
+  } finally { clearTimeout(timer); }
+}
+
 export async function runCoreSampling(env, options = {}) {
   if (!env?.DB || typeof env.DB.prepare !== "function" || typeof env.DB.batch !== "function") {
     throw new Error("CORE D1 binding is required; sampling aborted without persistence.");
   }
   const fetchImpl = options.fetchImpl || fetch;
   const now = options.now || (() => new Date());
-  const observations = await Promise.all(NETWORKS.map(network => observe(network, fetchImpl, now)));
+  const batches = await Promise.all(NETWORKS.map(network => network.multiSource
+    ? observeMultiSource(network, fetchImpl, now)
+    : observe(network, fetchImpl, now)));
+  const observations = batches.flat();
   const statements = observations.map(row => env.DB.prepare(
     `INSERT INTO core_provider_observations
       (observation_id, network_key, provider_key, observed_at, sample_kind, status,
@@ -218,7 +292,7 @@ export async function runCoreSampling(env, options = {}) {
   const results = await env.DB.batch(statements);
   const incidentLifecycle = await syncCoreIncidents(env.DB, now());
   return {
-    sampledNetworks: observations.length,
+    sampledNetworks: NETWORKS.length,
     persistedObservations: observations.length,
     retentionDeleted: Number(results[results.length - 1]?.meta?.changes || 0),
     incidentLifecycle
