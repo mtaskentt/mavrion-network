@@ -153,7 +153,31 @@ pairs.push(...[
 ["Risk Intelligence","Risk İstihbaratı"],
 ["INDEPENDENT WEB3 TECHNOLOGY","BAĞIMSIZ WEB3 TEKNOLOJİSİ"]
 ]);
-function isTurkishText(value){
+
+pairs.push(...[
+["Access MAVRION tools and the digital infrastructure center from one place.","MAVRION araçlarına ve dijital altyapı merkezine tek noktadan erişin."],
+["Explore public network data across different blockchain ecosystems.","Farklı blokzincir ağlarının herkese açık verilerini keşfedin."],
+["Learn about digital assets and blockchain token data.","Dijital varlıklar ve blokzincir token verileri hakkında bilgi edinin."],
+["Review risk indicators for digital assets and blockchain addresses.","Dijital varlıklar ve blokzincir adresleri için risk göstergelerini inceleyin."],
+["Turn technology into sustainable revenue","Teknolojiyi sürdürülebilir gelire dönüştürmek"],
+["We are preparing free access, a Pro subscription and a Team/API pilot model for MAVRION CORE. Paid access is not open yet; first we are validating real customer needs and pricing demand.","MAVRION CORE için ücretsiz kullanım, Pro abonelik ve ekip/API pilot modelini hazırlıyoruz. Ücretli erişim henüz açık değil; önce gerçek müşteri ihtiyacını ve fiyat talebini doğruluyoruz."],
+["VIEW PLANS AND EARLY ACCESS","PLANLARI VE ERKEN ERİŞİMİ GÖR"],
+["Explore MAVRION tools and independent Web3 infrastructure.","MAVRION araçlarını ve bağımsız Web3 altyapısını keşfedin."],
+["View public blockchain network data and RPC response times.","Blokzincir ağlarının herkese açık verilerini ve RPC yanıt sürelerini görüntüleyin."],
+["Network scan is waiting...","Ağ taraması bekleniyor..."],
+["REFRESH NETWORKS","AĞLARI YENİLE"],
+["RETURN TO COMMAND CENTER","Kontrol Merkezine Dön"],
+["Review the displayed network data","Gösterilen ağ verileri nasıl yorumlanmalı?"],
+["Use the Refresh Networks button to check the networks again. If a request fails, try again shortly or verify it with the relevant network's official explorer. This page displays public technical data; it does not connect a wallet, sign transactions or provide investment advice.","Ağları yeniden kontrol etmek için “Refresh Networks” düğmesini kullanın. Bir sorgu başarısız olduğunda kısa süre sonra yeniden deneyin veya ilgili ağın resmi gezgininden doğrulama yapın. Bu sayfa herkese açık teknik verileri görüntüler; cüzdan bağlamaz, işlem imzalamaz ve yatırım tavsiyesi sunmaz."],
+["View network status, track block data and query public wallet balances. This tool does not sign transactions or request private keys.","Ağ durumlarını görüntüleyin, blok verilerini takip edin ve halka açık cüzdan bakiyelerini sorgulayın. Bu araç işlem imzalamaz ve özel anahtar istemez."],
+["Explore network data","Ağ verilerini keşfedin"],
+["OPEN TOOL","ARACI AÇ"],
+["OPEN TOKEN RESEARCH","TOKEN ARAŞTIRMASINI AÇ"],
+["OPEN WALLET ANALYSIS","CÜZDAN ANALİZİNİ AÇ"],
+["OPEN NETWORK EXPLORER","AĞ GEZGİNİNİ AÇ"],
+["OPEN RISK ANALYSIS","RİSK ANALİZİNİ AÇ"]
+]);
+\nfunction isTurkishText(value){
  return /[çğıöşüÇĞİÖŞÜ]/.test(value) ||
   /\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\b/i.test(value);
 }
