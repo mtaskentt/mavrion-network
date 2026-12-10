@@ -125,6 +125,14 @@ pairs.push(...[
 ["Abonelik modeli düzenli gelir potansiyeli taşır; ancak müşteri edinme, destek, altyapı maliyeti ve ürün bakımı gerektirir. Gelir veya kârlılık garantisi yoktur.","A subscription model has recurring revenue potential, but it requires customer acquisition, support, infrastructure costs and product maintenance. There is no guarantee of revenue or profitability."],
 ["İletişim","Contact"]
 ]);
+pairs.push(...[
+["MAVRION CORE · ERKEN ERİŞİM","MAVRION CORE · EARLY ACCESS"],
+["MAVRION BUSINESS","MAVRION İŞ MODELİ"],
+["Teknolojiyi sürdürülebilir gelire dönüştürmek","Turning technology into sustainable revenue"],
+["MAVRION CORE için ücretsiz kullanım, Pro abonelik ve ekip/API pilot modelini hazırlıyoruz. Ücretli erişim henüz açık değil; önce gerçek müşteri ihtiyacını ve fiyat talebini doğruluyoruz.","We are preparing free access, a Pro subscription and a Team/API pilot model for MAVRION CORE. Paid access is not open yet; first we are validating real customer needs and pricing demand."],
+["GELİR MODELİ","REVENUE MODEL"],
+["PLANLARI VE ERKEN ERİŞİMİ GÖR","VIEW PLANS AND EARLY ACCESS"]
+]);
 function isTurkishText(value){
  return /[çğıöşüÇĞİÖŞÜ]/.test(value) ||
   /\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\b/i.test(value);
