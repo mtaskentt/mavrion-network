@@ -1,6 +1,6 @@
 # MAVRION NETWORK — Product & Technical Architecture
 
-**Status:** Architecture baseline documented; PROOFLINE browser MVP implemented in a separate feature branch and pending validation/deployment.  
+**Status:** Architecture baseline documented in main. PROOFLINE browser MVP is merged, including point-in-time multi-provider checks and downloadable local JSON evidence receipts. Static CI checks pass; browser-level runtime, RPC/CORS and Cloudflare production verification remain open release gates.  
 **Principle:** Read-only by default, evidence before claims, no custody of user funds.
 
 ## Product direction
@@ -12,7 +12,7 @@ MAVRION should evolve from a collection of public-data pages into a multi-chain 
 1. **MAVRION CORE** — operational command center for chain/provider health, latency, data freshness and incidents.
 2. **MAVRION SENTINEL** — evidence-based token and contract risk screening. Every finding carries its source, timestamp, coverage and limitations.
 3. **MAVRION ATLAS** — read-only wallet and portfolio intelligence with clear chain identification and valuation confidence.
-4. **MAVRION PROOFLINE** — cross-provider verification MVP compares chain identity, latest heights and block hashes at a shared height across independent EVM RPC endpoints. The current browser prototype is read-only and point-in-time; persistent evidence history and scheduled checks remain future work.
+4. **MAVRION PROOFLINE** — cross-provider verification MVP compares chain identity, latest heights and block hashes at a shared height across independent EVM RPC endpoints. The current browser implementation is read-only and point-in-time. It can export JSON evidence with a SHA-256 content fingerprint and retain up to ten receipts locally in the visitor's browser. This fingerprint is not a provider signature or external notarization; server-side history and scheduled checks remain future work.
 
 ## Target architecture
 
@@ -48,8 +48,8 @@ Optional persistence (planned)
 
 ### Gate A — current static site
 
-- Syntax-check every inline JavaScript block.
-- Check security headers and CSP against the provider endpoints actually used.
+- Keep executable JavaScript in same-origin external assets; CI parses referenced scripts and rejects inline executable code.
+- Enforce `script-src 'self'`, check security headers and CSP provider origins, and reject inline event handlers and style attributes. `style-src 'unsafe-inline'` remains temporarily for existing dynamic styling and is a separate hardening task.
 - Prevent accidental addition of wallet signing/transaction methods.
 - Check canonical routes and sitemap consistency.
 - Keep remote JavaScript dependencies out of the browser unless reviewed, pinned and integrity-protected.
@@ -90,5 +90,5 @@ Do not build paid tiers before usage proves which workflows users repeatedly nee
 1. **Security baseline:** automated static checks, CSP/provider alignment, XSS review and CI gate.
 2. **Runtime validation:** browser tests on desktop/mobile, live RPC checks, failure-state tests and accessibility.
 3. **Data layer:** common provider adapters, typed response schemas, caching and observability.
-4. **Proofline MVP:** independent provider comparison and evidence history for a small set of networks.
+4. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate browser CORS, provider availability and mobile downloads before public launch.
 5. **Commercial MVP:** saved monitors, alerts and customer workspaces; validate willingness to pay before expanding.

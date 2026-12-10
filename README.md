@@ -1,33 +1,34 @@
-# mavrion-network
-MAVRION NETWORK – BEYOND EVERY NETWORK
-MAVRION NETWORK
+# MAVRION NETWORK
 
-BEYOND EVERY NETWORK
+**BEYOND EVERY NETWORK**
 
-Proje Hakkında
+MAVRION NETWORK is being developed as a multi-chain Web3 intelligence and infrastructure-verification product. The current application focuses on read-only network data, wallet intelligence, token-risk signals and independent RPC consistency checks.
 
-MAVRION NETWORK, farklı blokzincir ağlarını birbirine bağlamayı, dijital varlıkların ağlar arasında hareketini kolaylaştırmayı ve geleceğin merkeziyetsiz finans altyapısını geliştirmeyi hedefleyen bir teknoloji projesidir.
+## Current product modules
 
-Vizyonumuz
+- **MAVRION CORE** — public blockchain endpoint health, block/checkpoint data and response latency.
+- **MAVRION SENTINEL** — token and contract risk indicators sourced from third-party data providers. Signals are informational and coverage-dependent.
+- **MAVRION ATLAS** — read-only public-address and portfolio analysis across supported networks.
+- **MAVRION PROOFLINE** — compares independent RPC providers on Ethereum, Base and Arbitrum at a shared block height. It can create a portable JSON evidence receipt with a SHA-256 content fingerprint and keep a small local history in the visitor's browser.
 
-Teknoloji geliştikçe önemini kaybetmeyen, gerçek ihtiyaçlara hizmet eden, güvenilir ve sürdürülebilir bir blokzincir altyapısı oluşturmak.
+## Security boundaries
 
-Temel Hedefler
+- The application does not request seed phrases or private keys.
+- Wallet functionality is read-only. It does not sign transactions, transfer assets, approve tokens, swap, bridge or custody funds.
+- Public RPC agreement is not proof that a blockchain, token, contract or provider is safe.
+- Provider failures and incomplete data must be treated as unknown, not as a safe result.
+- The static security checks run automatically on pull requests and pushes to the main branch.
 
-- Çoklu ağ bağlantısı
-- Zincirler arası birlikte çalışabilirlik
-- Merkeziyetsiz finans altyapısı
-- Gerçek dünya varlıklarıyla entegrasyon
-- Güvenli ve ölçeklenebilir teknoloji
+## Project status
 
-Token Ekonomisi
+This is an active product-development project. The current release is a browser-based prototype, not a production-grade blockchain network or audited financial product.
 
-- Planlanan maksimum arz: 100.000.000 MAVRION
-- Token henüz piyasaya sürülmemiştir.
-- Dağıtım ve kullanım modeli geliştirme aşamasındadır.
+**MAVRION does not currently operate its own blockchain or have a deployed native token contract.** No fixed token supply, token allocation, bridge, exchange listing or token utility should be treated as finalized or announced.
 
-Geliştirme Durumu
+## Architecture
 
-MAVRION NETWORK şu anda planlama ve mimari tasarım aşamasındadır.
+See [Product & Technical Architecture](docs/PRODUCT-ARCHITECTURE.md) for the system boundaries, security gates, roadmap and revenue hypotheses.
 
-Resmi slogan: BEYOND EVERY NETWORK
+## Official slogan
+
+**BEYOND EVERY NETWORK**
