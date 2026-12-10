@@ -25,7 +25,7 @@ const zeroVariance = evaluateLatencyAnomalies(rows([0, 0, 0, 0, 0, 0, 0, 0, 0, 2
 assert.equal(zeroVariance[0].status, "ANOMALY", "absolute floor handles zero-variance baselines");
 const robust = evaluateLatencyAnomalies(rows([100, 101, 99, 100, 102, 98, 101, 100, 5000, 100, 100, 100, 100]));
 assert.equal(robust[0].status, "NORMAL", "median/MAD baseline resists an isolated historical outlier");
-const stale = evaluateLatencyAnomalies(rows([100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]));
+const stale = evaluateLatencyAnomalies(rows([100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]), { maxBaselineAgeMs: 1 });
 assert.equal(stale[0].status, "INSUFFICIENT_DATA");
 assert.throws(() => evaluateLatencyAnomalies({}, {}), /must be an array/);
 assert.throws(() => evaluateLatencyAnomalies(rows([1]), { madMultiplier: 0 }), /invalid anomaly option/);
