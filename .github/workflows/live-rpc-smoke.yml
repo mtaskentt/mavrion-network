@@ -1,0 +1,24 @@
+name: MAVRION Live RPC Smoke Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  live-rpc-smoke:
+    name: Verify live RPC providers
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Compare live RPC providers
+        run: node scripts/live-rpc-smoke.mjs
