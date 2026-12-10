@@ -1,64 +1,55 @@
 # MAVRION Token — Initial Design & Launch Gates
 
-**Status:** Draft for founder review. This document records a proposed token design; it does not announce a live token, public sale, listing, price, or investment opportunity.
+**Status:** Draft implementation specification. No token is deployed and no public sale is open.
 
-## Objective
+## Selected network
 
-Explore the lowest-cost responsible path to create a fixed-supply MAVRION token and, only after the required checks, distribute part of the supply to real users. A token deployment does not guarantee buyers, liquidity, revenue, or price appreciation.
+- **Network:** TRON
+- **Token standard:** TRC-20-compatible Solidity contract
+- **First deployment target:** TRON Shasta testnet
+- **Mainnet:** Not authorized or funded yet; deployment requires TRX for network resources/fees.
+- **Wallet target:** Trust Wallet, subject to successful testnet/mainnet import and explorer verification.
+- **Token name and proposed ticker:** MAVRION (ticker choice remains subject to availability checks).
 
-## Proposed supply
+## Supply and contract behavior
 
-- **Maximum and initial supply:** 150,000,000 MAVRION.
-- **Decimals:** undecided; choose and document before implementation.
-- **Minting:** no post-deployment mint function. The deployed contract must not allow the supply to increase.
-- **Burning:** optional, only from tokens already held by an authorized holder or treasury. Burns must be irreversible, publicly verifiable, and never represented as scheduled unless a schedule is actually adopted and funded.
-- **Ticker and network:** not finalized. Select a chain only after checking deployment cost, wallet support, explorer verification, liquidity requirements, and user demand.
+- **Initial supply:** 150,000,000 MAVRION.
+- **Decimals:** 18.
+- **Minting:** One-time creation in the constructor. No public or privileged mint function exists; supply cannot be increased after deployment.
+- **Burning:** Optional holder-initiated burn of the caller's own tokens. Burn is irreversible and reduces total supply.
+- **Administration:** No owner, pause, blacklist, tax, proxy, or upgrade function is included in the initial minimal contract.
+- **Initial custody:** The entire initial supply is assigned to the deploying wallet. Allocation wallets must be created and verified, then allocations distributed transparently before any sale. Do not describe the allocations as already separated or locked.
 
-## Proposed allocation
+## Proposed allocation (not yet distributed)
 
 | Allocation | Amount | Share | Intended purpose |
 |---|---:|---:|---|
-| Founder | 50,000,000 | 33.3333% | Founder allocation; custody, vesting and disclosure terms must be published before distribution |
-| Community distribution | 50,000,000 | 33.3333% | Any future public/community distribution, subject to legal review and transparent sale terms |
+| Founder | 50,000,000 | 33.3333% | Founder allocation; custody and any vesting terms must be disclosed |
+| Community distribution | 50,000,000 | 33.3333% | Potential future community/public distribution, subject to legal review and sale terms |
 | Project treasury | 50,000,000 | 33.3333% | Development, contributors, events, grants, donations and disclosed operating expenses |
 | **Total** | **150,000,000** | **100%** | |
 
-These are proposed allocations, not deployed balances. No allocation should be described as locked, vested, sold, circulating, or held in a wallet until technically implemented and independently verifiable.
+These are intended allocations, not on-chain balances. The contract itself does not enforce this split.
 
-## Non-negotiable transparency rules
+## Required checks before any real-money sale
 
-1. Publish the contract address, verified source code, chain, total supply and treasury addresses after deployment.
-2. Publish allocation wallets and any vesting/lockup contracts before any public distribution.
-3. Disclose founder control, treasury control, admin privileges and any upgrade or pause powers. Prefer an immutable, minimal contract; do not claim renounced ownership unless verified on-chain.
-4. Publish sale price, accepted asset, sale window, minimum/maximum purchase, refund/cancellation terms, eligibility restrictions, fees and use of proceeds before accepting funds.
-5. Never promise returns, guaranteed listings, guaranteed liquidity, price targets or guaranteed buyers.
-6. Do not create fake volume, wash trades, fabricated holders, misleading partnerships, undisclosed paid promotion or artificial pumps.
-7. Keep public records of treasury receipts and spending. Do not mix personal funds with project funds without clear disclosure.
+1. Compile and test the exact source with a TRON-compatible Solidity toolchain.
+2. Review and independently test transfer, allowance, transferFrom, and burn behavior.
+3. Deploy to Shasta testnet and verify the source and token metadata in a TRON explorer.
+4. Test Trust Wallet visibility and transfers; wallet display is not proof of a listing or market.
+5. Create separate, publicly disclosed founder, community-sale, and treasury wallets; distribute the intended amounts and verify transactions.
+6. Obtain qualified legal advice on Turkish and relevant cross-border rules before advertising or accepting a public token sale.
+7. Publish sale price, accepted asset, sale dates, eligibility, limits, refund terms, fees, custody, treasury control and use of proceeds before taking funds.
+8. Do not promise returns, exchange listings, liquidity, price targets, or guaranteed buyers.
+9. Never create fake volume, wash trades, fabricated holders, undisclosed paid promotion, or artificial pumps.
 
-## Testnet vs. real launch
+## Testnet and cost reality
 
-- Testnet tokens are for testing only and have no promised monetary value. A testnet transfer or faucet balance is not revenue.
-- Mainnet deployment normally requires the chain's native gas token. Creating a token for free in a web interface does not make mainnet deployment or trading free.
-- A tradable market also requires a legitimate distribution path and, where applicable, liquidity. Liquidity is not free and must never be implied to exist before it is funded.
-- Do not collect money or advertise a public sale while the chain, contract, legal status, sale terms, custody, security and refund process remain unresolved.
+- Shasta test tokens are for testing and have no promised monetary value. Testnet transfers are not revenue.
+- Testnet deployment still requires test TRX/resources; faucet availability and quotas are not guaranteed.
+- TRON mainnet deployment and transfers require TRX and/or available network resources. A zero-capital launch is not guaranteed.
+- A token contract alone does not create buyers, a market, liquidity, or revenue. Do not accept funds until the contract, legal status, sale terms, and refund process are ready.
 
-## Launch gates — all must be checked
+## Current implementation boundary
 
-- [ ] Choose the network based on actual cost and technical compatibility.
-- [ ] Confirm the token name, ticker, decimals and final allocation policy.
-- [ ] Review applicable Turkish and other relevant laws/regulations with qualified counsel before any public offer, marketing or fundraising.
-- [ ] Prepare accurate risk disclosures and sale terms; describe any utility only if it is already implemented or clearly labeled as future/uncommitted.
-- [ ] Implement and test a minimal fixed-supply contract with no mint function.
-- [ ] Run testnet tests and independently review the contract; do not describe it as audited unless a real independent audit has occurred.
-- [ ] Decide and implement transparent founder/treasury custody, vesting and access controls.
-- [ ] Verify source code and publish contract, allocation and treasury evidence.
-- [ ] Confirm a lawful, transparent distribution and refund process.
-- [ ] Confirm real gas and liquidity funding before announcing a mainnet market.
-
-## Immediate zero-budget work
-
-Until a lawful, funded mainnet launch is feasible, continue with documentation, testnet experiments, contract tests, website disclosures and audience research. Do not imply that this work has created a live coin or generated income.
-
-## Current status
-
-As of this draft, MAVRION has no deployed native token contract, no confirmed mainnet token, no public sale, no exchange listing, and no token revenue. The existing MAVRION application remains a read-only Web3 intelligence prototype.
+The accompanying Solidity contract is an initial, unaudited fixed-supply implementation. It is not yet compiled, tested, audited, deployed, or approved for a public sale. Do not use it to solicit funds before all launch gates are complete.
