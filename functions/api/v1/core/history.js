@@ -1,3 +1,4 @@
+import { assessEvidenceQuality } from "../../../lib/core/evidence-quality.js";
 const NETWORKS = new Set(["ethereum", "bsc", "polygon", "base", "arbitrum", "sui", "tron"]);
 const DEFAULT_HOURS = 24;
 const MAX_HOURS = 168;
@@ -47,6 +48,13 @@ export async function onRequestGet(context) {
       ? await statement.bind(network, since, MAX_ROWS).all()
       : await statement.bind(since, MAX_ROWS).all();
     const rows = Array.isArray(result?.results) ? result.results : [];
+    const summarySql = "SELECT network_key, COUNT(*) AS total_samples, SUM(CASE WHEN status = 'RESPONDED' THEN 1 ELSE 0 END) AS responded_samples, COUNT(DISTINCT provider_key) AS provider_count, MAX(observed_at) AS latest_observed_at FROM core_provider_observations WHERE " + (network ? "network_key = ? AND " : "") + "observed_at >= ? GROUP BY network_key";
+    const summaryStatement = db.prepare(summarySql);
+    const summaryResult = network
+      ? await summaryStatement.bind(network, since).all()
+      : await summaryStatement.bind(since).all();
+    const quality = (Array.isArray(summaryResult?.results) ? summaryResult.results : [])
+      .map(row => assessEvidenceQuality(row, Date.now(), hours));
     return json({
       schemaVersion: "1.0",
       product: "MAVRION CORE",
@@ -55,6 +63,7 @@ export async function onRequestGet(context) {
       windowHours: hours,
       limit: MAX_ROWS,
       truncated: rows.length === MAX_ROWS,
+      evidenceQuality: quality,
       observations: rows.map(row => ({
         observationId: row.observation_id,
         networkKey: row.network_key,
