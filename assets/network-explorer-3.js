@@ -350,15 +350,21 @@ let online=0;
 let totalTime=0;
 
 try {
-const results=await Promise.all(networks.map(n=>checkNetwork(n)));
-
-results.forEach((result,i)=>{
+const results=new Array(networks.length);
+let completed=0;
+await Promise.all(networks.map(async (network,i)=>{
+const result=await checkNetwork(network);
+results[i]=result;
 updateCard(i,result);
+completed++;
 if(result.online){
 online++;
-totalTime+=result.time;
+totalTime+=Number(result.time)||0;
 }
-});
+const average=online?Math.round(totalTime/online)+" ms":"—";
+status.textContent=completed+"/"+networks.length+" ağ kontrol edildi · "+
+online+" ağ yanıt verdi · Ortalama: "+average;
+}));
 
 const average=online?Math.round(totalTime/online)+" ms":"Unavailable";
 status.textContent=online+"/"+networks.length+
@@ -366,7 +372,7 @@ status.textContent=online+"/"+networks.length+
 " · Son tarama: "+new Date().toLocaleTimeString();
 
 saveScanHistory(results);
-await loadMultiSourceComparisons();
+loadMultiSourceComparisons();
 } catch {
 status.textContent="Tarama tamamlanamadı. Lütfen yeniden deneyin.";
 } finally {
