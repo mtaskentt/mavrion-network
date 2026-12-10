@@ -231,6 +231,39 @@ if (!fs.existsSync(apiPath)) {
     fail("PROOFLINE API module validation failed: " + error.message);
   }
 }
+const coreApiPath = path.join(root, "functions/api/v1/core/status.js");
+if (!fs.existsSync(coreApiPath)) {
+  fail("MAVRION CORE server status API route is missing");
+} else {
+  try {
+    const coreSource = fs.readFileSync(coreApiPath, "utf8");
+    const coreModule = await import("data:text/javascript;base64," + Buffer.from(coreSource).toString("base64"));
+    if (typeof coreModule.onRequestGet !== "function") fail("CORE API must export onRequestGet");
+    for (const marker of ["MAX_RESPONSE_BYTES", "redirect: \\"error\\"", "eth_chainId", "eth_blockNumber", "sequenceNumber", "getnowblock"]) {
+      if (!coreSource.includes(marker)) fail("CORE API is missing required validation or adapter marker: " + marker);
+    }
+    for (const provider of ["ethereum-rpc.publicnode.com", "bsc-rpc.publicnode.com", "polygon-bor-rpc.publicnode.com", "base-rpc.publicnode.com", "arbitrum-one-rpc.publicnode.com", "graphql.mainnet.sui.io", "api.trongrid.io"]) {
+      if (!coreSource.includes(provider)) fail("CORE API is missing fixed provider allowlist entry: " + provider);
+    }
+    if (coreSource.includes("request.url") && /new URL\\(.*searchParams.*url/i.test(coreSource)) fail("CORE API must not accept user-controlled provider URLs");
+    pass("CORE server API module imports; fixed providers and response bounds checked");
+  } catch (error) {
+    fail("CORE API module validation failed: " + error.message);
+  }
+}
+if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
+  fail("CORE API behavior test script is missing");
+}
+const coreDocPath = path.join(root, "docs/CORE-API.md");
+if (!fs.existsSync(coreDocPath)) {
+  fail("CORE API documentation is missing");
+} else {
+  const coreDoc = fs.readFileSync(coreDocPath, "utf8");
+  for (const marker of ["64 KiB", "Same-origin GET only", "not proof"]) {
+    if (!coreDoc.toLowerCase().includes(marker.toLowerCase())) fail("CORE API documentation is missing: " + marker);
+  }
+}
+
 const edgeProtectionDoc = path.join(root, "docs/CLOUDFLARE-EDGE-PROTECTION.md");
 if (!fs.existsSync(edgeProtectionDoc)) {
   fail("Cloudflare edge rate-limiting release-gate documentation is missing");
