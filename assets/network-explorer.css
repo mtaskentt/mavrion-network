@@ -125,3 +125,12 @@ font-size:12px;
 .mavrion-inline-style-5{margin-top:12px}
 .mavrion-inline-style-6{margin-top:12px}
 .mavrion-inline-style-7{color:#55b7ff}
+
+.history-panel{margin-top:24px;padding:22px;background:#0b1425;border:1px solid #203451;border-radius:12px}
+.history-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.history-heading h2{margin:0 0 8px;font-size:20px}
+.history-heading .sub{margin:0 0 14px;font-size:13px}
+.secondary-button{background:transparent;border:1px solid #38516f;color:#c6d7ed;padding:10px 14px}
+.history-list{list-style:none;padding:0;margin:12px 0 0}
+.history-list li{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #203451;color:#edf4ff;font-size:13px}
+.history-list time{color:#91a9c8}
