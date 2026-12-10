@@ -22,6 +22,8 @@ jobs:
           node-version: 20
       - name: Run security guardrails
         run: node scripts/security-check.mjs
+      - name: Run site route, asset and language integrity tests
+        run: node scripts/site-integrity-test.mjs
       - name: Run PROOFLINE API behavior tests
         run: node scripts/proofline-api-test.mjs
       - name: Run CORE API behavior tests
