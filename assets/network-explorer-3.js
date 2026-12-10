@@ -157,12 +157,12 @@ function renderServerHistory(payload) {
       title.textContent = item.networkKey.toUpperCase();
       const score = document.createElement("div");
       score.className = "server-quality-score";
-      score.textContent = item.score === null ? "Yetersiz veri" : item.score + "/100 · " + item.level;
+      score.textContent = item.score === null ? (item.level === "CLOCK_SKEW" ? "Saat uyuşmazlığı" : "Yetersiz veri") : item.score + "/100 · " + item.level;
       const detail = document.createElement("p");
       detail.className = "sub";
       detail.textContent = item.sampleCount + " örnek · erişilebilirlik " +
         (item.availabilityRate === null ? "—" : item.availabilityRate + "%") +
-        " · örnekleme kapsamı " + item.cadenceCoverage + "% · kaynak " + item.providerCount;
+        " · örnekleme kapsamı " + item.cadenceCoverage + "% · tazelik " + (item.freshnessAgeSeconds === null ? "doğrulanmadı" : Math.floor(item.freshnessAgeSeconds / 60) + " dk") + " · kaynak " + item.providerCount;
       card.append(title, score, detail);
       qualityGrid.appendChild(card);
     });
