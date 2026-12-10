@@ -417,6 +417,21 @@ if (![multiSourcePath, multiSourceTestPath, multiSourceDocPath].every(file => fs
   pass("CORE multi-source comparison and insufficient-source guardrails checked");
 }
 
+const multiSourceUiTestPath = path.join(root, "scripts/core-multi-source-ui-test.mjs");
+if (!fs.existsSync(multiSourceUiTestPath)) {
+  fail("CORE multi-source explorer UI behavior test is missing");
+} else {
+  const explorerCards = fs.readFileSync(path.join(root, "assets/network-explorer-1.js"), "utf8");
+  const explorerClient = fs.readFileSync(path.join(root, "assets/network-explorer-3.js"), "utf8");
+  for (const marker of ['id="sources0"', 'id="sources3"', 'id="sources4"']) {
+    if (!explorerCards.includes(marker)) fail("CORE multi-source UI card target is missing: " + marker);
+  }
+  for (const marker of ["/api/v1/core/multi-source?network=", "INSUFFICIENT_SOURCES", "DIVERGENT", "root.replaceChildren()", "Kaynakların blok yüksekliği uyumu"]) {
+    if (!explorerClient.includes(marker)) fail("CORE multi-source UI safety marker is missing: " + marker);
+  }
+  pass("CORE multi-source explorer UI renders source agreement, divergence and insufficient-data states");
+}
+
 if (failures.length) {
   console.error("\nSECURITY CHECK FAILED");
   for (const failure of failures) console.error("FAIL " + failure);
