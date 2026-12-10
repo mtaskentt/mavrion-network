@@ -28,6 +28,8 @@ jobs:
         run: node scripts/core-api-test.mjs
       - name: Run CORE browser history behavior tests
         run: node scripts/core-history-test.mjs
+      - name: Run CORE historical API behavior tests
+        run: node scripts/core-history-api-test.mjs
       - name: Run CORE schema integrity tests
         run: python3 scripts/core-schema-test.py
       - name: Run CORE incident derivation tests
