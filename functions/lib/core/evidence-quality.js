@@ -25,6 +25,20 @@ export function assessEvidenceQuality(row, now = Date.now(), windowHours = 24) {
     };
   }
 
+  if (latest > now + 300000) {
+    return {
+      networkKey: row.network_key,
+      score: null,
+      level: "CLOCK_SKEW",
+      sampleCount: total,
+      availabilityRate: Math.round((responded / Math.max(total, 1)) * 1000) / 10,
+      freshnessAgeSeconds: null,
+      cadenceCoverage: Math.min(100, Math.round((total / (windowHours * 12)) * 1000) / 10),
+      providerCount,
+      explanation: "Latest observation timestamp is more than five minutes in the future; evidence quality is withheld pending clock validation."
+    };
+  }
+
   const ageSeconds = Math.max(0, Math.floor((now - latest) / 1000));
   const freshness = Math.max(0, Math.min(100, 100 * (1 - Math.max(0, ageSeconds - 300) / 3300)));
   const availability = total > 0 ? (responded / total) * 100 : 0;
@@ -40,6 +54,8 @@ export function assessEvidenceQuality(row, now = Date.now(), windowHours = 24) {
     sampleCount: total,
     availabilityRate: Math.round(availability * 10) / 10,
     freshnessAgeSeconds: ageSeconds,
+    components: { freshness: Math.round(freshness * 10) / 10, availability: Math.round(availability * 10) / 10, cadenceCoverage: Math.round(cadenceCoverage * 10) / 10 },
+    weights: { freshness: 0.35, availability: 0.35, cadenceCoverage: 0.30 },
     cadenceCoverage: Math.round(cadenceCoverage * 10) / 10,
     providerCount,
     explanation: "Evidence quality describes freshness, observed endpoint availability and sampling coverage; it is not a blockchain safety or consensus score."
