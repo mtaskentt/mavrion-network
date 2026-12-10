@@ -94,6 +94,7 @@ async function run() {
     throw new Error("Unexpected JSON-RPC method: " + body.method);
   };
 
+  upstreamCalls = 0;
   const agreement = await api.onRequestGet({ request: request("network=ethereum") });
   assert.equal(agreement.status, 200);
   const agreementBody = await agreement.json();
