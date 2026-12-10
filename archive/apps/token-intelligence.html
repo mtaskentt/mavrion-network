@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAVRION | Token Intelligence</title>
+<meta name="theme-color" content="#050914">
+<link rel="icon" type="image/webp" href="https://mavrion-network.pages.dev/file_00000000e04481f4a962823da07d392e.webp">
+<meta name="description" content="Research digital assets with market prices, market capitalization, trading volume, supply metrics and project profiles using MAVRION Token Intelligence.">
+<link rel="canonical" href="https://mavrion-network.pages.dev/token-intelligence">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MAVRION NETWORK">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="MAVRION | Token Intelligence">
+<meta property="og:description" content="Research digital assets with market prices, market capitalization, trading volume, supply metrics and project profiles using MAVRION Token Intelligence.">
+<meta property="og:url" content="https://mavrion-network.pages.dev/token-intelligence">
+<meta property="og:image" content="https://mavrion-network.pages.dev/file_00000000e04481f4a962823da07d392e.webp">
+<meta property="og:image:alt" content="MAVRION NETWORK brand logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MAVRION | Token Intelligence">
+<meta name="twitter:description" content="Research digital assets with market prices, market capitalization, trading volume, supply metrics and project profiles using MAVRION Token Intelligence.">
+<meta name="twitter:image" content="https://mavrion-network.pages.dev/file_00000000e04481f4a962823da07d392e.webp">
+
+
+<link rel="stylesheet" href="/assets/token-intelligence.css">
+<link rel="stylesheet" href="/assets/language.css">
+</head>
+
+<body>
+<div class="mavrion-connectivity" id="mavrion-connectivity" role="status" aria-live="polite">Checking connection to MAVRION…</div>
+
+<header>
+<div class="brand">MAVRION <span>NETWORK</span></div>
+<a href="/dashboard">← COMMAND CENTER</a>
+</header>
+
+<main>
+
+<div class="topline">
+<div>
+<h1>TOKEN <span>INTELLIGENCE</span></h1>
+<p class="sub">Digital asset research, market data and risk indicators.</p>
+</div>
+<button id="refreshBtn" type="button">↻ REFRESH DATA</button>
+</div>
+
+<section class="panel" aria-labelledby="token-data-guide">
+<h2 id="token-data-guide" class="mavrion-inline-style-1">Market data and research indicators</h2>
+<p class="sub">MAVRION Token Intelligence presents provider-supplied cryptocurrency market information, including current price, market capitalization, 24-hour trading volume, circulating supply, total supply and maximum supply when reported. The watchlist also displays selected market changes over short and medium time periods.</p>
+<p class="sub mavrion-inline-style-2">Supply ratios and trading-volume comparisons are informational signals only. They do not measure smart-contract security, guarantee liquidity or predict future prices. Some assets may have incomplete or delayed provider data. Research profiles and market figures are supplied by CoinPaprika and may change as the provider updates its records.</p>
+<p class="sub mavrion-inline-style-3">Explore related MAVRION tools: <a href="/">Home</a>, <a href="/dashboard">Command Center</a>, <a href="/web3-toolkit">Web3 Toolkit</a> and <a href="/risk-intelligence">Risk Intelligence</a>.</p>
+</section>
+
+<div class="livebar">
+<div><span class="live-dot"></span><span id="connectionStatus">Initializing market connection...</span></div>
+<div>Auto refresh: 30 minutes</div>
+<div>Last update: <strong id="lastUpdate">Waiting...</strong></div>
+</div>
+
+<section class="searchbox">
+<h2 class="mavrion-inline-style-4">TOKEN RESEARCH</h2>
+<p class="sub">Search cryptocurrencies by name or symbol.</p>
+
+<form id="searchForm" class="searchrow">
+<input id="searchInput" type="search"
+placeholder="Example: SUI, Bitcoin, Ethereum..."
+autocomplete="off" required>
+<button id="searchBtn" type="submit">SEARCH</button>
+</form>
+
+<p class="searchhint">Select a result to open its MAVRION research profile.</p>
+<div id="searchResults" class="results"></div>
+<p id="searchStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+
+<section id="detailSection" class="panel hidden">
+<div id="detailContent"></div>
+</section>
+
+<div class="stats">
+<div class="stat">
+<small>GLOBAL CRYPTO MARKET CAP</small>
+<strong id="globalCap">Loading...</strong>
+</div>
+<div class="stat">
+<small>24H GLOBAL VOLUME</small>
+<strong id="globalVolume">Loading...</strong>
+</div>
+<div class="stat">
+<small>BITCOIN DOMINANCE</small>
+<strong id="btcDominance">Loading...</strong>
+</div>
+</div>
+
+<h2>WATCHLIST</h2>
+<div class="grid" id="coinGrid"></div>
+<p class="status" id="status" role="status" aria-live="polite">
+Connecting to market data provider...
+</p>
+
+<div class="note">
+Data provider: CoinPaprika. Data is supplied for research and educational purposes.
+Market data may be delayed or incomplete. Risk indicators are automated informational
+estimates, not security audits or investment advice. Commercial redistribution
+requires appropriate data licensing.
+</div>
+
+</main>
+
+<footer>MAVRION NETWORK · BEYOND EVERY NETWORK</footer>
+
+<script src="/assets/token-intelligence-1.js"></script>
+<script src="/language.js" defer></script>
+<script src="/assets/mavrion-connectivity.js" defer></script>
+</body>
+</html>
