@@ -10,10 +10,12 @@ const requiredPages = [
   "token-intelligence.html",
   "wallet-tools.html",
   "network-explorer.html",
-  "risk-intelligence.html"
+  "risk-intelligence.html",
+  "proofline.html"
 ];
 const requiredOrigins = [
   "https://ethereum-rpc.publicnode.com",
+  "https://cloudflare-eth.com",
   "https://bsc-rpc.publicnode.com",
   "https://polygon-bor-rpc.publicnode.com",
   "https://base-rpc.publicnode.com",
@@ -108,11 +110,12 @@ if (fs.existsSync(sitemapPath)) {
     "https://mavrion-network.pages.dev/token-intelligence",
     "https://mavrion-network.pages.dev/wallet-tools",
     "https://mavrion-network.pages.dev/network-explorer",
-    "https://mavrion-network.pages.dev/risk-intelligence"
+    "https://mavrion-network.pages.dev/risk-intelligence",
+    "https://mavrion-network.pages.dev/proofline"
   ]) {
     if (!sitemap.includes("<loc>" + url + "</loc>")) fail("Sitemap is missing " + url);
   }
-  pass("Sitemap includes all seven canonical routes");
+  pass("Sitemap includes all eight canonical routes");
 } else {
   fail("sitemap.xml is missing");
 }
