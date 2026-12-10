@@ -21,7 +21,7 @@ export function evaluateLatencyAnomalies(observations, options = {}) {
   if (!Array.isArray(observations)) throw new TypeError("observations must be an array");
   const config = { ...DEFAULTS, ...options };
   for (const key of Object.keys(DEFAULTS)) {
-    if (!Number.isFinite(config[key]) || config[key] < 1) throw new TypeError("invalid anomaly option: " + key);
+    if (!Number.isFinite(config[key]) || config[key] <= 0) throw new TypeError("invalid anomaly option: " + key);
   }
   if (!Number.isInteger(config.minBaselineSamples) || !Number.isInteger(config.evaluationSamples)) {
     throw new TypeError("sample counts must be integers");
