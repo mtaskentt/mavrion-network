@@ -12,8 +12,8 @@ The route uses a fixed server-side provider allowlist. The browser cannot supply
 
 ## Provider checks
 
-- EVM networks: verify `eth_chainId` against the expected chain ID and validate `eth_blockNumber`.
-- Sui: read the latest checkpoint sequence number through the configured GraphQL query.
+- EVM networks: verify JSON-RPC version and response IDs, verify `eth_chainId` against the expected chain ID, and validate `eth_blockNumber`.
+- Sui: read the latest checkpoint sequence number through the configured GraphQL query; unsafe numeric values are rejected to avoid precision loss.
 - TRON: read the latest block height from the configured public endpoint.
 
 The API returns `RESPONDED` only when the expected network identity and the relevant height field pass validation. Otherwise it returns `UNAVAILABLE` with no height.
@@ -37,4 +37,4 @@ This is a point-in-time endpoint reachability and data-shape check. It is not a 
 - Run the browser flow against the deployed Pages Function on desktop and mobile.
 - Verify real Sui and TRON provider behavior and handle provider-specific throttling.
 - Add edge rate limiting after the custom domain and active Cloudflare zone are configured.
-- Add scheduled sampling, bounded caching and historical observations before selling monitoring history or alerts.
+- Add scheduled sampling, bounded caching and historical observations before selling monitoring history or alerts. The separate live RPC smoke workflow cross-checks independent EVM providers for Ethereum, Base and Arbitrum.
