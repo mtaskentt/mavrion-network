@@ -1,0 +1,41 @@
+name: MAVRION token contract checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/mavrion-fixed-supply-token
+    paths:
+      - "contracts/**"
+      - "token-contract/**"
+      - ".github/workflows/mavrion-token.yml"
+  pull_request:
+    paths:
+      - "contracts/**"
+      - "token-contract/**"
+      - ".github/workflows/mavrion-token.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compile-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: token-contract
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Compile contract with Hardhat
+        run: npm run compile
+      - name: Compile for TRON with TronBox
+        run: npm run tron-compile
+      - name: Run contract tests
+        run: npm test
