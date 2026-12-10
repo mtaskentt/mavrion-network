@@ -5,7 +5,12 @@ CREATE TABLE IF NOT EXISTS core_incidents (
   incident_key TEXT PRIMARY KEY,
   incident_type TEXT NOT NULL CHECK (incident_type IN ('PROVIDER_UNAVAILABLE', 'HIGH_LATENCY', 'BLOCK_HEIGHT_STALLED')),
   network_key TEXT NOT NULL REFERENCES core_networks(network_key) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  provider_key TEXT NOT NULL,
+  provider_key TEXT NOT NULL CHECK (provider_key IN ('publicnode', 'sui_graphql', 'trongrid')),
+  CHECK (
+    (network_key IN ('ethereum', 'bsc', 'polygon', 'base', 'arbitrum') AND provider_key = 'publicnode')
+    OR (network_key = 'sui' AND provider_key = 'sui_graphql')
+    OR (network_key = 'tron' AND provider_key = 'trongrid')
+  ),
   severity TEXT NOT NULL CHECK (severity IN ('warning', 'critical')),
   status TEXT NOT NULL CHECK (status IN ('ACTIVE', 'RESOLVED')),
   started_at TEXT NOT NULL,
