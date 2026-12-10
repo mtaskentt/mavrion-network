@@ -184,6 +184,25 @@ for (const marker of ["async function createEvidenceReceipt", "evidenceFingerpri
   if (!prooflineScript.includes(marker)) fail("PROOFLINE evidence receipt feature is missing: " + marker);
 }
 
+
+const liveSmokePath = path.join(root, "scripts/live-rpc-smoke.mjs");
+if (!fs.existsSync(liveSmokePath)) {
+  fail("Live RPC smoke test script is missing");
+} else {
+  try {
+    const liveSmoke = fs.readFileSync(liveSmokePath, "utf8");
+    new vm.Script(liveSmoke, { filename: "scripts/live-rpc-smoke.mjs" });
+    for (const marker of ["ethereum-rpc.publicnode.com", "cloudflare-eth.com", "mainnet.base.org", "arb1.arbitrum.io/rpc", "eth_getBlockByNumber"]) {
+      if (!liveSmoke.includes(marker)) fail("Live RPC smoke test is missing provider/method " + marker);
+    }
+  } catch (error) {
+    fail("Live RPC smoke test syntax error: " + error.message);
+  }
+}
+if (!fs.existsSync(path.join(root, ".github/workflows/live-rpc-smoke.yml"))) {
+  fail("Scheduled live RPC smoke workflow is missing");
+}
+
 if (failures.length) {
   console.error("\nSECURITY CHECK FAILED");
   for (const failure of failures) console.error("FAIL " + failure);
