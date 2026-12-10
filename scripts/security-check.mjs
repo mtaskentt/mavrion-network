@@ -402,6 +402,19 @@ if (![anomalyEnginePath, anomalyTestPath, anomalyDocPath].every(file => fs.exist
   pass("CORE robust latency anomaly engine and insufficient-evidence gates checked");
 }
 
+const multiSourcePath = path.join(root, "functions/api/v1/core/multi-source.js");
+const multiSourceTestPath = path.join(root, "scripts/core-multi-source-test.mjs");
+const multiSourceDocPath = path.join(root, "docs/CORE-MULTI-SOURCE.md");
+if (![multiSourcePath, multiSourceTestPath, multiSourceDocPath].every(file => fs.existsSync(file))) {
+  fail("CORE multi-source API, tests or scope documentation is missing");
+} else {
+  const multiSource = fs.readFileSync(multiSourcePath, "utf8");
+  for (const marker of ["INSUFFICIENT_SOURCES", "DIVERGENT", "AGREE", "redirect: \"error\"", "MAX_BYTES"]) {
+    if (!multiSource.includes(marker)) fail("CORE multi-source API is missing guardrail: " + marker);
+  }
+  pass("CORE multi-source comparison and insufficient-source guardrails checked");
+}
+
 if (failures.length) {
   console.error("\nSECURITY CHECK FAILED");
   for (const failure of failures) console.error("FAIL " + failure);
