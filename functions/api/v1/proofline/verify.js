@@ -124,7 +124,7 @@ async function inspect(provider, expectedChainId) {
     rpc(provider.url, "eth_blockNumber")
   ]);
   if (String(chainId).toLowerCase() !== expectedChainId) throw new Error("Unexpected chain identity");
-  if (typeof latestBlock !== "string" || !/^0x[0-9a-f]+$/i.test(latestBlock)) {
+  if (typeof latestBlock !== "string" || !/^0x[0-9a-f]{1,16}$/i.test(latestBlock)) {
     throw new Error("Invalid latest block number");
   }
   return {
