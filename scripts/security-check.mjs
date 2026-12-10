@@ -389,6 +389,19 @@ if (!fs.existsSync(routesPath)) {
   }
 }
 
+const anomalyEnginePath = path.join(root, "functions/lib/core/anomaly-intelligence.js");
+const anomalyTestPath = path.join(root, "scripts/core-anomaly-intelligence-test.mjs");
+const anomalyDocPath = path.join(root, "docs/CORE-ANOMALY-INTELLIGENCE.md");
+if (![anomalyEnginePath, anomalyTestPath, anomalyDocPath].every(file => fs.existsSync(file))) {
+  fail("CORE anomaly intelligence engine, tests or scope documentation is missing");
+} else {
+  const anomalySource = fs.readFileSync(anomalyEnginePath, "utf8");
+  for (const marker of ["median(", "madMultiplier", "INSUFFICIENT_DATA", "SUSTAINED_LATENCY_DEVIATION", "maxBaselineAgeMs"]) {
+    if (!anomalySource.includes(marker)) fail("CORE anomaly intelligence is missing safety marker: " + marker);
+  }
+  pass("CORE robust latency anomaly engine and insufficient-evidence gates checked");
+}
+
 if (failures.length) {
   console.error("\nSECURITY CHECK FAILED");
   for (const failure of failures) console.error("FAIL " + failure);
