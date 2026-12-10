@@ -72,10 +72,46 @@ pairs.push(...[
 ["Use the “Refresh Networks” button to check the networks again. If a query fails, retry shortly or verify through the relevant network's official explorer. This page displays public technical data only; it does not connect a wallet, sign transactions or provide investment advice.","Ağları yeniden kontrol etmek için “Refresh Networks” düğmesini kullanın. Bir sorgu başarısız olduğunda kısa süre sonra yeniden deneyin veya ilgili ağın resmi gezgininden doğrulama yapın. Bu sayfa herkese açık teknik verileri görüntüler; cüzdan bağlamaz, işlem imzalamaz ve yatırım tavsiyesi sunmaz."]
 ]);
 pairs.push(["Could not retrieve SUI balance. The RPC service may be temporarily unavailable.","SUI bakiyesi alınamadı. RPC servisi geçici olarak yanıt vermiyor olabilir."]);
-const enToTr=new Map(pairs),trToEn=new Map(pairs.map(([a,b])=>[b,a]));
+function isTurkishText(value){
+ return /[çğıöşüÇĞİÖŞÜ]/.test(value) ||
+  /\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\b/i.test(value);
+}
+function translationKey(value){return String(value).trim().toLocaleLowerCase('tr-TR');}
+const enToTr=new Map(),trToEn=new Map();
+function addTranslation(english,turkish){
+ const enKey=translationKey(english),trKey=translationKey(turkish);
+ if(!enToTr.has(enKey))enToTr.set(enKey,turkish);
+ if(!trToEn.has(trKey))trToEn.set(trKey,english);
+}
+pairs.forEach(([a,b])=>{
+ if(a===b)return;
+ const aTurkish=isTurkishText(a),bTurkish=isTurkishText(b);
+ if(aTurkish&&!bTurkish)addTranslation(b,a);
+ else if(!aTurkish&&bTurkish)addTranslation(a,b);
+ else addTranslation(a,b);
+});
 const dict=lang=>lang==='tr'?enToTr:trToEn;
-function translateNode(node,lang){if(node.nodeType!==3)return;const raw=node.nodeValue,trim=raw.trim();if(!trim)return;const v=dict(lang).get(trim);if(v!==undefined)node.nodeValue=raw.replace(trim,v);}
-function attrs(root,lang){const d=dict(lang);root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>['placeholder','aria-label','title'].forEach(a=>{const v=el.getAttribute(a);if(v&&d.has(v))el.setAttribute(a,d.get(v));}));const m=document.querySelector('meta[name="description"]');if(m&&d.has(m.content))m.content=d.get(m.content);}
+function translateNode(node,lang){
+ if(node.nodeType!==3)return;
+ const raw=node.nodeValue,trim=raw.trim();
+ if(!trim)return;
+ const v=dict(lang).get(translationKey(trim));
+ if(v!==undefined)node.nodeValue=raw.replace(trim,v);
+}
+function attrs(root,lang){
+ const d=dict(lang);
+ root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el=>
+  ['placeholder','aria-label','title'].forEach(a=>{
+   const v=el.getAttribute(a),translated=v&&d.get(translationKey(v));
+   if(translated!==undefined)el.setAttribute(a,translated);
+  })
+ );
+ const m=document.querySelector('meta[name="description"]');
+ if(m){
+  const translated=d.get(translationKey(m.content));
+  if(translated!==undefined)m.content=translated;
+ }
+}
 function apply(lang){if(lang!=='tr')lang='en';document.documentElement.lang=lang;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())translateNode(n,lang);attrs(document,lang);try{localStorage.setItem('mavrion-language',lang)}catch(e){}const sw=document.getElementById('mavrion-language-switch');if(sw)sw.querySelectorAll('button').forEach(b=>{const active=b.dataset.lang===lang;b.setAttribute('aria-pressed',String(active));b.style.background=active?'#168be8':'transparent';b.style.color=active?'#fff':'#b8cce2';});}
 function init(){let saved='en';try{saved=localStorage.getItem('mavrion-language')||'en'}catch(e){}const sw=document.createElement('div');sw.id='mavrion-language-switch';sw.setAttribute('aria-label','Language selector');sw.innerHTML='<button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="tr" aria-label="Türkçe">TR</button>';Object.assign(sw.style,{position:'fixed',right:'14px',bottom:'14px',zIndex:'99999',display:'flex',gap:'3px',padding:'4px',border:'1px solid #2b5277',borderRadius:'22px',background:'rgba(5,12,24,.94)',boxShadow:'0 6px 24px rgba(0,0,0,.35)',fontFamily:'Arial,sans-serif'});sw.querySelectorAll('button').forEach(b=>Object.assign(b.style,{border:'0',borderRadius:'18px',padding:'8px 12px',fontSize:'11px',fontWeight:'800',cursor:'pointer'}));sw.addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(b)apply(b.dataset.lang)});document.body.appendChild(sw);apply(saved==='tr'?'tr':'en');const obs=new MutationObserver(records=>{const lang=document.documentElement.lang;for(const r of records){if(r.type==='characterData')translateNode(r.target,lang);for(const a of r.addedNodes){if(a.nodeType===3)translateNode(a,lang);else if(a.nodeType===1){const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())translateNode(n,lang);attrs(a,lang);}}}});obs.observe(document.body,{subtree:true,childList:true,characterData:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
