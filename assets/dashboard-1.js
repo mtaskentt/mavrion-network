@@ -1,88 +1,105 @@
 "use strict";
-const networks=[
-{name:"Ethereum",type:"EVM Mainnet",kind:"evm",url:"https://ethereum-rpc.publicnode.com"},
-{name:"BNB Smart Chain",type:"EVM Mainnet",kind:"evm",url:"https://bsc-rpc.publicnode.com"},
-{name:"Polygon",type:"EVM Mainnet",kind:"evm",url:"https://polygon-bor-rpc.publicnode.com"},
-{name:"Base",type:"EVM Mainnet",kind:"evm",url:"https://base-rpc.publicnode.com"},
-{name:"Arbitrum One",type:"EVM Mainnet",kind:"evm",url:"https://arbitrum-one-rpc.publicnode.com"},
-{name:"SUI",type:"SUI Mainnet",kind:"sui",url:"https://graphql.mainnet.sui.io/graphql"},
-{name:"TRON",type:"TRON Mainnet",kind:"tron",url:"https://api.trongrid.io/wallet/getnowblock"}
+
+const networks = [
+  { key: "ethereum", name: "Ethereum", type: "EVM MAINNET" },
+  { key: "bsc", name: "BNB Smart Chain", type: "EVM MAINNET" },
+  { key: "polygon", name: "Polygon", type: "EVM MAINNET" },
+  { key: "base", name: "Base", type: "EVM MAINNET" },
+  { key: "arbitrum", name: "Arbitrum One", type: "EVM MAINNET" },
+  { key: "sui", name: "SUI", type: "SUI MAINNET" },
+  { key: "tron", name: "TRON", type: "TRON MAINNET" }
 ];
-const root=document.getElementById("networks");
-const refreshButton=document.getElementById("refresh");
-let scanning=false;
-function makeCards(){
-root.replaceChildren();
-networks.forEach((network,index)=>{
-const card=document.createElement("article");
-card.className="network";
-card.innerHTML='<div class="network-top"><h3></h3><span class="state" id="state'+index+'">BEKLENİYOR</span></div><div class="network-type"></div><div class="network-data"><span>Son blok / checkpoint</span><strong id="block'+index+'">—</strong></div><div class="network-data"><span>Yanıt süresi</span><strong id="time'+index+'">—</strong></div>';
-card.querySelector("h3").textContent=network.name;
-card.querySelector(".network-type").textContent=network.type;
-root.appendChild(card);
-});
+
+const root = document.getElementById("networks");
+const refreshButton = document.getElementById("refresh");
+const statusElement = document.getElementById("status");
+let scanning = false;
+
+function makeCards() {
+  root.replaceChildren();
+  networks.forEach((network, index) => {
+    const card = document.createElement("article");
+    card.className = "network";
+    card.innerHTML = '<div class="network-top"><h3></h3><span class="state" id="state' + index + '">BEKLENİYOR</span></div><div class="network-type"></div><div class="network-data"><span>Son blok / checkpoint</span><strong id="block' + index + '">—</strong></div><div class="network-data"><span>Yanıt süresi</span><strong id="time' + index + '">—</strong></div>';
+    card.querySelector("h3").textContent = network.name;
+    card.querySelector(".network-type").textContent = network.type;
+    root.appendChild(card);
+  });
 }
-async function requestJSON(url,options,timeoutMs=9000){
-const controller=new AbortController();
-const timer=setTimeout(()=>controller.abort(),timeoutMs);
-try{
-const response=await fetch(url,{...options,signal:controller.signal});
-if(!response.ok)throw new Error("HTTP "+response.status);
-return await response.json();
-}finally{clearTimeout(timer);}
+
+async function checkNetwork(network) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch("/api/v1/core/status?network=" + encodeURIComponent(network.key), {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: controller.signal
+    });
+    let payload;
+    try { payload = await response.json(); }
+    catch { throw new Error("INVALID_API_RESPONSE"); }
+    if (!response.ok || payload?.product !== "MAVRION CORE" ||
+        payload?.network?.key !== network.key) {
+      throw new Error("CORE_API_UNAVAILABLE");
+    }
+    const result = payload.network;
+    if (result.status !== "RESPONDED" || result.latestBlock === null) {
+      return { online: false, block: "Veri alınamadı", time: null };
+    }
+    return {
+      online: true,
+      block: BigInt(result.latestBlock).toLocaleString("tr-TR"),
+      time: Number.isFinite(result.responseTimeMs) ? result.responseTimeMs : null
+    };
+  } catch {
+    return { online: false, block: "Veri alınamadı", time: null };
+  } finally {
+    clearTimeout(timer);
+  }
 }
-async function checkNetwork(network){
-const started=performance.now();
-try{
-let block;
-if(network.kind==="evm"){
-const data=await requestJSON(network.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"eth_blockNumber",params:[]})});
-if(data.error||typeof data.result!=="string")throw new Error("RPC yanıtı geçersiz");
-block=BigInt(data.result).toLocaleString("tr-TR");
-}else if(network.kind==="sui"){
-const data=await requestJSON(network.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:"{ checkpoint { sequenceNumber } }"})});
-if(data.errors||!data.data?.checkpoint?.sequenceNumber)throw new Error("SUI yanıtı geçersiz");
-block=Number(data.data.checkpoint.sequenceNumber).toLocaleString("tr-TR");
-}else{
-const data=await requestJSON(network.url,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-const number=data.block_header?.raw_data?.number;
-if(!Number.isFinite(Number(number)))throw new Error("TRON yanıtı geçersiz");
-block=Number(number).toLocaleString("tr-TR");
+
+function renderResult(index, result) {
+  const state = document.getElementById("state" + index);
+  state.textContent = result.online ? "ERİŞİLEBİLİR" : "YANIT YOK";
+  state.className = "state " + (result.online ? "online" : "offline");
+  document.getElementById("block" + index).textContent = result.block;
+  document.getElementById("time" + index).textContent =
+    result.time === null ? "—" : result.time + " ms";
 }
-return {online:true,block,time:Math.round(performance.now()-started)};
-}catch(error){return {online:false,block:"Veri alınamadı",time:null};}
+
+async function scanAll() {
+  if (scanning) return;
+  scanning = true;
+  refreshButton.disabled = true;
+  refreshButton.textContent = "Kontrol ediliyor…";
+  statusElement.textContent = "MAVRION CORE üzerinden ağ durumları kontrol ediliyor…";
+  try {
+    const results = await Promise.all(networks.map(checkNetwork));
+    results.forEach(renderResult);
+    const online = results.filter(item => item.online);
+    const measured = online.filter(item => item.time !== null);
+    const average = measured.length
+      ? Math.round(measured.reduce((sum, item) => sum + item.time, 0) / measured.length)
+      : null;
+    const onlineElement = document.getElementById("onlineCount");
+    onlineElement.textContent = online.length + " / " + networks.length;
+    onlineElement.className = online.length === networks.length ? "good" : online.length === 0 ? "warn" : "";
+    document.getElementById("averageTime").textContent = average === null ? "—" : average + " ms";
+    document.getElementById("lastCheck").textContent = new Date().toLocaleTimeString("tr-TR");
+    statusElement.textContent = online.length + " ağ yanıt verdi; " +
+      (networks.length - online.length) + " ağdan geçerli yanıt alınamadı.";
+  } catch {
+    statusElement.textContent = "Kontrol tamamlanamadı. Biraz sonra yeniden deneyin.";
+  } finally {
+    scanning = false;
+    refreshButton.disabled = false;
+    refreshButton.textContent = "Ağları yenile";
+  }
 }
-function renderResult(index,result){
-const state=document.getElementById("state"+index);
-state.textContent=result.online?"ERİŞİLEBİLİR":"YANIT YOK";
-state.className="state "+(result.online?"online":"offline");
-document.getElementById("block"+index).textContent=result.block;
-document.getElementById("time"+index).textContent=result.time===null?"—":result.time+" ms";
-}
-async function scanAll(){
-if(scanning)return;
-scanning=true;
-refreshButton.disabled=true;
-refreshButton.textContent="Kontrol ediliyor…";
-document.getElementById("status").textContent="Yedi ağın herkese açık RPC/API uç noktaları kontrol ediliyor…";
-try{
-const results=await Promise.all(networks.map(checkNetwork));
-results.forEach(renderResult);
-const online=results.filter(item=>item.online);
-const average=online.length?Math.round(online.reduce((sum,item)=>sum+item.time,0)/online.length):null;
-const onlineEl=document.getElementById("onlineCount");
-onlineEl.textContent=online.length+" / "+networks.length;
-onlineEl.className=online.length===networks.length?"good":online.length===0?"warn":"";
-document.getElementById("averageTime").textContent=average===null?"—":average+" ms";
-document.getElementById("lastCheck").textContent=new Date().toLocaleTimeString("tr-TR");
-document.getElementById("status").textContent=online.length+" ağ yanıt verdi; "+(networks.length-online.length)+" ağdan yanıt alınamadı.";
-}catch(error){
-document.getElementById("status").textContent="Kontrol tamamlanamadı. Biraz sonra yeniden deneyin.";
-}finally{
-scanning=false;
-refreshButton.disabled=false;
-refreshButton.textContent="Ağları yenile";
-}
-}
+
 makeCards();
 scanAll();
+refreshButton.addEventListener("click", scanAll);
