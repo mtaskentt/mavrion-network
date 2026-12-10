@@ -5,7 +5,7 @@ const cards=fs.readFileSync("assets/network-explorer-1.js","utf8");
 const client=fs.readFileSync("assets/network-explorer-3.js","utf8");
 const css=fs.readFileSync("assets/network-explorer.css","utf8");
 assert.match(cards,/\["ethereum","base","arbitrum"\]/);
-for(const index of [0,3,4]) assert.ok(cards.includes('id="sources'+index+'"'));
+assert.match(cards,/comparison\.id="sources"\+i/);
 assert.match(client,/\/api\/v1\/core\/multi-source\?network=/);
 assert.match(client,/comparisonLabels/);
 assert.match(client,/INSUFFICIENT_SOURCES/);
