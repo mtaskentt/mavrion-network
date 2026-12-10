@@ -27,7 +27,7 @@ This is an active product-development project. The current release is a browser-
 
 ## Architecture
 
-See [Product & Technical Architecture](docs/PRODUCT-ARCHITECTURE.md) for the system boundaries, security gates, roadmap and revenue hypotheses. See [Cloudflare Edge Protection](docs/CLOUDFLARE-EDGE-PROTECTION.md) for the rate-limiting release gate.
+See [MAVRION CORE API](docs/CORE-API.md) for the server-side multi-chain status route. See [Product & Technical Architecture](docs/PRODUCT-ARCHITECTURE.md) for system boundaries, security gates, roadmap and revenue hypotheses. See [Cloudflare Edge Protection](docs/CLOUDFLARE-EDGE-PROTECTION.md) for the rate-limiting release gate.
 
 ## Official slogan
 
