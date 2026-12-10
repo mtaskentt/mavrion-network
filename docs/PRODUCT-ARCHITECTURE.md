@@ -93,6 +93,6 @@ Do not build paid tiers before usage proves which workflows users repeatedly nee
 1. **Security baseline:** automated static checks, CSP/provider alignment, XSS review and CI gate.
 2. **Edge protection:** attach a custom domain, configure and verify a PROOFLINE rate-limit rule, and document false-positive handling.
 3. **Runtime validation:** browser tests on desktop/mobile, live RPC checks, failure-state tests and accessibility.
-4. **Data layer:** common provider adapters, typed response schemas, bounded caching and observability. CORE now has a same-origin server-side status route; scheduled history and multi-provider CORE cross-checks remain future work.
+4. **Data layer:** common provider adapters, typed response schemas, bounded caching and observability. CORE now has a same-origin server-side status route and a capped browser-local scan history (up to 20 scans per browser); scheduled server-side history and multi-provider CORE cross-checks remain future work.
 5. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate provider availability and mobile downloads before public launch.
 6. **Commercial MVP:** saved monitors, alerts and customer workspaces; validate willingness to pay before expanding.
