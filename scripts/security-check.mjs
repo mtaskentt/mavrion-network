@@ -256,6 +256,20 @@ if (!fs.existsSync(path.join(root, "scripts/core-api-test.mjs"))) {
 if (!fs.existsSync(path.join(root, "scripts/core-history-test.mjs"))) {
   fail("CORE browser history behavior test script is missing");
 }
+const historyApiPath = path.join(root, "functions/api/v1/core/history.js");
+const historyApiTestPath = path.join(root, "scripts/core-history-api-test.mjs");
+const historyApiDocPath = path.join(root, "docs/CORE-HISTORY-API.md");
+if (![historyApiPath, historyApiTestPath, historyApiDocPath].every(file => fs.existsSync(file))) {
+  fail("CORE historical API, behavior test or release-gate documentation is missing");
+} else {
+  const historySource = fs.readFileSync(historyApiPath, "utf8");
+  const historyModule = await import("data:text/javascript;base64," + Buffer.from(historySource).toString("base64"));
+  if (typeof historyModule.onRequestGet !== "function") fail("CORE history API must export onRequestGet");
+  for (const marker of ["context.env?.DB", "MAX_ROWS", "ORDER BY observed_at DESC", "Cross-origin requests are not allowed"]) {
+    if (!historySource.includes(marker)) fail("CORE history API is missing safety marker: " + marker);
+  }
+  pass("CORE historical read API and bounded D1 query release gates checked");
+}
 const samplerPath = path.join(root, "workers/core-sampler/index.js");
 const samplerConfigPath = path.join(root, "workers/core-sampler/wrangler.toml");
 const samplerTestPath = path.join(root, "scripts/core-sampler-test.mjs");
