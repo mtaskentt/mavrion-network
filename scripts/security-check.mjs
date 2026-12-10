@@ -336,7 +336,7 @@ if (!fs.existsSync(incidentEnginePath) || !fs.existsSync(incidentTestPath) || !f
   }
   pass("CORE incident derivation rules and release gates are present");
 }
-if (!fs.existsSync(path.join(root, "migrations/0001_core_observations.sql")) || !fs.existsSync(path.join(root, "scripts/core-schema-test.py"))) {
+if (!fs.existsSync(path.join(root, "migrations/0001_core_observations.sql")) || !fs.existsSync(path.join(root, "migrations/0002_core_incidents.sql")) || !fs.existsSync(path.join(root, "scripts/core-schema-test.py"))) {
   fail("CORE history schema migration or integrity test is missing");
 }
 const coreDocPath = path.join(root, "docs/CORE-API.md");
