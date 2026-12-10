@@ -3,7 +3,10 @@ import { onRequestGet } from "../functions/api/v1/core/multi-source.js";
 
 const url = "https://mavrion-network.pages.dev/api/v1/core/multi-source";
 const request = (query, headers = {}) => new Request(url + "?" + query, { headers });
-const response = payload => new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/json" } });
+const response = payload => {
+  const body = JSON.stringify(payload);
+  return new Response(body, { status: 200, headers: { "content-type": "application/json", "content-length": String(new TextEncoder().encode(body).byteLength) } });
+};
 const originalFetch = globalThis.fetch;
 
 async function run() {
