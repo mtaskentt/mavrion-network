@@ -40,7 +40,18 @@ function mockResponse(key, overrides = {}) {
 async function run() {
   globalThis.fetch = async (url, init) => {
     fetchCalls.push({ url: String(url), init });
-    const key = new URL(url).searchParams.get("network");
+    const parsed = new URL(url);
+    const key = parsed.searchParams.get("network");
+    if (parsed.pathname.endsWith("/multi-source")) {
+      const secondary = key === "ethereum" ? "cloudflare" : key === "base" ? "base_public" : "arbitrum_public";
+      return new Response(JSON.stringify({
+        network: { key, comparison: "AGREE" },
+        providers: [
+          { key: "publicnode", status: "RESPONDED", latestBlock: "123456", responseTimeMs: 245, checkedAt: "2026-12-10T07:00:00.000Z", errorCode: null },
+          { key: secondary, status: "RESPONDED", latestBlock: "123455", responseTimeMs: 270, checkedAt: "2026-12-10T07:00:00.000Z", errorCode: null }
+        ]
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
     if (key === "sui") return mockResponse(key, { status: "UNAVAILABLE", latestBlock: null, responseTimeMs: null, error: "Provider did not return valid network data." });
     return mockResponse(key);
   };
@@ -48,10 +59,10 @@ async function run() {
   const fixedNow = () => new Date("2026-12-10T07:05:00.000Z");
   const result = await runCoreSampling({ DB: db }, { fetchImpl: globalThis.fetch, now: fixedNow });
   assert.equal(result.sampledNetworks, 7);
-  assert.equal(result.persistedObservations, 7);
+  assert.equal(result.persistedObservations, 10);
   assert.equal(result.retentionDeleted, 2);
-  assert.equal(fetchCalls.length, 7);
-  assert.equal(statements.length, 8, "seven observations plus one retention cleanup");
+  assert.equal(fetchCalls.length, 7, "one scheduled API call per network, with multi-source payloads for three EVM networks");
+  assert.equal(statements.length, 11, "ten provider observations plus one retention cleanup");
   assert.ok(fetchCalls.every(call => call.init.method === "GET" && call.init.redirect === "error"));
   const sui = statements.find(statement => statement.values[1] === "sui");
   assert.equal(sui.values[2], "sui_graphql");
@@ -59,7 +70,11 @@ async function run() {
   assert.equal(sui.values[6], null);
   assert.equal(sui.values[7], null);
   assert.equal(sui.values[9], "PROVIDER_ERROR");
-  const cleanup = statements[7];
+  const ethereumSources = statements.filter(statement => statement.values[1] === "ethereum");
+  assert.deepEqual(ethereumSources.map(statement => statement.values[2]).sort(), ["cloudflare", "publicnode"]);
+  const baseSources = statements.filter(statement => statement.values[1] === "base");
+  assert.deepEqual(baseSources.map(statement => statement.values[2]).sort(), ["base_public", "publicnode"]);
+  const cleanup = statements[10];
   assert.match(cleanup.sql, /DELETE FROM core_provider_observations/);
   assert.equal(cleanup.values[0], "2026-11-10T07:05:00.000Z");
 
