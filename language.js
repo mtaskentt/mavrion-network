@@ -133,6 +133,26 @@ pairs.push(...[
 ["GELİR MODELİ","REVENUE MODEL"],
 ["PLANLARI VE ERKEN ERİŞİMİ GÖR","VIEW PLANS AND EARLY ACCESS"]
 ]);
+pairs.push(...[
+["INDEPENDENT WEB3 TECHNOLOGY","BAĞIMSIZ WEB3 TEKNOLOJİSİ"],
+["MAVRION CORE / CONTROL LAYER","MAVRION CORE / KONTROL KATMANI"],
+["Network Center","Ağ Merkezi"],
+["MAVRION Intelligence & Tools","MAVRION İSTİHBARAT VE ARAÇLARI"],
+["Technology Focus","Teknoloji Odağı"],
+["Independent Vision","Bağımsız Vizyon"],
+["Continuous Development","Sürekli Gelişim"],
+["Official Contact","Resmî İletişim"],
+["MAVRION Digital Asset Vision","MAVRION Dijital Varlık Vizyonu"],
+["Research & Development","Araştırma ve Geliştirme"],
+["Product Development","Ürün Geliştirme"],
+["Digital Innovation","Dijital İnovasyon"],
+["Token Intelligence","Token İstihbaratı"],
+["Wallet Intelligence","Cüzdan İstihbaratı"],
+["Web3 Toolkit","Web3 Araç Seti"],
+["Network Explorer","Ağ Gezgini"],
+["Risk Intelligence","Risk İstihbaratı"],
+["INDEPENDENT WEB3 TECHNOLOGY","BAĞIMSIZ WEB3 TEKNOLOJİSİ"]
+]);
 function isTurkishText(value){
  return /[çğıöşüÇĞİÖŞÜ]/.test(value) ||
   /\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\b/i.test(value);
