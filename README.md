@@ -23,7 +23,7 @@ MAVRION NETWORK is being developed as a multi-chain Web3 intelligence and infras
 
 This is an active product-development project. The current release is a browser-based prototype, not a production-grade blockchain network or audited financial product.
 
-**MAVRION does not currently operate its own blockchain or have a deployed native token contract.** No fixed token supply, token allocation, bridge, exchange listing or token utility should be treated as finalized or announced.
+**MAVRION does not currently operate its own blockchain and has no deployed token contract.** A draft TRON (TRC-20-compatible) token implementation is being reviewed on the `feature/mavrion-fixed-supply-token` branch. The draft proposes a 150,000,000 fixed initial supply and a 50M / 50M / 50M allocation plan, but the contract has not yet been compiled in CI, audited, deployed to Shasta, or deployed to TRON mainnet. No public sale, exchange listing, liquidity, or token utility is live or guaranteed. See [MAVRION token design](docs/TOKEN-DESIGN.md) and the [draft token implementation pull request](https://github.com/mtaskentt/mavrion-network/pull/29).
 
 The CORE sampler source, D1 migrations and five-minute Cron configuration are committed, but Cloudflare D1 provisioning, Pages binding and live sampler deployment must still be completed and verified. See the [CORE production provisioning runbook](docs/CORE-PRODUCTION-RUNBOOK.md).
 
