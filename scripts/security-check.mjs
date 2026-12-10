@@ -307,6 +307,23 @@ if (![samplerPath, samplerConfigPath, samplerTestPath, samplerDocPath].every(fil
   if (!samplerConfig.includes("REPLACE_AFTER_D1_CREATION")) fail("CORE sampler must not contain an invented D1 database ID");
   pass("CORE scheduled sampler source, fixed target, retention and deployment gates checked");
 }
+const incidentMigration = path.join(root, "migrations/0002_core_incidents.sql");
+const lifecycleWorker = path.join(root, "workers/core-sampler/index.js");
+const lifecycleTest = path.join(root, "scripts/core-incident-lifecycle-test.mjs");
+if (![incidentMigration, lifecycleWorker, lifecycleTest].every(file => fs.existsSync(file))) {
+  fail("CORE durable incident migration, sampler integration or lifecycle test is missing");
+} else {
+  const migrationText = fs.readFileSync(incidentMigration, "utf8");
+  const workerText = fs.readFileSync(lifecycleWorker, "utf8");
+  for (const marker of ["core_incidents", "core_incident_events", "REOPENED", "RESOLVED"]) {
+    if (!migrationText.includes(marker)) fail("CORE incident lifecycle schema is missing: " + marker);
+  }
+  for (const marker of ["syncCoreIncidents", "buildIncidentLifecyclePlan", "core_incident_events"]) {
+    if (!workerText.includes(marker)) fail("CORE sampler incident lifecycle integration is missing: " + marker);
+  }
+  pass("CORE durable incident lifecycle schema and scheduled integration checked");
+}
+
 const incidentEnginePath = path.join(root, "functions/lib/core/incidents.js");
 const incidentTestPath = path.join(root, "scripts/core-incident-test.mjs");
 const incidentDocPath = path.join(root, "docs/CORE-INCIDENTS.md");
