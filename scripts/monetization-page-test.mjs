@@ -7,10 +7,10 @@ assert.match(html,/<link rel="canonical" href="https:\/\/mavrion-network\.pages\
 assert.match(html,/name="description"/);
 assert.match(html,/\$19/);
 assert.match(html,/\$79/);
-assert.match(html,/no payments are collected/i);
+assert.match(html,/şu anda ödeme alınmaz/i);
 assert.match(html,/mailto:mavrionnetwork@gmail\.com/);
-assert.match(html,/Payment infrastructure and paid accounts are not active yet/i);
-assert.match(html,/There is no guarantee of revenue or profitability/i);
+assert.match(html,/Ödeme altyapısı ve ücretli hesaplar henüz etkin değil/i);
+assert.match(html,/Gelir veya kârlılık garantisi yok/i);
 assert.match(css,/\.cards\{display:grid/);
 assert.doesNotMatch(html,/<form\b|<script\b(?![^>]*\bsrc=)[^>]*>/i);
 const language=fs.readFileSync("language.js","utf8");
