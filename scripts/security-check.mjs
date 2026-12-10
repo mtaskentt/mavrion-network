@@ -268,7 +268,7 @@ if (![samplerPath, samplerConfigPath, samplerTestPath, samplerDocPath].every(fil
   for (const marker of ["mavrion-network.pages.dev", "MAX_BODY_BYTES", "RETENTION_DAYS", "DB.batch", "waitUntil", "Not found"]) {
     if (!samplerSource.includes(marker)) fail("CORE sampler is missing safety marker: " + marker);
   }
-  if (!samplerConfig.includes('crons = ["*/5 * * * *"]') || !samplerConfig.includes("binding = \\"DB\\"")) {
+  if (!samplerConfig.includes('crons = ["*/5 * * * *"]') || !samplerConfig.includes('binding = "DB"')) {
     fail("CORE sampler cron schedule or D1 binding is missing");
   }
   if (!samplerConfig.includes("REPLACE_AFTER_D1_CREATION")) fail("CORE sampler must not contain an invented D1 database ID");
