@@ -76,5 +76,13 @@ const empty = assessEvidenceQuality({
 }, now, 24);
 assert.equal(empty.score, null);
 assert.equal(empty.level, "INSUFFICIENT_DATA");
+const clockSkew = assessEvidenceQuality({
+  network_key: "base", total_samples: 288, responded_samples: 288,
+  provider_count: 1, latest_observed_at: "2026-12-10T12:10:00.000Z"
+}, now, 24);
+assert.equal(clockSkew.score, null, "future timestamps must never produce a high-confidence score");
+assert.equal(clockSkew.level, "CLOCK_SKEW");
+assert.equal(high.weights.freshness, 0.35);
+assert.equal(high.components.availability, Math.round((280 / 288) * 1000) / 10);
 console.log("PASS evidence quality: freshness, availability, cadence, source count and insufficient-data states");
 console.log("PASS CORE history API: D1 fail-closed, query validation, same-origin, bounded read and normalized response");
