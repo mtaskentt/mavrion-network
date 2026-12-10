@@ -74,7 +74,7 @@ pairs.push(...[
 pairs.push(["Could not retrieve SUI balance. The RPC service may be temporarily unavailable.","SUI bakiyesi alınamadı. RPC servisi geçici olarak yanıt vermiyor olabilir."]);
 function isTurkishText(value){
  return /[çğıöşüÇĞİÖŞÜ]/.test(value) ||
-  /\\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\\b/i.test(value);
+  /\b(?:ANA|SAYFA|KONTROL|MERKEZ|ARAÇ|YENİLE|CÜZDAN|BAKİYE|AĞ|AĞLAR|GÖSTER|İNCELE|İZLE|GİR|GİRİN|BAĞLAN|BAĞLANTI|BEKLEN|VERİ|İŞLEM|GÜVENLİK|BLOKZİNCİR|DESTEKLENEN|HERKESE|SORGULA|DURUM|TARAMA|ANALİZ|ARAŞTIRMA|İLETİŞİM|VİZYON|TEKNOLOJİ|EKOSİSTEM|RİSK|PİYASA|YÜKLENİYOR|MEVCUT|HENÜZ|YANIT|ORTALAMA|HATA|KAYNAK|HESAP|BAĞLANDI|YETERSİZ|GEÇERSİZ)\b/i.test(value);
 }
 function translationKey(value){return String(value).trim().toLocaleLowerCase('tr-TR');}
 const enToTr=new Map(),trToEn=new Map();
