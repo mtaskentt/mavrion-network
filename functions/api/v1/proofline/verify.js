@@ -42,6 +42,40 @@ function json(data, status = 200) {
   });
 }
 
+async function readBoundedBody(response, maxBytes) {
+  const reader = response.body?.getReader?.();
+  if (!reader) {
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength > maxBytes) throw new Error("Provider response too large");
+    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  }
+
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error("Provider response too large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(body);
+}
+
 async function rpc(url, method, params = []) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -54,10 +88,14 @@ async function rpc(url, method, params = []) {
       redirect: "error"
     });
     if (!response.ok) throw new Error("Provider HTTP " + response.status);
-    const declaredLength = Number(response.headers.get("content-length") || 0);
-    if (declaredLength > MAX_RESPONSE_BYTES) throw new Error("Provider response too large");
-    const text = await response.text();
-    if (text.length > MAX_RESPONSE_BYTES) throw new Error("Provider response too large");
+    const contentLength = response.headers.get("content-length");
+    if (contentLength !== null) {
+      const declaredLength = Number(contentLength);
+      if (!Number.isSafeInteger(declaredLength) || declaredLength < 0 || declaredLength > MAX_RESPONSE_BYTES) {
+        throw new Error("Invalid or oversized provider response length");
+      }
+    }
+    const text = await readBoundedBody(response, MAX_RESPONSE_BYTES);
     let payload;
     try { payload = JSON.parse(text); } catch { throw new Error("Invalid provider JSON"); }
     if (payload.error) throw new Error("Provider returned a JSON-RPC error");
