@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const source = fs.readFileSync("functions/api/v1/core/history.js", "utf8");
-const api = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+const api = await import(new URL("../functions/api/v1/core/history.js", import.meta.url));
 const url = "https://mavrion-network.pages.dev/api/v1/core/history";
 const request = (query = "", headers = {}) => new Request(url + (query ? "?" + query : ""), { headers });
 
