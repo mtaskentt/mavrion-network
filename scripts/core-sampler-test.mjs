@@ -11,7 +11,8 @@ const db = {
     return {
       sql,
       values: [],
-      bind(...values) { this.values = values; return this; }
+      bind(...values) { this.values = values; return this; },
+      async all() { return { results: [] }; }
     };
   },
   async batch(batch) {
