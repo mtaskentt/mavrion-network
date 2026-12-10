@@ -1,6 +1,6 @@
 # MAVRION NETWORK — Product & Technical Architecture
 
-**Status:** Architecture baseline documented in main. PROOFLINE browser MVP is merged, including point-in-time multi-provider checks and downloadable local JSON evidence receipts. Static CI checks pass; browser-level runtime, RPC/CORS and Cloudflare production verification remain open release gates.  
+**Status:** Architecture baseline documented in main. CORE server-side status API and PROOFLINE multi-provider verification API are implemented with behavior tests in CI. Production browser/runtime checks, provider reliability and Cloudflare edge protection remain release gates.  
 **Principle:** Read-only by default, evidence before claims, no custody of user funds.
 
 ## Product direction
@@ -9,7 +9,7 @@ MAVRION should evolve from a collection of public-data pages into a multi-chain 
 
 ### Product pillars
 
-1. **MAVRION CORE** — operational command center for chain/provider health, latency, data freshness and incidents.
+1. **MAVRION CORE** — operational command center for chain/provider health, latency, data freshness and incidents. The current Pages Function checks seven supported networks through a fixed server-side provider allowlist; it validates EVM chain IDs and block heights, Sui checkpoints and TRON block heights.
 2. **MAVRION SENTINEL** — evidence-based token and contract risk screening. Every finding carries its source, timestamp, coverage and limitations.
 3. **MAVRION ATLAS** — read-only wallet and portfolio intelligence with clear chain identification and valuation confidence.
 4. **MAVRION PROOFLINE** — cross-provider verification MVP compares chain identity, latest heights and block hashes at a shared height across independent EVM RPC endpoints. The current browser implementation is read-only and point-in-time. It can export JSON evidence with a SHA-256 content fingerprint and retain up to ten receipts locally in the visitor's browser. This fingerprint is not a provider signature or external notarization; server-side history and scheduled checks remain future work.
@@ -57,7 +57,7 @@ Optional persistence (planned)
 
 ### Gate B — API boundary
 
-- The current provider fan-out runs in a versioned Cloudflare Pages Function; a dedicated Worker gateway is a future option, not yet deployed.
+- CORE and PROOFLINE provider checks currently run in versioned Cloudflare Pages Functions; a dedicated Worker gateway is a future option, not yet deployed.
 - Validate chain IDs, addresses, query lengths and allowed operations server-side.
 - Bound provider timeouts, response bodies and block-height input sizes; reject redirects and malformed JSON-RPC data.
 - Edge rate limiting is a production release gate. The current `pages.dev` hostname has no confirmed zone-level WAF rule; attach a custom domain and activate a PROOFLINE-specific Cloudflare rate-limit rule before public launch.
@@ -93,6 +93,6 @@ Do not build paid tiers before usage proves which workflows users repeatedly nee
 1. **Security baseline:** automated static checks, CSP/provider alignment, XSS review and CI gate.
 2. **Edge protection:** attach a custom domain, configure and verify a PROOFLINE rate-limit rule, and document false-positive handling.
 3. **Runtime validation:** browser tests on desktop/mobile, live RPC checks, failure-state tests and accessibility.
-4. **Data layer:** common provider adapters, typed response schemas, caching and observability.
-5. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate browser CORS, provider availability and mobile downloads before public launch.
+4. **Data layer:** common provider adapters, typed response schemas, bounded caching and observability. CORE now has a same-origin server-side status route; scheduled history and multi-provider CORE cross-checks remain future work.
+5. **Proofline MVP:** independent provider comparison and portable local evidence receipts for Ethereum, Base and Arbitrum. Validate provider availability and mobile downloads before public launch.
 6. **Commercial MVP:** saved monitors, alerts and customer workspaces; validate willingness to pay before expanding.
