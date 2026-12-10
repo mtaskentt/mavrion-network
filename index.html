@@ -11,16 +11,14 @@
 <meta name="theme-color" content="#050914">
 
 <meta name="google-site-verification" content="aue6hWLFFytNo5449Ao9zQ3AJinbHuHtcfRIjE-TcXY">
-
 <meta name="robots" content="index, follow">
 
-<link rel="canonical" href="https://mavrion-network.pages.dev/">
+<link rel="canonical" href="https://mtaskentt.github.io/mavrion-network/">
 
 <meta property="og:title" content="MAVRION NETWORK | Beyond Every Network">
 <meta property="og:description" content="Independent Web3 technology, blockchain intelligence and digital infrastructure tools.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://mavrion-network.pages.dev/">
-
+<meta property="og:url" content="https://mtaskentt.github.io/mavrion-network/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MAVRION NETWORK">
 <meta name="twitter:description" content="Beyond Every Network">
@@ -68,7 +66,8 @@ img {
   width:min(1160px,92%);
   margin:auto;
 }
-  header {
+
+header {
   position:sticky;
   top:0;
   z-index:1000;
@@ -179,8 +178,7 @@ img {
   border:1px solid var(--blue);
   color:var(--blue);
 }
-
-.hero-visual {
+  .hero-visual {
   display:flex;
   align-items:center;
   justify-content:center;
@@ -195,8 +193,9 @@ img {
 section {
   padding:100px 0;
   border-bottom:1px solid var(--line);
-  }
-  .section-label {
+}
+
+.section-label {
   color:var(--blue);
   font-size:11px;
   font-weight:900;
@@ -224,21 +223,35 @@ section {
 }
 
 .card {
-  background:var(--panel);
+  background:linear-gradient(145deg,var(--panel),var(--panel2));
   border:1px solid var(--line);
-  border-radius:14px;
+  border-radius:16px;
   padding:28px;
-  transition:.25s;
+  transition:.3s ease;
 }
 
 .card:hover {
   transform:translateY(-5px);
-  border-color:var(--blue);
+  border-color:rgba(38,156,255,.6);
+  box-shadow:0 15px 40px rgba(0,0,0,.25);
+}
+
+.card-icon {
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:12px;
+  background:rgba(38,156,255,.12);
+  color:var(--blue);
+  font-size:23px;
+  margin-bottom:22px;
 }
 
 .card h3 {
   font-size:19px;
-  margin-bottom:14px;
+  margin-bottom:12px;
 }
 
 .card p {
@@ -247,77 +260,146 @@ section {
   line-height:1.8;
 }
 
-.content-panel {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:30px;
+.card a {
+  display:inline-block;
+  margin-top:20px;
+  color:var(--blue);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.split {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:50px;
+  align-items:center;
+}
+
+.feature-list {
+  display:grid;
+  gap:18px;
   margin-top:30px;
 }
 
-.content-panel h3 {
-  margin-bottom:16px;
-  font-size:21px;
-}
-
-.content-panel p {
-  color:var(--muted);
-  line-height:1.9;
-  margin-bottom:14px;
-}
-
-.tool-card {
-  display:block;
+.feature {
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  padding:18px;
   background:var(--panel);
   border:1px solid var(--line);
-  border-radius:14px;
-  padding:25px;
-  transition:.25s;
+  border-radius:12px;
 }
 
-.tool-card:hover {
-  border-color:var(--blue);
-  transform:translateY(-4px);
+.feature-mark {
+  color:var(--blue);
+  font-size:22px;
+  font-weight:900;
 }
 
-.tool-card h3 {
-  margin-bottom:12px;
+.feature h3 {
+  font-size:16px;
+  margin-bottom:5px;
 }
 
-.tool-card p {
+.feature p {
   color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
+  font-size:13px;
+  }
+  .stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  margin-top:40px;
+}
+
+.stat {
+  text-align:center;
+  padding:25px 15px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+
+.stat strong {
+  display:block;
+  color:var(--blue);
+  font-size:28px;
+  margin-bottom:5px;
+}
+
+.stat span {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.token-box {
+  margin-top:35px;
+  padding:32px;
+  border:1px solid rgba(38,156,255,.35);
+  border-radius:16px;
+  background:linear-gradient(135deg,rgba(38,156,255,.10),var(--panel));
+}
+
+.token-box p {
+  color:var(--muted);
+  margin-top:12px;
 }
 
 .contact-box {
-  background:linear-gradient(135deg,#0b1425,#102442);
+  margin-top:35px;
+  padding:35px;
   border:1px solid var(--line);
-  border-radius:18px;
-  padding:45px;
-  text-align:center;
+  border-radius:16px;
+  background:var(--panel);
 }
 
 .contact-box a {
-  color:var(--blue2);
-  font-weight:bold;
+  color:var(--blue);
+  font-weight:800;
 }
 
 footer {
   padding:35px 0;
-  text-align:center;
+  background:#030711;
+}
+
+.footer-inner {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+.footer-brand {
+  font-weight:900;
+  letter-spacing:3px;
+}
+
+.footer-brand span {
+  color:var(--blue);
+}
+
+footer p {
   color:var(--muted);
   font-size:12px;
-  border-top:1px solid var(--line);
 }
 
 @media(max-width:850px) {
-  .hero-grid {
+  .hero-grid,
+  .split {
     grid-template-columns:1fr;
   }
 
-  .hero-visual {
-    margin-top:35px;
+  .hero {
+    min-height:auto;
+    padding:75px 0;
+  }
+
+  .hero-visual img {
+    max-width:300px;
   }
 
   .grid {
@@ -325,8 +407,8 @@ footer {
   }
 
   .nav {
+    padding:15px 0;
     flex-direction:column;
-    padding:18px 0;
   }
 
   .nav-links {
@@ -335,348 +417,270 @@ footer {
 }
 
 @media(max-width:560px) {
-  .grid {
-    grid-template-columns:1fr;
-  }
-
   section {
     padding:70px 0;
   }
 
-  .hero {
-    padding:75px 0;
+  .grid,
+  .stats {
+    grid-template-columns:1fr;
   }
 
-  .contact-box {
-    padding:25px;
+  .hero h1 {
+    font-size:45px;
   }
 
   .nav-links {
     gap:12px;
+  }
+
+  .nav-links a {
+    font-size:10px;
+  }
+
+  .card {
+    padding:23px;
   }
 }
 </style>
 </head>
 
 <body>
-
-<header>
+  <header>
   <div class="container nav">
     <a class="brand" href="#home">MAVR<span>ION</span></a>
 
     <nav class="nav-links">
-      <a href="#home">HOME</a>
-      <a href="#vision">VISION</a>
-      <a href="#technology">TECHNOLOGY</a>
-      <a href="#tools">TOOLS</a>
+      <a href="#home">ANA SAYFA</a>
+      <a href="#vision">VİZYON</a>
+      <a href="#technology">TEKNOLOJİ</a>
+      <a href="#tools">ARAÇLAR</a>
       <a href="#studio">STUDIO</a>
-      <a href="#ecosystem">ECOSYSTEM</a>
+      <a href="#ecosystem">EKOSİSTEM</a>
       <a href="#token">TOKEN</a>
-      <a href="#contact">CONTACT</a>
+      <a href="#contact">İLETİŞİM</a>
     </nav>
   </div>
 </header>
+
 <main>
 
 <section class="hero" id="home">
   <div class="container hero-grid">
-
     <div>
       <div class="eyebrow">INDEPENDENT WEB3 TECHNOLOGY</div>
-
-      <h1>
-        BEYOND<br>
-        EVERY <span>NETWORK</span>
-      </h1>
-
+      <h1>BEYOND<br>EVERY <span>NETWORK</span></h1>
       <p>
         MAVRION NETWORK is an independent technology initiative
-        focused on blockchain intelligence, Web3 infrastructure,
-        digital tools and next-generation network technologies.
+        focused on Web3 infrastructure, blockchain intelligence
+        and digital tools for the evolving decentralized world.
       </p>
 
       <div class="hero-buttons">
-        <a href="#technology" class="btn btn-primary">
-          EXPLORE TECHNOLOGY
-        </a>
-
-        <a href="#vision" class="btn btn-outline">
-          OUR VISION
-        </a>
+        <a class="btn btn-primary" href="#technology">EXPLORE MAVRION</a>
+        <a class="btn btn-outline" href="#tools">DISCOVER TOOLS</a>
       </div>
     </div>
 
     <div class="hero-visual">
-      <img
-        src="file_00000000e04481f4a962823da07d392e.webp"
-        alt="MAVRION NETWORK Logo"
-      >
+      <img src="./file_00000000e04481f4a962823da07d392e.webp" alt="MAVRION NETWORK Logo">
     </div>
-
   </div>
 </section>
 
 <section id="vision">
   <div class="container">
-
     <div class="section-label">OUR VISION</div>
-
-    <h2 class="section-title">
-      Building Beyond Boundaries
-    </h2>
-
+    <h2 class="section-title">A New Perspective on Digital Infrastructure</h2>
     <p class="section-text">
-      Our vision is to explore the future of decentralized
-      technologies and build independent digital infrastructure
-      that connects blockchain networks, intelligence systems
-      and practical Web3 applications.
+      Our vision is to explore the possibilities of decentralized
+      technology and create accessible digital infrastructure tools.
+      MAVRION aims to connect ideas, technology and digital
+      infrastructure under one vision.
     </p>
-
-    <div class="grid">
-
-      <div class="card">
-        <h3>Independence</h3>
-        <p>
-          Developing an independent technology vision without
-          being limited to a single blockchain ecosystem.
-        </p>
-      </div>
-
-      <div class="card">
-        <h3>Innovation</h3>
-        <p>
-          Exploring emerging technologies and creating
-          practical solutions for the evolving digital world.
-        </p>
-      </div>
-
-      <div class="card">
-        <h3>Infrastructure</h3>
-        <p>
-          Supporting a more connected, accessible and
-          intelligent decentralized technology landscape.
-        </p>
-      </div>
-
-    </div>
   </div>
 </section>
 
 <section id="technology">
   <div class="container">
-
     <div class="section-label">TECHNOLOGY</div>
-
-    <h2 class="section-title">
-      Technology Without Borders
-    </h2>
-
+    <h2 class="section-title">Technology Without Boundaries</h2>
     <p class="section-text">
-      MAVRION NETWORK focuses on blockchain infrastructure,
-      network intelligence, decentralized applications,
-      digital security and Web3 research.
+      MAVRION explores blockchain networks, decentralized
+      infrastructure, Web3 applications and digital intelligence
+      systems. Our focus is on practical technology and tools
+      that can make the decentralized ecosystem easier to understand.
     </p>
 
     <div class="grid">
-
-      <div class="card">
+      <article class="card">
+        <div class="card-icon">◈</div>
         <h3>Blockchain Intelligence</h3>
-        <p>
-          Research and analysis of blockchain networks,
-          digital assets and decentralized ecosystems.
-        </p>
-      </div>
+        <p>Exploring blockchain networks, on-chain activity and digital asset ecosystems.</p>
+      </article>
 
-      <div class="card">
+      <article class="card">
+        <div class="card-icon">⌘</div>
         <h3>Digital Infrastructure</h3>
-        <p>
-          Exploring scalable digital systems and
-          interconnected technology environments.
-        </p>
-      </div>
+        <p>Researching independent infrastructure and tools for the evolving Web3 environment.</p>
+      </article>
 
-      <div class="card">
-        <h3>Web3 Development</h3>
-        <p>
-          Researching tools and applications designed
-          for the next generation of the internet.
-        </p>
-      </div>
-
+      <article class="card">
+        <div class="card-icon">◎</div>
+        <h3>Decentralized Technology</h3>
+        <p>Discovering new possibilities across decentralized applications and networks.</p>
+      </article>
     </div>
   </div>
 </section>
 
 <section id="tools">
   <div class="container">
-
-    <div class="section-label">DIGITAL TOOLS</div>
-
-    <h2 class="section-title">
-      MAVRION Tools
-    </h2>
-
+    <div class="section-label">MAVRION TOOLS</div>
+    <h2 class="section-title">Digital Tools for Web3</h2>
     <p class="section-text">
-      A growing collection of independent digital tools
-      and blockchain intelligence resources.
+      A growing collection of independent digital tools designed
+      to help users explore blockchain technology and the Web3 ecosystem.
     </p>
 
     <div class="grid">
-
-      <a class="tool-card" href="web3-toolkit.html">
+      <article class="card">
+        <div class="card-icon">⌘</div>
         <h3>Web3 Toolkit</h3>
-        <p>Digital tools for Web3 exploration.</p>
-      </a>
+        <p>A collection of useful resources and tools for exploring Web3 technology.</p>
+        <a href="./web3-toolkit.html">EXPLORE TOOL →</a>
+      </article>
 
-      <a class="tool-card" href="token-intelligence.html">
+      <article class="card">
+        <div class="card-icon">◈</div>
         <h3>Token Intelligence</h3>
-        <p>Token research and information resources.</p>
-      </a>
+        <p>Explore digital assets and blockchain token information.</p>
+        <a href="./token-intelligence.html">EXPLORE TOOL →</a>
+      </article>
 
-      <a class="tool-card" href="wallet-tools.html">
+      <article class="card">
+        <div class="card-icon">▣</div>
         <h3>Wallet Tools</h3>
-        <p>Wallet-related digital resources.</p>
-      </a>
-
+        <p>Discover wallet-related resources and digital asset tools.</p>
+        <a href="./wallet-tools.html">EXPLORE TOOL →</a>
+      </article>
     </div>
   </div>
-  </section>
-  <section id="studio">
-  <div class="container">
-
-    <div class="section-label">MAVRION STUDIO</div>
-
-    <h2 class="section-title">
-      Research. Build. Innovate.
-    </h2>
-
-    <p class="section-text">
-      MAVRION Studio represents the research and development
-      direction of MAVRION NETWORK, focusing on digital
-      products, software concepts and emerging technologies.
-    </p>
-
-    <div class="content-panel">
-      <h3>Independent Development</h3>
-      <p>
-        Our goal is to transform ideas into useful digital
-        experiences through research, experimentation
-        and continuous development.
+</section>
+<section id="studio">
+  <div class="container split">
+    <div>
+      <div class="section-label">MAVRION STUDIO</div>
+      <h2 class="section-title">Building Ideas Into Digital Experiences</h2>
+      <p class="section-text">
+        MAVRION Studio is dedicated to exploring and developing
+        digital products, software concepts and technology solutions.
+        Our goal is to turn useful ideas into practical digital experiences.
       </p>
     </div>
 
+    <div class="feature-list">
+      <div class="feature">
+        <div class="feature-mark">01</div>
+        <div>
+          <h3>Research & Development</h3>
+          <p>Exploring emerging technologies and practical applications.</p>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-mark">02</div>
+        <div>
+          <h3>Product Development</h3>
+          <p>Exploring practical software and digital product ideas.</p>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-mark">03</div>
+        <div>
+          <h3>Digital Innovation</h3>
+          <p>Turning independent ideas into useful digital experiences.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="ecosystem">
   <div class="container">
-
-    <div class="section-label">ECOSYSTEM</div>
-
-    <h2 class="section-title">
-      Connected Digital Ecosystems
-    </h2>
-
+    <div class="section-label">MAVRION ECOSYSTEM</div>
+    <h2 class="section-title">An Expanding Digital Ecosystem</h2>
     <p class="section-text">
-      MAVRION NETWORK explores the relationship between
-      blockchain networks, decentralized applications,
-      digital infrastructure and emerging technologies.
+      MAVRION is developing its vision around independent technology,
+      digital infrastructure, blockchain intelligence and accessible
+      Web3 tools. The ecosystem is intended to grow through research,
+      development and practical digital products.
     </p>
 
-    <div class="grid">
-
-      <div class="card">
-        <h3>Networks</h3>
-        <p>
-          Exploring different blockchain networks
-          and their technological capabilities.
-        </p>
+    <div class="stats">
+      <div class="stat">
+        <strong>WEB3</strong>
+        <span>Technology Focus</span>
       </div>
-
-      <div class="card">
-        <h3>Applications</h3>
-        <p>
-          Researching useful decentralized
-          applications and digital services.
-        </p>
+      <div class="stat">
+        <strong>OPEN</strong>
+        <span>Independent Vision</span>
       </div>
-
-      <div class="card">
-        <h3>Connectivity</h3>
-        <p>
-          Building a vision for a more connected
-          digital infrastructure.
-        </p>
+      <div class="stat">
+        <strong>BUILD</strong>
+        <span>Continuous Development</span>
       </div>
-
     </div>
   </div>
 </section>
 
 <section id="token">
   <div class="container">
+    <div class="section-label">MAVRION TOKEN</div>
+    <h2 class="section-title">A Future Ecosystem Concept</h2>
 
-    <div class="section-label">TOKEN DEVELOPMENT</div>
-
-    <h2 class="section-title">
-      MAVRION Token
-    </h2>
-
-    <div class="content-panel">
-      <h3>Research & Planning Stage</h3>
-
+    <div class="token-box">
+      <h3>MAVRION Digital Asset Vision</h3>
       <p>
-        MAVRION Token is currently in the research
-        and planning stage.
-      </p>
-
-      <p>
-        No public token launch or public sale
-        is currently announced.
-      </p>
-
-      <p>
-        Official information will be published
-        through MAVRION NETWORK channels when available.
+        MAVRION is exploring the possibilities of a future digital
+        asset within its broader technology vision. No token has
+        been officially launched, and no public token sale is active.
+        Any future announcement will be shared through official channels.
       </p>
     </div>
-
   </div>
 </section>
 
 <section id="contact">
   <div class="container">
+    <div class="section-label">CONTACT</div>
+    <h2 class="section-title">Connect With MAVRION</h2>
+    <p class="section-text">
+      For general inquiries, collaboration opportunities and
+      technology-related communication, contact MAVRION through
+      the official email address below.
+    </p>
 
     <div class="contact-box">
-
-      <div class="section-label">CONTACT</div>
-
-      <h2 class="section-title">
-        Connect With MAVRION
-      </h2>
-
-      <p class="section-text" style="margin:0 auto 25px;">
-        For collaboration, technology research
-        and general inquiries, contact our team.
+      <h3>Official Contact</h3>
+      <p>
+        Email:
+        <a href="mailto:mavrionnetwork@gmail.com">
+          mavrionnetwork@gmail.com
+        </a>
       </p>
-
-      <a href="mailto:mavrionnetwork@gmail.com">
-        mavrionnetwork@gmail.com
-      </a>
-
     </div>
-
   </div>
 </section>
 
 </main>
 
 <footer>
-  <div class="container">
-    © 2026 MAVRION NETWORK.
-    ALL RIGHTS RESERVED.
-    <br>
-    BEYOND EVERY NETWORK.
+  <div class="container footer-inner">
+    <div class="footer-brand">MAVR<span>ION</span> NETWORK</div>
+    <p>BEYOND EVERY NETWORK</p>
+    <p>© 2026 MAVRION NETWORK. All rights reserved.</p>
   </div>
 </footer>
 
