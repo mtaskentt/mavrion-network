@@ -203,6 +203,47 @@ if (!fs.existsSync(path.join(root, ".github/workflows/live-rpc-smoke.yml"))) {
   fail("Scheduled live RPC smoke workflow is missing");
 }
 
+
+const apiPath = path.join(root, "functions/api/v1/proofline/verify.js");
+if (!fs.existsSync(apiPath)) {
+  fail("PROOFLINE server API route is missing");
+} else {
+  try {
+    const apiSource = fs.readFileSync(apiPath, "utf8");
+    const moduleUrl = "data:text/javascript;base64," + Buffer.from(apiSource).toString("base64");
+    const apiModule = await import(moduleUrl);
+    if (typeof apiModule.onRequestGet !== "function") fail("PROOFLINE API must export onRequestGet");
+    if (!apiSource.includes("redirect: \"error\"")) fail("PROOFLINE provider fetch must reject redirects");
+    if (!apiSource.includes("MAX_RESPONSE_BYTES")) fail("PROOFLINE API must bound provider response size");
+    for (const provider of ["ethereum-rpc.publicnode.com", "cloudflare-eth.com", "base-rpc.publicnode.com", "mainnet.base.org", "arbitrum-one-rpc.publicnode.com", "arb1.arbitrum.io/rpc"]) {
+      if (!apiSource.includes(provider)) fail("PROOFLINE API is missing allowlisted provider " + provider);
+    }
+    for (const method of forbiddenWalletMethods) {
+      if (apiSource.includes(method)) fail("PROOFLINE API contains prohibited wallet method " + method);
+    }
+    pass("PROOFLINE server API module imports and allowlist/response bounds checked");
+  } catch (error) {
+    fail("PROOFLINE API module validation failed: " + error.message);
+  }
+}
+const routesPath = path.join(root, "_routes.json");
+if (!fs.existsSync(routesPath)) {
+  fail("_routes.json is missing; Pages Functions invocation scope is not explicit");
+} else {
+  try {
+    const routes = JSON.parse(fs.readFileSync(routesPath, "utf8"));
+    if (routes.version !== 1 || !Array.isArray(routes.include) || !routes.include.includes("/api/*")) {
+      fail("_routes.json must include only the versioned API route pattern");
+    }
+    if (!Array.isArray(routes.exclude) || routes.exclude.length !== 0) {
+      fail("_routes.json exclude must be an explicit empty array");
+    }
+    pass("Pages Functions are scoped to /api/* so static pages stay static");
+  } catch (error) {
+    fail("_routes.json is invalid JSON: " + error.message);
+  }
+}
+
 if (failures.length) {
   console.error("\nSECURITY CHECK FAILED");
   for (const failure of failures) console.error("FAIL " + failure);
