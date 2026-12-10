@@ -7,7 +7,7 @@
 - Separate Cloudflare Worker: `workers/core-sampler/index.js`.
 - Cron cadence: every 5 minutes.
 - Fixed target: the seven allowlisted CORE network status routes on `https://mavrion-network.pages.dev`.
-- Each result is normalized and inserted into `core_provider_observations`.
+- Each result is normalized and inserted into `core_provider_observations`. The latest bounded observations are then evaluated and synchronized into the durable `core_incidents` and `core_incident_events` tables.
 - The Worker also removes rows older than the documented 30-day retention window.
 - The Worker has no public trigger endpoint; its fetch handler returns 404.
 - If the D1 binding is absent, the scheduled job fails closed rather than silently discarding measurements.
@@ -18,11 +18,11 @@ The sampler does not accept client-supplied URLs, RPC methods, network names or 
 
 1. Create a D1 database named `mavrion-core` in the Cloudflare account that owns the Pages project.
 2. Replace `database_id` in `workers/core-sampler/wrangler.toml` with the actual D1 database ID.
-3. Apply `migrations/0001_core_observations.sql` to that database.
+3. Apply `migrations/0001_core_observations.sql` and `migrations/0002_core_incidents.sql` to that database.
 4. Deploy from `workers/core-sampler` using Wrangler and verify the Worker has the `DB` D1 binding.
 5. Confirm the five-minute cron trigger is active.
 6. Inspect D1 rows after at least two scheduled runs, including an unavailable-provider test.
-7. Only then connect the incident engine to persisted observations and build customer-facing history/alerts.
+7. Confirm `core_incidents` and `core_incident_events` record open/update/reopen/resolve transitions. Customer-facing alerts still require authentication, tenant isolation and delivery controls.
 
 Example commands (run from `workers/core-sampler` after setting the real database ID):
 
