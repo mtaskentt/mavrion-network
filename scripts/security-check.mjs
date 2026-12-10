@@ -165,6 +165,14 @@ if (!riskPage.includes("MIN_COVERAGE")) {
   fail("Risk Intelligence must keep its minimum evidence threshold");
 }
 
+
+const prooflineScript = fs.existsSync(path.join(root, "assets/proofline-1.js"))
+  ? fs.readFileSync(path.join(root, "assets/proofline-1.js"), "utf8")
+  : "";
+for (const marker of ["async function createEvidenceReceipt", "evidenceFingerprint", "blockHashesMatch", "function downloadEvidence"]) {
+  if (!prooflineScript.includes(marker)) fail("PROOFLINE evidence receipt feature is missing: " + marker);
+}
+
 if (failures.length) {
   console.error("\nSECURITY CHECK FAILED");
   for (const failure of failures) console.error("FAIL " + failure);
