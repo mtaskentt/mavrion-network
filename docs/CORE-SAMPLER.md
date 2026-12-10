@@ -1,6 +1,6 @@
 # MAVRION CORE — Scheduled Sampler
 
-**Status:** Worker source, configuration template and automated tests are committed. It is not deployed and does not write to a live D1 database until Cloudflare resources are provisioned and bound.
+**Status:** Worker source, D1 migrations, configuration template and automated tests are committed. The Worker is not deployed and does not write to a live D1 database until Cloudflare resources are provisioned and bound. Follow the [CORE production provisioning runbook](CORE-PRODUCTION-RUNBOOK.md) for the complete sequence.
 
 ## Runtime design
 
@@ -11,6 +11,7 @@
 - The Worker also removes rows older than the documented 30-day retention window.
 - The Worker has no public trigger endpoint; its fetch handler returns 404.
 - If the D1 binding is absent, the scheduled job fails closed rather than silently discarding measurements.
+- The Pages Function `GET /api/v1/core/history` independently requires the same D1 database to be bound as `DB` in the Pages production environment. Configuring the Worker binding alone is not enough.
 
 The sampler does not accept client-supplied URLs, RPC methods, network names or provider endpoints. Provider probing remains inside the existing fixed CORE API adapters. The sampler response is capped at 16 KiB and requests have a 15-second timeout.
 
@@ -18,21 +19,25 @@ The sampler does not accept client-supplied URLs, RPC methods, network names or 
 
 1. Create a D1 database named `mavrion-core` in the Cloudflare account that owns the Pages project.
 2. Replace `database_id` in `workers/core-sampler/wrangler.toml` with the actual D1 database ID.
-3. Apply `migrations/0001_core_observations.sql` and `migrations/0002_core_incidents.sql` to that database.
-4. Deploy from `workers/core-sampler` using Wrangler and verify the Worker has the `DB` D1 binding.
-5. Confirm the five-minute cron trigger is active.
-6. Inspect D1 rows after at least two scheduled runs, including an unavailable-provider test.
-7. Confirm `core_incidents` and `core_incident_events` record open/update/reopen/resolve transitions. Customer-facing alerts still require authentication, tenant isolation and delivery controls.
+3. Apply `migrations/0001_core_observations.sql` and `migrations/0002_core_incidents.sql` to that database, in order.
+4. Deploy the Worker using `workers/core-sampler/wrangler.toml` and verify its `DB` D1 binding.
+5. Confirm the five-minute Cron Trigger is active.
+6. In the Pages project's production environment, add a D1 database binding named `DB` and select the same `mavrion-core` database.
+7. Inspect D1 rows after at least two scheduled runs, including an unavailable-provider test.
+8. Confirm `core_incidents` and `core_incident_events` record open/update/reopen/resolve transitions. Customer-facing alerts still require authentication, tenant isolation and delivery controls.
 
-Example commands (run from `workers/core-sampler` after setting the real database ID):
+## Wrangler commands
+
+After creating the database in Cloudflare and inserting its real ID in the config, run from the repository root:
 
 ```sh
-npx wrangler d1 create mavrion-core
-npx wrangler d1 migrations apply mavrion-core --remote
-npx wrangler deploy
+npx wrangler d1 migrations apply mavrion-core --remote --config workers/core-sampler/wrangler.toml
+npx wrangler deploy --config workers/core-sampler/wrangler.toml
 ```
 
-The first command returns the database ID that must be entered into `wrangler.toml` before migration/deployment. Do not commit Cloudflare API tokens or credentials. This repo integration does not have access to the Cloudflare account provisioning controls, so those account-side steps remain outstanding.
+The config's `migrations_dir = "../../migrations"` points to the repository's shared `migrations/` directory. The database ID is not an API credential, but do not commit Cloudflare API tokens or other secrets. For Pages D1 binding instructions and end-to-end SQL/API verification commands, see [CORE production provisioning runbook](CORE-PRODUCTION-RUNBOOK.md).
+
+This repository integration does not have access to Cloudflare account provisioning controls, so those account-side steps remain outstanding until independently verified.
 
 ## Test
 
