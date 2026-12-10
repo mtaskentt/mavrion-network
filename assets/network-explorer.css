@@ -151,3 +151,9 @@ font-size:12px;
 .server-quality-card strong{font-size:12px;color:#91a9c8}
 .server-quality-score{margin-top:6px;color:#e8f2ff;font-size:17px;font-weight:700}
 .server-quality-card .sub{font-size:11px;line-height:1.5;margin:6px 0 0}
+
+.source-comparison{margin-top:16px;padding-top:12px;border-top:1px solid #203451;font-size:11px;line-height:1.5}
+.source-comparison-heading{display:block;color:#55b7ff;font-size:11px;letter-spacing:.5px}
+.source-comparison-detail,.source-provider,.source-comparison-note{margin:7px 0 0;color:#91a9c8}
+.source-provider{padding-top:6px;border-top:1px solid #182b43}
+.source-comparison-note{font-size:10px;color:#7188a6}
