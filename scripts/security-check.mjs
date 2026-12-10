@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
 const requiredPages = [
@@ -273,7 +274,7 @@ if (![historyApiPath, historyApiTestPath, historyApiDocPath].every(file => fs.ex
   fail("CORE historical API, behavior test or release-gate documentation is missing");
 } else {
   const historySource = fs.readFileSync(historyApiPath, "utf8");
-  const historyModule = await import("data:text/javascript;base64," + Buffer.from(historySource).toString("base64"));
+  const historyModule = await import(pathToFileURL(historyApiPath).href);
   if (typeof historyModule.onRequestGet !== "function") fail("CORE history API must export onRequestGet");
   for (const marker of ["context.env?.DB", "MAX_ROWS", "ORDER BY observed_at DESC", "Cross-origin requests are not allowed", "assessEvidenceQuality", "evidenceQuality"]) {
     if (!historySource.includes(marker)) fail("CORE history API is missing safety marker: " + marker);
