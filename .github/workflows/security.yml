@@ -24,3 +24,5 @@ jobs:
         run: node scripts/security-check.mjs
       - name: Run PROOFLINE API behavior tests
         run: node scripts/proofline-api-test.mjs
+      - name: Run CORE API behavior tests
+        run: node scripts/core-api-test.mjs
