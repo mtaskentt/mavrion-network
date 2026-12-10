@@ -417,3 +417,35 @@ footer p {
     padding:23px;
   }
 }
+
+
+/* MAVRION pre-launch landing page */
+.narrow{max-width:850px}
+.hero-lead{color:var(--muted);max-width:620px;font-size:17px;line-height:1.9;margin-bottom:32px}
+.hero-note{margin-top:30px;color:#8ea4bf;font-size:10px;font-weight:800;letter-spacing:2px}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35c99a;margin-right:9px;box-shadow:0 0 12px #35c99a}
+.token-section{background:linear-gradient(180deg,#050914,#081326)}
+.token-panel{display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center;margin-top:28px;padding:clamp(26px,5vw,54px);border:1px solid rgba(38,156,255,.32);border-radius:22px;background:linear-gradient(135deg,rgba(16,29,50,.98),rgba(5,9,20,.98));overflow:hidden}
+.token-status{display:inline-block;padding:7px 12px;border:1px solid rgba(38,156,255,.4);border-radius:30px;color:#68baff;font-size:10px;font-weight:900;letter-spacing:1.5px;margin-bottom:22px}
+.token-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0}
+.token-facts div{padding:14px 12px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:10px}
+.token-facts span,.token-facts strong{display:block}
+.token-facts span{color:#7f94ad;font-size:9px;font-weight:800;letter-spacing:1px;margin-bottom:7px}
+.token-facts strong{font-size:12px;color:#eaf4ff}
+.btn-disabled{background:#263449;color:#aab8ca;cursor:not-allowed;opacity:.9}
+.token-mark{min-height:280px;position:relative;display:flex;align-items:center;justify-content:center}
+.token-core{width:150px;height:150px;border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:92px;font-weight:900;color:#eaf5ff;border:1px solid rgba(90,180,255,.65);background:linear-gradient(145deg,#172d48,#050b17);box-shadow:0 0 75px rgba(38,156,255,.25);transform:rotate(-12deg);text-shadow:0 0 24px rgba(38,156,255,.8)}
+.token-orbit{position:absolute;width:240px;height:240px;border:1px solid rgba(38,156,255,.24);border-radius:50%;transform:rotate(-28deg) scaleY(.55)}
+.orbit-two{width:290px;height:290px;transform:rotate(45deg) scaleY(.55);border-color:rgba(160,190,220,.17)}
+.disclaimer{font-size:11px;color:#8091a8;line-height:1.7;margin-top:18px}
+.roadmap{margin-top:38px;border-top:1px solid var(--line)}
+.roadmap-item{display:grid;grid-template-columns:55px 1fr auto;gap:20px;align-items:start;padding:25px 8px;border-bottom:1px solid var(--line)}
+.roadmap-item>span{color:var(--blue);font-size:21px;font-weight:900}
+.roadmap-item h3{font-size:17px;margin-bottom:5px}
+.roadmap-item p{color:var(--muted);font-size:13px}
+.roadmap-item small{color:#7e9ab9;font-size:9px;font-weight:900;letter-spacing:1px;padding-top:7px}
+.community-panel{padding:48px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at 85% 20%,rgba(38,156,255,.13),transparent 35%),var(--panel)}
+.community-panel .btn{margin-top:28px}
+.community-email{margin-top:16px;color:#7f94ad;font-size:12px}
+@media(max-width:850px){.token-panel{grid-template-columns:1fr}.token-mark{min-height:210px;grid-row:1}.token-copy{grid-row:2}}
+@media(max-width:560px){.token-facts{grid-template-columns:1fr}.roadmap-item{grid-template-columns:38px 1fr}.roadmap-item small{grid-column:2}.community-panel{padding:28px}.hero-note{font-size:9px}.nav-links{gap:14px}}
