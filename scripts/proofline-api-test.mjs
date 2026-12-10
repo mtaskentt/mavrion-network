@@ -73,6 +73,26 @@ async function run() {
   assert.equal(malformedBody.outcome, "INCOMPLETE_EVIDENCE", "oversized block heights must be rejected");
   assert.equal(upstreamCalls, 4, "invalid block heights must stop before hash verification");
 
+  globalThis.fetch = async (url, init) => {
+    upstreamCalls += 1;
+    observedRedirectPolicies.push(init.redirect);
+    const provider = String(url);
+    const body = JSON.parse(init.body);
+    const chainId = provider.includes("base") || provider.includes("mainnet.base.org")
+      ? "0x2105"
+      : provider.includes("arbitrum")
+        ? "0xa4b1"
+        : "0x1";
+    if (body.method === "eth_chainId") return jsonResponse(chainId);
+    if (body.method === "eth_blockNumber") return jsonResponse("0x100");
+    if (body.method === "eth_getBlockByNumber") {
+      return new Response(JSON.stringify({
+        jsonrpc: "2.0", id: 1, result: { hash: "0x" + "a".repeat(64) }
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    throw new Error("Unexpected JSON-RPC method: " + body.method);
+  };
+
   const agreement = await api.onRequestGet({ request: request("network=ethereum") });
   assert.equal(agreement.status, 200);
   const agreementBody = await agreement.json();
