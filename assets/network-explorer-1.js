@@ -1,46 +1,11 @@
 const networks=[
-{
-name:"Ethereum",
-type:"EVM MAINNET",
-url:"https://ethereum-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"BNB Smart Chain",
-type:"EVM MAINNET",
-url:"https://bsc-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"Polygon",
-type:"EVM MAINNET",
-url:"https://polygon-bor-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"Base",
-type:"EVM MAINNET",
-url:"https://base-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"Arbitrum One",
-type:"EVM MAINNET",
-url:"https://arbitrum-one-rpc.publicnode.com",
-kind:"evm"
-},
-{
-name:"SUI",
-type:"SUI MAINNET",
-url:"https://graphql.mainnet.sui.io/graphql",
-kind:"sui"
-},
-{
-name:"TRON",
-type:"TRON MAINNET",
-url:"https://api.trongrid.io/wallet/getnowblock",
-kind:"tron"
-}
+{key:"ethereum",name:"Ethereum",type:"EVM MAINNET"},
+{key:"bsc",name:"BNB Smart Chain",type:"EVM MAINNET"},
+{key:"polygon",name:"Polygon",type:"EVM MAINNET"},
+{key:"base",name:"Base",type:"EVM MAINNET"},
+{key:"arbitrum",name:"Arbitrum One",type:"EVM MAINNET"},
+{key:"sui",name:"SUI",type:"SUI MAINNET"},
+{key:"tron",name:"TRON",type:"TRON MAINNET"}
 ];
 
 const root=document.getElementById("networks");
