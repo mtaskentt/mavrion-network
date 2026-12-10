@@ -76,7 +76,7 @@ history = JSON.parse(storage.get(key));
 assert.equal(history.length, 20, "history is capped at 20 records");
 assert.equal(callCount, 46, "each completed scan checks both networks");
 assert.equal(elements.get("incident-preview").children.length, 1, "repeated unavailable samples render a local incident preview");
-assert.equal(elements.get("incident-preview").children[0].children[0].textContent.includes("SUI"), true, "incident preview identifies the affected network");
+assert.equal(elements.get("incident-preview").children[0].children[0].children[0].textContent.includes("SUI"), true, "incident preview identifies the affected network");
 
 storage.set(key, "{invalid-json");
 refresh();
