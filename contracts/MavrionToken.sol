@@ -3,8 +3,8 @@ pragma solidity 0.8.26;
 
 /// @title MAVRION
 /// @notice Fixed-supply ERC-20-compatible token for deployment on TRON (TRC-20).
-/// @dev Initial supply is minted once to the deployer. No mint, owner, pause,
-///      upgrade, blacklist, tax, or external-control function is provided.
+/// @dev The complete initial supply is assigned to the explicit recipient.
+///      No mint, owner, pause, upgrade, blacklist, tax, or external-control function is provided.
 contract MavrionToken {
     string public constant name = "MAVRION";
     string public constant symbol = "MAVRION";
@@ -18,10 +18,11 @@ contract MavrionToken {
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
 
-    constructor() {
+    constructor(address initialRecipient) {
+        require(initialRecipient != address(0), "MAVRION: zero recipient");
         totalSupply = INITIAL_SUPPLY;
-        balanceOf[msg.sender] = INITIAL_SUPPLY;
-        emit Transfer(address(0), msg.sender, INITIAL_SUPPLY);
+        balanceOf[initialRecipient] = INITIAL_SUPPLY;
+        emit Transfer(address(0), initialRecipient, INITIAL_SUPPLY);
     }
 
     function transfer(address to, uint256 value) external returns (bool) {
