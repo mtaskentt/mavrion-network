@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.26;
 
 /// @title MAVRION
 /// @notice Fixed-supply ERC-20-compatible token for deployment on TRON (TRC-20).
