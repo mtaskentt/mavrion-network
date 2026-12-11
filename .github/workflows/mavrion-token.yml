@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/mavrion-fixed-supply-token
+      - fix/tronscan-solc-0.8.26
     paths:
       - "contracts/**"
       - "token-contract/**"
